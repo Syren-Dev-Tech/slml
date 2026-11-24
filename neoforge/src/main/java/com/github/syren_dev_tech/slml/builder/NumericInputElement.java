@@ -1,7 +1,7 @@
 package com.github.syren_dev_tech.slml.builder;
 
-import com.google.gson.JsonObject;
 import net.minecraft.client.gui.Font;
+import org.w3c.dom.Element;
 
 /**
  * A numeric input element that only accepts numbers.
@@ -27,9 +27,13 @@ public class NumericInputElement extends TextInputElement {
         this.maxLength = 10;
     }
 
-    public static NumericInputElement fromJson(JsonObject json, Font font) {
+    /**
+     * Create a NumericInputElement from an XML element.
+     * Expected XML attributes: x, y, width, height, minValue (optional), maxValue (optional), allowNegative (optional), placeholder (optional)
+     */
+    public static NumericInputElement fromXml(Element xmlElement, Font font) {
         // Parse dimensions using DimensionParser to support percentages
-        Dimension[] dims = DimensionParser.parseAllDimensions(json, 0, 0, 100, 20);
+        Dimension[] dims = DimensionParser.parseAllDimensionsFromXml(xmlElement, 0, 0, 100, 20);
         Dimension x = dims[0];
         Dimension y = dims[1];
         Dimension width = dims[2];
@@ -37,28 +41,32 @@ public class NumericInputElement extends TextInputElement {
 
         NumericInputElement input = new NumericInputElement(x, y, width, height, font);
 
-        if (json.has("minValue")) {
-            input.minValue = json.get("minValue").getAsInt();
+        String minValueStr = xmlElement.getAttribute("minValue");
+        if (!minValueStr.isEmpty()) {
+            try {
+                input.minValue = Integer.parseInt(minValueStr);
+            } catch (NumberFormatException e) {
+                // Use default
+            }
         }
 
-        if (json.has("maxValue")) {
-            input.maxValue = json.get("maxValue").getAsInt();
+        String maxValueStr = xmlElement.getAttribute("maxValue");
+        if (!maxValueStr.isEmpty()) {
+            try {
+                input.maxValue = Integer.parseInt(maxValueStr);
+            } catch (NumberFormatException e) {
+                // Use default
+            }
         }
 
-        if (json.has("allowNegative")) {
-            input.allowNegative = json.get("allowNegative").getAsBoolean();
+        String allowNegativeStr = xmlElement.getAttribute("allowNegative");
+        if (!allowNegativeStr.isEmpty()) {
+            input.allowNegative = Boolean.parseBoolean(allowNegativeStr);
         }
 
-        if (json.has("placeholder")) {
-            input.placeholder = json.get("placeholder").getAsString();
-        }
-
-        if (json.has("textStyle")) {
-            input.textStyle = TextStyle.fromJson(json.getAsJsonObject("textStyle"));
-        }
-
-        if (json.has("renderStyle")) {
-            input.renderStyle = RenderStyle.fromJson(json.getAsJsonObject("renderStyle"));
+        String placeholder = xmlElement.getAttribute("placeholder");
+        if (!placeholder.isEmpty()) {
+            input.placeholder = placeholder;
         }
 
         return input;

@@ -1,0 +1,16 @@
+{
+  "professions": {
+    "librarian": {
+      "trades": [
+        {"id": "librarian_trade_1", "input": "paper", "output": "emerald"},
+        {"id": "librarian_trade_2", "input": "book", "output": "emerald"}
+      ]
+    },
+    "blacksmith": {
+      "trades": [
+        {"id": "blacksmith_trade_1", "input": "iron_ore", "output": "iron_ingot"},
+        {"id": "blacksmith_trade_2", "input": "coal", "output": "charcoal"}
+      ]
+    }
+  }
+}

@@ -11,17 +11,57 @@
     <!-- SIMPLE TYPES - Used for attribute and element constraints      -->
     <!-- ================================================================ -->
 
-    <!-- Positioning and sizing values: absolute pixels or percentages -->
+    <!-- PLACEHOLDER PATTERN: Reusable pattern for {{key}} syntax -->
+    <!-- Matches: {{key}}, {{my_var}}, {{_private}}, etc. -->
+    <!-- Format: {{ (letter or underscore) (letter, digit, or underscore)* }} -->
+
+    <!-- Positioning and sizing values: absolute pixels, percentages, or placeholders -->
+    <!-- Supports: 100, 50%, 100.5, 50.25%, {{width}}, {{myDimension}}, etc. -->
     <xs:simpleType name="dimensionType">
         <xs:restriction base="xs:string">
-            <xs:pattern value="(\d+(\.\d+)?%?)" />
+            <!-- Match: (optional digits . optional digits)(optional %) OR {{placeholder}} -->
+            <!-- Examples: 100, 50%, 100.5, 50.25%, {{width}}, {{containerWidth}} -->
+            <xs:pattern value="(\d+(\.\d+)?%?|\{\{[a-zA-Z_][a-zA-Z0-9_]*\}\})" />
         </xs:restriction>
     </xs:simpleType>
 
-    <!-- Color values: hex format (#RRGGBB) -->
+    <!-- Spacing values: CSS-like shorthand (10, "10 20", "10 20 30 40") or placeholders -->
+    <!-- Supports: 10, 10 20, 10 20 30 40, {{padding}}, {{myMargin}}, etc. -->
+    <xs:simpleType name="spacingType">
+        <xs:restriction base="xs:string">
+            <!-- Match: 1-4 space-separated integers OR {{placeholder}} -->
+            <!-- Examples: 10, 10 20, 10 20 30 40, {{padding}}, {{mySpacing}} -->
+            <xs:pattern value="(\d+(\s+\d+){0,3}|\{\{[a-zA-Z_][a-zA-Z0-9_]*\}\})" />
+        </xs:restriction>
+    </xs:simpleType>
+
+    <!-- Grid dimension type: supports pixels, percentages, fr units, auto, repeat(), and placeholders -->
+    <!-- Supports: auto, 100px, 50%, 1fr, repeat(3, 1fr), {{columns}}, etc. -->
+    <xs:simpleType name="gridDimensionType">
+        <xs:restriction base="xs:string">
+            <!-- Match: auto, number with unit (px/%/fr), repeat(...), or {{placeholder}} -->
+            <!-- Examples: auto, 100px, 50%, 1fr, repeat(3, 1fr), {{gridColumns}} -->
+            <xs:pattern value="(auto|\d+(\.\d+)?(px|%|fr)?|repeat\(\s*\d+\s*,\s*[^)]+\s*\)|\{\{[a-zA-Z_][a-zA-Z0-9_]*\}\})" />
+        </xs:restriction>
+    </xs:simpleType>
+
+    <!-- Grid placement: row/column placement or span syntax or placeholders -->
+    <!-- Supports: 1, 1/3, 1/span 2, span 2, {{gridColumn}}, {{gridPlacement}}, etc. -->
+    <xs:simpleType name="gridPlacementType">
+        <xs:restriction base="xs:string">
+            <!-- Match: digit(s) with optional /span, or just span, or {{placeholder}} -->
+            <!-- Examples: 1, 1/3, 1/span 2, span 2, {{gridCol}}, {{myGridPlacement}} -->
+            <xs:pattern value="(\d+(\s*/\s*(\d+|span\s+\d+))?|span\s+\d+|\{\{[a-zA-Z_][a-zA-Z0-9_]*\}\})" />
+        </xs:restriction>
+    </xs:simpleType>
+
+    <!-- Color values: hex format (#RRGGBB) or placeholders -->
+    <!-- Supports: #RRGGBB, {{color}}, {{backgroundColor}}, etc. -->
     <xs:simpleType name="colorType">
         <xs:restriction base="xs:string">
-            <xs:pattern value="#[0-9A-Fa-f]{6}" />
+            <!-- Match: #hexdigits (6 digits) OR {{placeholder}} -->
+            <!-- Examples: #FF0000, #00FF00, {{myColor}}, {{borderColor}} -->
+            <xs:pattern value="(#[0-9A-Fa-f]{6}|\{\{[a-zA-Z_][a-zA-Z0-9_]*\}\})" />
         </xs:restriction>
     </xs:simpleType>
 
@@ -33,19 +73,73 @@
         </xs:restriction>
     </xs:simpleType>
 
-    <!-- Flex alignment type: flex-start (default), center, even, or between -->
-    <xs:simpleType name="flexAlignType">
+    <!-- Flex wrap type: nowrap, wrap, or wrap-reverse -->
+    <xs:simpleType name="flexWrapType">
         <xs:restriction base="xs:string">
-            <xs:enumeration value="flex-start" />
-            <xs:enumeration value="center" />
-            <xs:enumeration value="even" />
-            <xs:enumeration value="between" />
+            <xs:enumeration value="nowrap" />
+            <xs:enumeration value="wrap" />
+            <xs:enumeration value="wrap-reverse" />
         </xs:restriction>
     </xs:simpleType>
 
-    <!-- Flex grow value type: non-negative integer -->
-    <xs:simpleType name="flexGrowType">
+    <!-- Main-axis (justify-content) alignment type -->
+    <xs:simpleType name="justifyContentType">
+        <xs:restriction base="xs:string">
+            <xs:enumeration value="flex-start" />
+            <xs:enumeration value="flex-end" />
+            <xs:enumeration value="center" />
+            <xs:enumeration value="space-between" />
+            <xs:enumeration value="space-around" />
+            <xs:enumeration value="space-evenly" />
+        </xs:restriction>
+    </xs:simpleType>
+
+    <!-- Cross-axis (align-items, align-self) alignment type -->
+    <xs:simpleType name="alignItemsType">
+        <xs:restriction base="xs:string">
+            <xs:enumeration value="flex-start" />
+            <xs:enumeration value="center" />
+            <xs:enumeration value="flex-end" />
+            <xs:enumeration value="stretch" />
+            <xs:enumeration value="auto" />
+        </xs:restriction>
+    </xs:simpleType>
+
+    <!-- Multi-line alignment type (align-content) -->
+    <xs:simpleType name="alignContentType">
+        <xs:restriction base="xs:string">
+            <xs:enumeration value="flex-start" />
+            <xs:enumeration value="flex-end" />
+            <xs:enumeration value="center" />
+            <xs:enumeration value="space-between" />
+            <xs:enumeration value="space-around" />
+            <xs:enumeration value="space-evenly" />
+            <xs:enumeration value="stretch" />
+        </xs:restriction>
+    </xs:simpleType>
+
+    <!-- Flex grow/shrink type: non-negative number -->
+    <xs:simpleType name="flexNumberType">
         <xs:restriction base="xs:nonNegativeInteger" />
+    </xs:simpleType>
+
+    <!-- Grid auto flow type -->
+    <xs:simpleType name="gridAutoFlowType">
+        <xs:restriction base="xs:string">
+            <xs:enumeration value="row" />
+            <xs:enumeration value="column" />
+            <xs:enumeration value="row dense" />
+            <xs:enumeration value="column dense" />
+        </xs:restriction>
+    </xs:simpleType>
+
+    <!-- Display type: flex or grid -->
+    <xs:simpleType name="displayType">
+        <xs:restriction base="xs:string">
+            <xs:enumeration value="flex" />
+            <xs:enumeration value="grid" />
+            <xs:enumeration value="block" />
+        </xs:restriction>
     </xs:simpleType>
 
     <!-- Data format type for datasources -->
@@ -56,30 +150,21 @@
         </xs:restriction>
     </xs:simpleType>
 
-    <!-- Placeholder syntax: {{key}} or {{path/to/file}} -->
+    <!-- Placeholder syntax: {{key}} or literal text with optional placeholders -->
+    <!-- Supports: any text, with {{placeholder}} anywhere within -->
+    <!-- Examples: Welcome {{name}}, {{message}}, literal text, mixed {{var}} text -->
     <xs:simpleType name="placeholderType">
         <xs:restriction base="xs:string">
-            <xs:pattern value="(\{\{[a-zA-Z0-9_/\.]+\}\}|[^{]*)" />
-        </xs:restriction>
-    </xs:simpleType>
-
-    <!-- Style format: semicolon-separated key:value pairs -->
-    <!-- 
-         Supported properties:
-         • Colors: backgroundColor, borderColor, color - format #RRGGBB
-         • Sizing: fontSize, padding, margin, borderWidth - format: number
-         • Text: textAlign (left|center|right), fontWeight (normal|bold), fontStyle (normal|italic)
-         • Example: backgroundColor:#8B7355;borderColor:#5C4C3C;fontSize:12;padding:4
-    -->
-    <xs:simpleType name="styleType">
-        <xs:restriction base="xs:string">
-            <xs:pattern value="([a-zA-Z]+:#[0-9A-Fa-f]{6}|[a-zA-Z]+:\d+|[a-zA-Z]+:[a-zA-Z0-9-]+)(;([a-zA-Z]+:#[0-9A-Fa-f]{6}|[a-zA-Z]+:\d+|[a-zA-Z]+:[a-zA-Z0-9-]+))*;?" />
+            <!-- Allow any string - can contain {{placeholder}} or be plain text -->
+            <xs:pattern value=".*" />
         </xs:restriction>
     </xs:simpleType>
 
     <!-- Element identifier -->
     <xs:simpleType name="idType">
         <xs:restriction base="xs:string">
+            <!-- Must start with letter or underscore, followed by alphanumeric or underscore -->
+            <!-- Examples: myElement, my_element, _private, element123, etc. -->
             <xs:pattern value="[a-zA-Z_][a-zA-Z0-9_]*" />
         </xs:restriction>
     </xs:simpleType>
@@ -91,11 +176,12 @@
     <!-- DATASOURCE: Data loading element for data pack integration -->
     <xs:element name="datasource">
         <xs:annotation>
-            <xs:documentation> Declares a data source for use in repeated elements. Data is loaded from JSON files in the data pack. NO JAVA CODE MODIFICATION NEEDED - Data paths defined here! Attributes: id: Unique identifier for referencing this datasource (required) path: Path to data file relative to data/ directory (required) Examples: "slml/lists/trades.json", "slml/items/list.json" format: Data format (optional, default: json-array) • json-array - File contains [ {...}, {...} ] • json-object - File contains { "key": "value", ... } cache: Whether to cache loaded data in memory (optional, default: true) Set to false for frequently-changing data Usage: 1. Declare datasource at root level of layout: &lt;datasource id="trades" path="slml/lists/trades.json"/&gt; 2. Reference by id in repeated element: &lt;repeated datasource="trades"&gt; &lt;layout&gt;trade_item&lt;/layout&gt; &lt;/repeated&gt; 3. Properties from loaded data available as placeholders: &lt;text&gt;Item: {{item_name}}&lt;/text&gt; Example: &lt;datasource id="available_trades" path="slml/lists/trades.json" format="json-array" cache="true"/&gt; </xs:documentation>
+            <xs:documentation> Declares a data source for use in repeated elements. Data is loaded from JSON files in the data pack. NO JAVA CODE MODIFICATION NEEDED - Data paths defined here! Attributes: id: Unique identifier for referencing this datasource (required) path: Path to data file relative to data/ directory (required) Examples: "slml/lists/trades.json", "slml/items/list.json" property: Optional dot-notation path to extract nested property from JSON (optional) Examples: "trades", "professions.blacksmith.trades", "a.b.c.d" If not specified, the entire file is used (must be JSON array) format: Data format (optional, default: json-array) • json-array - File contains [ {...}, {...} ] or property points to array • json-object - File contains { "key": "value", ... } cache: Whether to cache loaded data in memory (optional, default: true) Usage: 1. Declare datasource at root level of layout: &lt;datasource id="trades" path="slml/lists/trades.json"/&gt; 2. Or with property extraction: &lt;datasource id="blacksmith_trades" path="professions.json" property="professions.blacksmith.trades"/&gt; 3. Reference by id in repeated element: &lt;repeated datasource="trades"&gt; &lt;layout&gt;trade_item&lt;/layout&gt; &lt;/repeated&gt; 4. Properties from loaded data available as placeholders: &lt;text&gt;Item: {{item_name}}&lt;/text&gt; </xs:documentation>
         </xs:annotation>
         <xs:complexType>
             <xs:attribute name="id" type="slml:idType" use="required" />
             <xs:attribute name="path" type="xs:string" use="required" />
+            <xs:attribute name="property" type="xs:string" use="optional" />
             <xs:attribute name="format" type="slml:dataFormatType" use="optional" default="json-array" />
             <xs:attribute name="cache" type="xs:boolean" use="optional" default="true" />
         </xs:complexType>
@@ -104,7 +190,7 @@
     <!-- PART: Generic container element -->
     <xs:element name="part">
         <xs:annotation>
-            <xs:documentation> A generic container element for grouping child elements. Can be used for layout structure without specific semantics. Attributes: id: Unique identifier (required for referencing from code) x, y, width, height: Position and size (pixels or %) flex: Layout direction (row or column) for auto-positioning align: Alignment along flex axis (flex-start|center|even|between) flex-grow: Growth factor for filling remaining space style: Styling properties (semicolon-separated) Example: &lt;part id="my_container" flex="column" align="flex-start" style="backgroundColor:#8B7355"&gt; &lt;text&gt;Child elements here&lt;/text&gt; &lt;/part&gt; </xs:documentation>
+            <xs:documentation> A container element for grouping child elements. Supports both flexbox and grid layouts for responsive UI design. FLEXBOX USAGE (default display="flex"): &lt;part id="my_container" flex="column" align-items="center" justify-content="center"&gt; &lt;text&gt;Centered content&lt;/text&gt; &lt;/part&gt; GRID USAGE (display="grid"): &lt;part id="grid_layout" display="grid" grid-template-columns="1fr 2fr 1fr" grid-template-rows="auto auto"&gt; &lt;text grid-column="1" grid-row="1"&gt;Cell 1&lt;/text&gt; &lt;/part&gt; ATTRIBUTES - Layout Display: display: "flex" (default) | "grid" | "block" - Flexbox Main-Axis (justify-content): flex: "row" (default) | "column" - direction justify-content: "flex-start" | "flex-end" | "center" | "space-between" | "space-around" | "space-evenly" - Flexbox Cross-Axis (align-items): align-items: "flex-start" | "center" | "flex-end" | "stretch" - Multi-line alignment: align-content: "flex-start" | "flex-end" | "center" | "space-between" | "space-around" | "space-evenly" | "stretch" - Flexbox Wrapping: flex-wrap: "nowrap" (default) | "wrap" | "wrap-reverse" - Spacing: gap: 10 (uniform gap between children) row-gap: 10, column-gap: 10 (directional gaps) padding: 10 or "10 20 30 40" padding-top/right/bottom/left: individual spacing margin: 10 or "10 20 30 40" margin-top/right/bottom/left: individual spacing - Grid Layout: grid-template-columns: "1fr 2fr 1fr" | "repeat(3, 1fr)" | "auto 100px auto" grid-template-rows: "100px auto" | "auto auto auto" grid-auto-flow: "row" (default) | "column" | "row dense" | "column dense" grid-gap: "10" or "10 20" (uniform or separate gaps) grid-column-gap: 10, grid-row-gap: 10 justify-items: "flex-start" | "center" | "flex-end" | "stretch" - Basic Attributes: id: Unique identifier (required for referencing from code) x, y, width, height: Position and size (pixels or %, auto for content-based sizing) flex-grow: Growth factor for filling remaining space (requires parent flex) CHILD AUTO-SIZING: When width or height is omitted or 0: • Flex container: sizes children along main axis, opposite axis stretches or shrinks • Grid container: uses track sizing rules (auto, fr, pixels) • No children: defaults to 0 (unless explicitly set) EXAMPLES: &lt;part id="header" display="flex" flex="row" justify-content="space-between" align-items="center" width="100%" height="50"&gt; &lt;text&gt;Title&lt;/text&gt; &lt;button id="close"&gt;Close&lt;/button&gt; &lt;/part&gt; &lt;part id="grid_items" display="grid" grid-template-columns="repeat(3, 1fr)" grid-gap="10"&gt; &lt;item&gt;minecraft:diamond&lt;/item&gt; &lt;item&gt;minecraft:gold_ingot&lt;/item&gt; &lt;item&gt;minecraft:emerald&lt;/item&gt; &lt;/part&gt; </xs:documentation>
         </xs:annotation>
         <xs:complexType>
             <xs:choice minOccurs="0" maxOccurs="unbounded">
@@ -114,6 +200,10 @@
                 <xs:element ref="slml:button" />
                 <xs:element ref="slml:item" />
                 <xs:element ref="slml:item-name" />
+                <xs:element ref="slml:texture" />
+                <xs:element ref="slml:input-text" />
+                <xs:element ref="slml:input-numeric" />
+                <xs:element ref="slml:input-checkbox" />
                 <xs:element ref="slml:repeated" />
                 <xs:element ref="slml:layout" />
             </xs:choice>
@@ -124,19 +214,61 @@
             <xs:attribute name="y" type="slml:dimensionType" use="optional" />
             <xs:attribute name="width" type="slml:dimensionType" use="optional" />
             <xs:attribute name="height" type="slml:dimensionType" use="optional" />
-            <!-- Flex Layout Attributes -->
+            <!-- Display Type -->
+            <xs:attribute name="display" type="slml:displayType" use="optional" default="flex" />
+            <!-- Flex Layout Attributes (Main Axis) -->
             <xs:attribute name="flex" type="slml:flexDirectionType" use="optional" />
-            <xs:attribute name="align" type="slml:flexAlignType" use="optional" />
-            <xs:attribute name="flex-grow" type="slml:flexGrowType" use="optional" />
-            <!-- Styling Attributes -->
-            <xs:attribute name="style" type="slml:styleType" use="optional" />
+            <xs:attribute name="justify-content" type="slml:justifyContentType" use="optional" />
+            <!-- Flex Layout Attributes (Cross Axis) -->
+            <xs:attribute name="align-items" type="slml:alignItemsType" use="optional" />
+            <xs:attribute name="align-content" type="slml:alignContentType" use="optional" />
+            <!-- Flex Wrapping -->
+            <xs:attribute name="flex-wrap" type="slml:flexWrapType" use="optional" />
+            <!-- Spacing -->
+            <xs:attribute name="gap" type="slml:dimensionType" use="optional" />
+            <xs:attribute name="row-gap" type="slml:dimensionType" use="optional" />
+            <xs:attribute name="column-gap" type="slml:dimensionType" use="optional" />
+            <!-- Padding (CSS-like shorthand or individual) -->
+            <xs:attribute name="padding" type="slml:spacingType" use="optional" />
+            <xs:attribute name="padding-top" type="slml:dimensionType" use="optional" />
+            <xs:attribute name="padding-right" type="slml:dimensionType" use="optional" />
+            <xs:attribute name="padding-bottom" type="slml:dimensionType" use="optional" />
+            <xs:attribute name="padding-left" type="slml:dimensionType" use="optional" />
+            <!-- Margin (CSS-like shorthand or individual) -->
+            <xs:attribute name="margin" type="slml:spacingType" use="optional" />
+            <xs:attribute name="margin-top" type="slml:dimensionType" use="optional" />
+            <xs:attribute name="margin-right" type="slml:dimensionType" use="optional" />
+            <xs:attribute name="margin-bottom" type="slml:dimensionType" use="optional" />
+            <xs:attribute name="margin-left" type="slml:dimensionType" use="optional" />
+            <!-- Grid Layout Attributes -->
+            <xs:attribute name="grid-template-columns" type="slml:gridDimensionType" use="optional" />
+            <xs:attribute name="grid-template-rows" type="slml:gridDimensionType" use="optional" />
+            <xs:attribute name="grid-auto-flow" type="slml:gridAutoFlowType" use="optional" />
+            <xs:attribute name="grid-auto-columns" type="slml:gridDimensionType" use="optional" />
+            <xs:attribute name="grid-auto-rows" type="slml:gridDimensionType" use="optional" />
+            <xs:attribute name="grid-gap" type="xs:string" use="optional" />
+            <xs:attribute name="grid-column-gap" type="slml:dimensionType" use="optional" />
+            <xs:attribute name="grid-row-gap" type="slml:dimensionType" use="optional" />
+            <xs:attribute name="justify-items" type="slml:justifyContentType" use="optional" />
+            <!-- Flex Item Attributes -->
+            <xs:attribute name="flex-grow" type="slml:flexNumberType" use="optional" />
+            <xs:attribute name="flex-shrink" type="slml:flexNumberType" use="optional" />
+            <xs:attribute name="flex-basis" type="slml:dimensionType" use="optional" />
+            <xs:attribute name="align-self" type="slml:alignItemsType" use="optional" />
+            <xs:attribute name="justify-self" type="slml:justifyContentType" use="optional" />
+            <xs:attribute name="order" type="xs:integer" use="optional" />
+            <!-- Grid Item Attributes -->
+            <xs:attribute name="grid-column" type="slml:gridPlacementType" use="optional" />
+            <xs:attribute name="grid-row" type="slml:gridPlacementType" use="optional" />
+            <xs:attribute name="grid-column-span" type="xs:nonNegativeInteger" use="optional" />
+            <xs:attribute name="grid-row-span" type="xs:nonNegativeInteger" use="optional" />
         </xs:complexType>
     </xs:element>
 
     <!-- TEXT: Text display element -->
     <xs:element name="text">
         <xs:annotation>
-            <xs:documentation> Displays text content in the UI. Content can be static text or placeholders. Attributes: id: Unique identifier (required for referencing from code) x, y, width, height: Position and size (pixels or %) flex: Layout direction if containing other elements style: Text styling (color, fontSize, textAlign, etc.) Placeholder Support: Use {{placeholder_name}} to insert dynamic values. Types of placeholders: • Runtime values (from Java): {{villager_name}}, {{profession}} • Data values (from datasource): {{item_name}}, {{trade_output}} (only available inside &lt;repeated datasource="..."/&gt;) Example: &lt;text&gt;Welcome {{player_name}}&lt;/text&gt; Example: &lt;text id="header_text" style="color:#FFFFFF;fontSize:14"&gt; Welcome {{player_name}} &lt;/text&gt; </xs:documentation>
+            <xs:documentation> Displays text content in the UI. Content can be static text or placeholders. Text elements also support limited flexbox layout if containing child elements. BASIC USAGE: &lt;text&gt;Welcome {{player_name}}&lt;/text&gt; ATTRIBUTES: id: Unique identifier (optional for referencing from code) x, y, width, height: Position and size (pixels or %) text: Text content (can include {{placeholder}} values) flex-grow, flex-shrink, flex-basis, align-self: Flex item attributes gap: Gap between child elements justify-content, align-items: Flex container attributes padding/margin: Spacing attributes CHILD AUTO-SIZING: When width/height omitted: • Renders all child text • Auto-sizes to fit rendered content EXAMPLES: &lt;text id="header" text="Welcome {{player_name}}" /&gt; &lt;text id="dynamic"&gt;{{value}}&lt;/text&gt; </xs:documentation>
         </xs:annotation>
         <xs:complexType mixed="true">
             <xs:choice minOccurs="0" maxOccurs="unbounded">
@@ -153,19 +285,40 @@
             <xs:attribute name="y" type="slml:dimensionType" use="optional" />
             <xs:attribute name="width" type="slml:dimensionType" use="optional" />
             <xs:attribute name="height" type="slml:dimensionType" use="optional" />
-            <!-- Flex Layout Attributes -->
+            <!-- Text Content -->
+            <xs:attribute name="text" type="slml:placeholderType" use="optional" />
+            <!-- Display and Layout -->
+            <xs:attribute name="display" type="slml:displayType" use="optional" />
             <xs:attribute name="flex" type="slml:flexDirectionType" use="optional" />
-            <xs:attribute name="align" type="slml:flexAlignType" use="optional" />
-            <xs:attribute name="flex-grow" type="slml:flexGrowType" use="optional" />
-            <!-- Styling Attributes -->
-            <xs:attribute name="style" type="slml:styleType" use="optional" />
+            <xs:attribute name="justify-content" type="slml:justifyContentType" use="optional" />
+            <xs:attribute name="align-items" type="slml:alignItemsType" use="optional" />
+            <xs:attribute name="gap" type="slml:dimensionType" use="optional" />
+            <!-- Flex Item Attributes -->
+            <xs:attribute name="flex-grow" type="slml:flexNumberType" use="optional" />
+            <xs:attribute name="flex-shrink" type="slml:flexNumberType" use="optional" />
+            <xs:attribute name="flex-basis" type="slml:dimensionType" use="optional" />
+            <xs:attribute name="align-self" type="slml:alignItemsType" use="optional" />
+            <!-- Grid Item Attributes -->
+            <xs:attribute name="grid-column" type="slml:gridPlacementType" use="optional" />
+            <xs:attribute name="grid-row" type="slml:gridPlacementType" use="optional" />
+            <!-- Spacing -->
+            <xs:attribute name="padding" type="slml:spacingType" use="optional" />
+            <xs:attribute name="padding-top" type="slml:dimensionType" use="optional" />
+            <xs:attribute name="padding-right" type="slml:dimensionType" use="optional" />
+            <xs:attribute name="padding-bottom" type="slml:dimensionType" use="optional" />
+            <xs:attribute name="padding-left" type="slml:dimensionType" use="optional" />
+            <xs:attribute name="margin" type="slml:spacingType" use="optional" />
+            <xs:attribute name="margin-top" type="slml:dimensionType" use="optional" />
+            <xs:attribute name="margin-right" type="slml:dimensionType" use="optional" />
+            <xs:attribute name="margin-bottom" type="slml:dimensionType" use="optional" />
+            <xs:attribute name="margin-left" type="slml:dimensionType" use="optional" />
         </xs:complexType>
     </xs:element>
 
     <!-- BUTTON: Interactive button element -->
     <xs:element name="button">
         <xs:annotation>
-            <xs:documentation> An interactive button element for user input. Button can have text content and styling. Attributes: id: Unique identifier (required for referencing from code) x, y, width, height: Position and size (pixels or %) style: Button styling (backgroundColor, borderColor, color, etc.) vanilla: When set to "true", renders as Minecraft vanilla button instead of a custom styled button (optional, default: false) Text Content: Can include static text or {{placeholder}} values. Supports multiple lines. Event Handling: Button clicks are handled by Java code using element id. Example in Java: getElementById("close_button") Example (Custom button): &lt;button id="close_button" style="backgroundColor:#8B5A5A;color:#FFFFFF"&gt; Close &lt;/button&gt; Example (Vanilla Minecraft button): &lt;button id="close_button" vanilla="true"&gt; Close &lt;/button&gt; </xs:documentation>
+            <xs:documentation> An interactive button element for user input. Button text can be static or use placeholders. BASIC BUTTON: &lt;button id="close_button"&gt;Close&lt;/button&gt; &lt;button id="confirm_button"&gt;{{action_name}}&lt;/button&gt; VANILLA MINECRAFT BUTTON: &lt;button id="close_button" vanilla="true"&gt;Close&lt;/button&gt; DISABLED BUTTON: &lt;button id="locked_button" disabled="true"&gt;Locked&lt;/button&gt; ATTRIBUTES: id: Unique identifier (required for referencing from code) x, y, width, height: Position and size (pixels or %) label: Button text (alternative to element content) vanilla: "true" for Minecraft vanilla button style (default: false) active: "true" to enable button, "false" to disable (default: true) disabled: "true" to disable button, "false" to enable (default: false) - inverse of active, takes precedence if both are specified style: Custom button styling (CSS-like format, e.g. "backgroundColor:#FF0000;padding:4 8") flex-grow, flex-shrink, align-self: Flex item attributes grid-column, grid-row: Grid item attributes padding/margin: Spacing attributes </xs:documentation>
         </xs:annotation>
         <xs:complexType mixed="true">
             <xs:choice minOccurs="0" maxOccurs="unbounded">
@@ -178,17 +331,38 @@
             <xs:attribute name="y" type="slml:dimensionType" use="optional" />
             <xs:attribute name="width" type="slml:dimensionType" use="optional" />
             <xs:attribute name="height" type="slml:dimensionType" use="optional" />
-            <!-- Styling Attributes -->
-            <xs:attribute name="style" type="slml:styleType" use="optional" />
             <!-- Button-specific Attributes -->
+            <xs:attribute name="label" type="slml:placeholderType" use="optional" />
             <xs:attribute name="vanilla" type="xs:boolean" use="optional" default="false" />
+            <xs:attribute name="active" type="xs:boolean" use="optional" default="true" />
+            <xs:attribute name="disabled" type="xs:boolean" use="optional" default="false" />
+            <xs:attribute name="style" type="xs:string" use="optional" />
+            <!-- Flex Item Attributes -->
+            <xs:attribute name="flex-grow" type="slml:flexNumberType" use="optional" />
+            <xs:attribute name="flex-shrink" type="slml:flexNumberType" use="optional" />
+            <xs:attribute name="flex-basis" type="slml:dimensionType" use="optional" />
+            <xs:attribute name="align-self" type="slml:alignItemsType" use="optional" />
+            <!-- Grid Item Attributes -->
+            <xs:attribute name="grid-column" type="slml:gridPlacementType" use="optional" />
+            <xs:attribute name="grid-row" type="slml:gridPlacementType" use="optional" />
+            <!-- Spacing -->
+            <xs:attribute name="padding" type="slml:spacingType" use="optional" />
+            <xs:attribute name="padding-top" type="slml:dimensionType" use="optional" />
+            <xs:attribute name="padding-right" type="slml:dimensionType" use="optional" />
+            <xs:attribute name="padding-bottom" type="slml:dimensionType" use="optional" />
+            <xs:attribute name="padding-left" type="slml:dimensionType" use="optional" />
+            <xs:attribute name="margin" type="slml:spacingType" use="optional" />
+            <xs:attribute name="margin-top" type="slml:dimensionType" use="optional" />
+            <xs:attribute name="margin-right" type="slml:dimensionType" use="optional" />
+            <xs:attribute name="margin-bottom" type="slml:dimensionType" use="optional" />
+            <xs:attribute name="margin-left" type="slml:dimensionType" use="optional" />
         </xs:complexType>
     </xs:element>
 
     <!-- ITEM: Item reference element for displaying Minecraft items -->
     <xs:element name="item">
         <xs:annotation>
-            <xs:documentation> References a Minecraft item to be displayed. Content: Item identifier or placeholder (text content only, no child elements) Format: minecraft:itemname (e.g., minecraft:dirt, minecraft:enchanted_book) Placeholders: {{placeholder_name}} (e.g., {{trade_output}}) Attributes: id: Unique identifier (required for referencing from code) x, y, width, height: Position and size (pixels or %) style: Item styling Use Cases: • Trade items in trade lists • Inventory items • Item rewards/costs display Examples: &lt;item id="trade_item_1"&gt;minecraft:enchanted_book&lt;/item&gt; &lt;item id="output_item"&gt;{{trade_output}}&lt;/item&gt; </xs:documentation>
+            <xs:documentation> References a Minecraft item to be displayed. BASIC USAGE: &lt;item id="trade_item_1"&gt;minecraft:enchanted_book&lt;/item&gt; PLACEHOLDER USAGE: &lt;item id="output_item"&gt;{{trade_output}}&lt;/item&gt; IN GRID LAYOUT: &lt;item grid-column="1" grid-row="1"&gt;minecraft:diamond&lt;/item&gt; IN FLEX LAYOUT: &lt;item flex-grow="1" align-self="center"&gt;minecraft:emerald&lt;/item&gt; FORMAT: Content must be valid Minecraft item ID (e.g., minecraft:dirt, minecraft:enchanted_book) or {{placeholder}} ATTRIBUTES: id: Unique identifier (optional for referencing from code) x, y, width, height: Position and size (pixels or %) showCount: "true" to display item count (default: false) count: Item stack size for ItemStack (default: 1) stackSize: Displayed stack size, independent of count - supports any value including &gt; max stack limit for non-stackable items (default: 1) flex-grow, flex-shrink, align-self: Flex item attributes grid-column, grid-row: Grid item attributes padding/margin: Spacing attributes </xs:documentation>
         </xs:annotation>
         <xs:complexType>
             <xs:simpleContent>
@@ -200,8 +374,20 @@
                     <xs:attribute name="y" type="slml:dimensionType" use="optional" />
                     <xs:attribute name="width" type="slml:dimensionType" use="optional" />
                     <xs:attribute name="height" type="slml:dimensionType" use="optional" />
-                    <!-- Styling Attributes -->
-                    <xs:attribute name="style" type="slml:styleType" use="optional" />
+                    <!-- Item-specific Attributes -->
+                    <xs:attribute name="showCount" type="xs:boolean" use="optional" default="false" />
+                    <xs:attribute name="count" type="xs:positiveInteger" use="optional" default="1" />
+                    <xs:attribute name="stackSize" type="xs:positiveInteger" use="optional" default="1" />
+                    <!-- Flex Item Attributes -->
+                    <xs:attribute name="flex-grow" type="slml:flexNumberType" use="optional" />
+                    <xs:attribute name="flex-shrink" type="slml:flexNumberType" use="optional" />
+                    <xs:attribute name="align-self" type="slml:alignItemsType" use="optional" />
+                    <!-- Grid Item Attributes -->
+                    <xs:attribute name="grid-column" type="slml:gridPlacementType" use="optional" />
+                    <xs:attribute name="grid-row" type="slml:gridPlacementType" use="optional" />
+                    <!-- Spacing -->
+                    <xs:attribute name="padding" type="slml:spacingType" use="optional" />
+                    <xs:attribute name="margin" type="slml:spacingType" use="optional" />
                 </xs:extension>
             </xs:simpleContent>
         </xs:complexType>
@@ -210,7 +396,7 @@
     <!-- ITEM-NAME: Item name reference element for displaying translated item names -->
     <xs:element name="item-name">
         <xs:annotation>
-            <xs:documentation> Displays the translated name of a Minecraft item using the current client language. Translates item IDs to localized display names (e.g., "minecraft:sponge" -> "Sponge" in English, "Éponge" in French). Attributes: id: Unique identifier (optional, required for referencing from code) item: The item ID to display the translated name for (required) Format: namespace:itemname (e.g., minecraft:dirt, minecraft:diamond_sword) Placeholders: {{placeholder_name}} supported if item ID comes from data Examples: {{trade_output}} (in repeated context) x, y, width, height: Position and size (pixels or %) - width/height default to auto-sizing flex: Layout direction (row or column) if nesting elements align: Alignment along flex axis (flex-start|center|even|between) flex-grow: Growth factor for filling remaining space style: Text styling (color, fontSize, bold, italic, etc.) Use Cases: Display item names in trade lists, Show item requirements/outputs with translations, Create internationalized item reference lists, Dynamic item name displays Examples: &lt;item-name id="item_dirt" item="minecraft:dirt" /&gt; &lt;item-name id="output_item" item="{{trade_output}}" /&gt; &lt;item-name item="minecraft:diamond" x="10" y="10" style="color:#00BFFF;fontWeight:bold" /&gt; Translation Behavior: Automatically translates to client's language, Falls back to humanized item ID if translation not found, Example: "minecraft:golden_apple" -> "Golden Apple" </xs:documentation>
+            <xs:documentation> Displays the translated name of a Minecraft item using the current client language. BASIC USAGE: &lt;item-name id="item_dirt" item="minecraft:dirt" /&gt; PLACEHOLDER ITEM: &lt;item-name id="output_item" item="{{trade_output}}" /&gt; IN FLEX CONTAINER: &lt;item-name item="minecraft:gold_ingot" flex-grow="1" align-self="center" /&gt; TRANSLATION: Automatically translates to client's language Falls back to humanized item ID if translation not found Example: "minecraft:golden_apple" -> "Golden Apple" ATTRIBUTES: id: Unique identifier (optional for referencing from code) item: The item ID to translate (required) Format: namespace:itemname x, y, width, height: Position and size (pixels or %) flex-grow, flex-shrink, align-self: Flex item attributes grid-column, grid-row: Grid item attributes padding/margin: Spacing attributes </xs:documentation>
         </xs:annotation>
         <xs:complexType>
             <xs:choice minOccurs="0" maxOccurs="unbounded">
@@ -226,24 +412,163 @@
             <xs:attribute name="y" type="slml:dimensionType" use="optional" />
             <xs:attribute name="width" type="slml:dimensionType" use="optional" />
             <xs:attribute name="height" type="slml:dimensionType" use="optional" />
-            <!-- Flex Layout Attributes -->
-            <xs:attribute name="flex" type="slml:flexDirectionType" use="optional" />
-            <xs:attribute name="align" type="slml:flexAlignType" use="optional" />
-            <xs:attribute name="flex-grow" type="slml:flexGrowType" use="optional" />
-            <!-- Styling Attributes -->
-            <xs:attribute name="style" type="slml:styleType" use="optional" />
+            <!-- Flex Item Attributes -->
+            <xs:attribute name="flex-grow" type="slml:flexNumberType" use="optional" />
+            <xs:attribute name="flex-shrink" type="slml:flexNumberType" use="optional" />
+            <xs:attribute name="align-self" type="slml:alignItemsType" use="optional" />
+            <!-- Grid Item Attributes -->
+            <xs:attribute name="grid-column" type="slml:gridPlacementType" use="optional" />
+            <xs:attribute name="grid-row" type="slml:gridPlacementType" use="optional" />
+            <!-- Spacing -->
+            <xs:attribute name="padding" type="slml:spacingType" use="optional" />
+            <xs:attribute name="margin" type="slml:spacingType" use="optional" />
+        </xs:complexType>
+    </xs:element>
+
+    <!-- TEXTURE: Texture display element -->
+    <xs:element name="texture">
+        <xs:annotation>
+            <xs:documentation> Displays a texture from the resource pack or item atlas. BASIC USAGE: &lt;texture id="icon"&gt;namespace:textures/my_texture&lt;/texture&gt; WITH POSITIONING: &lt;texture x="10" y="10" width="32" height="32"&gt;minecraft:textures/block/stone&lt;/texture&gt; ITEM ATLAS: &lt;texture isItem="true"&gt;minecraft:textures/items/diamond&lt;/texture&gt; ATTRIBUTES: id: Unique identifier (optional) x, y, width, height: Position and size (pixels or %) texture: Texture resource location (required) scale: Scale factor (default: 1.0) u, v: Texture UV coordinates (default: 0, 0) texWidth, texHeight: Texture dimensions in pixels (default: 16, 16) isItem: "true" to render from item atlas (default: false) offsetY: Vertical render offset (default: 0) flex-grow, flex-shrink, align-self: Flex item attributes grid-column, grid-row: Grid item attributes padding/margin: Spacing attributes </xs:documentation>
+        </xs:annotation>
+        <xs:complexType>
+            <xs:simpleContent>
+                <xs:extension base="xs:string">
+                    <!-- Identification Attributes -->
+                    <xs:attribute name="id" type="slml:idType" use="optional" />
+                    <!-- Positioning Attributes -->
+                    <xs:attribute name="x" type="slml:dimensionType" use="optional" />
+                    <xs:attribute name="y" type="slml:dimensionType" use="optional" />
+                    <xs:attribute name="width" type="slml:dimensionType" use="optional" />
+                    <xs:attribute name="height" type="slml:dimensionType" use="optional" />
+                    <!-- Texture-specific Attributes -->
+                    <xs:attribute name="texture" type="xs:string" use="optional" />
+                    <xs:attribute name="scale" type="xs:decimal" use="optional" default="1.0" />
+                    <xs:attribute name="u" type="xs:nonNegativeInteger" use="optional" default="0" />
+                    <xs:attribute name="v" type="xs:nonNegativeInteger" use="optional" default="0" />
+                    <xs:attribute name="texWidth" type="xs:positiveInteger" use="optional" default="16" />
+                    <xs:attribute name="texHeight" type="xs:positiveInteger" use="optional" default="16" />
+                    <xs:attribute name="isItem" type="xs:boolean" use="optional" default="false" />
+                    <xs:attribute name="offsetY" type="xs:integer" use="optional" default="0" />
+                    <!-- Flex Item Attributes -->
+                    <xs:attribute name="flex-grow" type="slml:flexNumberType" use="optional" />
+                    <xs:attribute name="flex-shrink" type="slml:flexNumberType" use="optional" />
+                    <xs:attribute name="align-self" type="slml:alignItemsType" use="optional" />
+                    <!-- Grid Item Attributes -->
+                    <xs:attribute name="grid-column" type="slml:gridPlacementType" use="optional" />
+                    <xs:attribute name="grid-row" type="slml:gridPlacementType" use="optional" />
+                    <!-- Spacing -->
+                    <xs:attribute name="padding" type="slml:spacingType" use="optional" />
+                    <xs:attribute name="margin" type="slml:spacingType" use="optional" />
+                </xs:extension>
+            </xs:simpleContent>
+        </xs:complexType>
+    </xs:element>
+
+    <!-- INPUT-TEXT: Text input element -->
+    <xs:element name="input-text">
+        <xs:annotation>
+            <xs:documentation> A text input field for user text entry. BASIC USAGE: &lt;input-text id="name_input" placeholder="Enter name" /&gt; WITH SIZE: &lt;input-text id="command_input" width="200" height="20" maxLength="256" /&gt; ATTRIBUTES: id: Unique identifier (required for referencing from code) x, y, width, height: Position and size (pixels or %) placeholder: Placeholder text when field is empty (default: "") maxLength: Maximum characters allowed (default: 256) flex-grow, flex-shrink, align-self: Flex item attributes grid-column, grid-row: Grid item attributes padding/margin: Spacing attributes </xs:documentation>
+        </xs:annotation>
+        <xs:complexType>
+            <xs:attribute name="id" type="slml:idType" use="required" />
+            <!-- Positioning Attributes -->
+            <xs:attribute name="x" type="slml:dimensionType" use="optional" />
+            <xs:attribute name="y" type="slml:dimensionType" use="optional" />
+            <xs:attribute name="width" type="slml:dimensionType" use="optional" />
+            <xs:attribute name="height" type="slml:dimensionType" use="optional" />
+            <!-- Input-specific Attributes -->
+            <xs:attribute name="placeholder" type="xs:string" use="optional" default="" />
+            <xs:attribute name="maxLength" type="xs:positiveInteger" use="optional" default="256" />
+            <!-- Flex Item Attributes -->
+            <xs:attribute name="flex-grow" type="slml:flexNumberType" use="optional" />
+            <xs:attribute name="flex-shrink" type="slml:flexNumberType" use="optional" />
+            <xs:attribute name="align-self" type="slml:alignItemsType" use="optional" />
+            <!-- Grid Item Attributes -->
+            <xs:attribute name="grid-column" type="slml:gridPlacementType" use="optional" />
+            <xs:attribute name="grid-row" type="slml:gridPlacementType" use="optional" />
+            <!-- Spacing -->
+            <xs:attribute name="padding" type="slml:spacingType" use="optional" />
+            <xs:attribute name="margin" type="slml:spacingType" use="optional" />
+        </xs:complexType>
+    </xs:element>
+
+    <!-- INPUT-NUMERIC: Numeric input element -->
+    <xs:element name="input-numeric">
+        <xs:annotation>
+            <xs:documentation> A numeric input field that only accepts numbers. BASIC USAGE: &lt;input-numeric id="quantity_input" /&gt; WITH RANGE: &lt;input-numeric id="level_input" minValue="1" maxValue="30" allowNegative="false" /&gt; ATTRIBUTES: id: Unique identifier (required for referencing from code) x, y, width, height: Position and size (pixels or %) minValue: Minimum allowed value (default: Integer.MIN_VALUE) maxValue: Maximum allowed value (default: Integer.MAX_VALUE) allowNegative: "true" to allow negative numbers (default: false) placeholder: Placeholder text when field is empty (default: "") flex-grow, flex-shrink, align-self: Flex item attributes grid-column, grid-row: Grid item attributes padding/margin: Spacing attributes </xs:documentation>
+        </xs:annotation>
+        <xs:complexType>
+            <xs:attribute name="id" type="slml:idType" use="required" />
+            <!-- Positioning Attributes -->
+            <xs:attribute name="x" type="slml:dimensionType" use="optional" />
+            <xs:attribute name="y" type="slml:dimensionType" use="optional" />
+            <xs:attribute name="width" type="slml:dimensionType" use="optional" />
+            <xs:attribute name="height" type="slml:dimensionType" use="optional" />
+            <!-- Numeric-specific Attributes -->
+            <xs:attribute name="minValue" type="xs:integer" use="optional" />
+            <xs:attribute name="maxValue" type="xs:integer" use="optional" />
+            <xs:attribute name="allowNegative" type="xs:boolean" use="optional" default="false" />
+            <xs:attribute name="placeholder" type="xs:string" use="optional" default="" />
+            <!-- Flex Item Attributes -->
+            <xs:attribute name="flex-grow" type="slml:flexNumberType" use="optional" />
+            <xs:attribute name="flex-shrink" type="slml:flexNumberType" use="optional" />
+            <xs:attribute name="align-self" type="slml:alignItemsType" use="optional" />
+            <!-- Grid Item Attributes -->
+            <xs:attribute name="grid-column" type="slml:gridPlacementType" use="optional" />
+            <xs:attribute name="grid-row" type="slml:gridPlacementType" use="optional" />
+            <!-- Spacing -->
+            <xs:attribute name="padding" type="slml:spacingType" use="optional" />
+            <xs:attribute name="margin" type="slml:spacingType" use="optional" />
+        </xs:complexType>
+    </xs:element>
+
+    <!-- INPUT-CHECKBOX: Checkbox input element -->
+    <xs:element name="input-checkbox">
+        <xs:annotation>
+            <xs:documentation> A checkbox input element for boolean selection. BASIC USAGE: &lt;input-checkbox id="agree_checkbox" label="I agree" /&gt; CHECKED BY DEFAULT: &lt;input-checkbox id="subscribe_checkbox" label="Subscribe" checked="true" /&gt; ATTRIBUTES: id: Unique identifier (required for referencing from code) x, y, width, height: Position and size (pixels or %) label: Label text to display next to checkbox (required) checked: "true" for checked, "false" for unchecked (default: false) flex-grow, flex-shrink, align-self: Flex item attributes grid-column, grid-row: Grid item attributes padding/margin: Spacing attributes </xs:documentation>
+        </xs:annotation>
+        <xs:complexType>
+            <xs:attribute name="id" type="slml:idType" use="required" />
+            <!-- Positioning Attributes -->
+            <xs:attribute name="x" type="slml:dimensionType" use="optional" />
+            <xs:attribute name="y" type="slml:dimensionType" use="optional" />
+            <xs:attribute name="width" type="slml:dimensionType" use="optional" />
+            <xs:attribute name="height" type="slml:dimensionType" use="optional" />
+            <!-- Checkbox-specific Attributes -->
+            <xs:attribute name="label" type="slml:placeholderType" use="required" />
+            <xs:attribute name="checked" type="xs:boolean" use="optional" default="false" />
+            <!-- Flex Item Attributes -->
+            <xs:attribute name="flex-grow" type="slml:flexNumberType" use="optional" />
+            <xs:attribute name="flex-shrink" type="slml:flexNumberType" use="optional" />
+            <xs:attribute name="align-self" type="slml:alignItemsType" use="optional" />
+            <!-- Grid Item Attributes -->
+            <xs:attribute name="grid-column" type="slml:gridPlacementType" use="optional" />
+            <xs:attribute name="grid-row" type="slml:gridPlacementType" use="optional" />
+            <!-- Spacing -->
+            <xs:attribute name="padding" type="slml:spacingType" use="optional" />
+            <xs:attribute name="margin" type="slml:spacingType" use="optional" />
         </xs:complexType>
     </xs:element>
 
     <!-- REPEATED: Dynamic list rendering element -->
     <xs:element name="repeated">
         <xs:annotation>
-            <xs:documentation> Generates multiple instances of child elements from data. Data Source Specification (choose one): datasource: Recommended - References a &lt;datasource&gt; element by id Example: &lt;repeated datasource="trades_data"&gt; Benefit: Data paths declared in XML, not Java code dict: Legacy - Data source as {{placeholder}} or file path Example: &lt;repeated dict="{{available_trades}}"&gt; Status: Deprecated - use datasource instead Child Elements: Must contain exactly one &lt;layout&gt; element that defines the structure to repeat for each data item. Data Iteration: For each item in the data array, the item's properties become available as placeholders {{property_name}} in child elements. Example data (JSON array): [ {"name": "sword", "rarity": "rare"}, {"name": "shield", "rarity": "uncommon"} ] In child template: {{name}} → "sword" (first iteration) {{name}} → "shield" (second iteration) Examples: NEW WAY (recommended): &lt;datasource id="trades" path="slml/lists/trades.json"/&gt; &lt;repeated datasource="trades"&gt; &lt;layout&gt;trade_item&lt;/layout&gt; &lt;/repeated&gt; OLD WAY (still supported but deprecated): &lt;repeated dict="{{available_trades}}"&gt; &lt;layout&gt;trade_item&lt;/layout&gt; &lt;/repeated&gt; </xs:documentation>
+            <xs:documentation> Generates multiple instances of child elements from data. DATA SOURCE SPECIFICATION (choose one): datasource: Recommended - References a &lt;datasource&gt; element by id Example: &lt;repeated datasource="trades_data"&gt; Benefit: Data paths declared in XML, not Java code dict: Legacy - Data source as {{placeholder}} or file path Example: &lt;repeated dict="{{available_trades}}"&gt; Status: Deprecated - use datasource instead CHILD ELEMENTS: Can contain any UI elements or &lt;layout&gt; references. All children are repeated for each data item. FLEX/GRID LAYOUT: Repeated elements can flow in flex or grid layout: &lt;part display="grid" grid-template-columns="repeat(3, 1fr)"&gt; &lt;repeated datasource="items"&gt; &lt;part flex="column"&gt; &lt;item&gt;{{item_id}}&lt;/item&gt; &lt;text&gt;{{name}}&lt;/text&gt; &lt;/part&gt; &lt;/repeated&gt; &lt;/part&gt; DATA ITERATION: For each item in the data array, the item's properties become available as placeholders {{property_name}} in child elements. Example data (JSON array): [ {"name": "sword", "rarity": "rare"}, {"name": "shield", "rarity": "uncommon"} ] In child template: {{name}} → "sword" (first iteration), {{name}} → "shield" (second iteration) EXAMPLES: NEW WAY (recommended): &lt;datasource id="trades" path="slml/lists/trades.json"/&gt; &lt;repeated datasource="trades"&gt; &lt;part flex="row"&gt; &lt;text&gt;{{item}}&lt;/text&gt; &lt;text&gt;{{price}}&lt;/text&gt; &lt;/part&gt; &lt;/repeated&gt; OLD WAY (still supported but deprecated): &lt;repeated dict="{{available_trades}}"&gt; &lt;layout&gt;trade_item&lt;/layout&gt; &lt;/repeated&gt; </xs:documentation>
         </xs:annotation>
         <xs:complexType>
-            <xs:sequence>
-                <xs:element ref="slml:layout" minOccurs="1" maxOccurs="1" />
-            </xs:sequence>
+            <xs:choice minOccurs="1" maxOccurs="unbounded">
+                <xs:element ref="slml:datasource" minOccurs="0" />
+                <xs:element ref="slml:part" />
+                <xs:element ref="slml:text" />
+                <xs:element ref="slml:button" />
+                <xs:element ref="slml:item" />
+                <xs:element ref="slml:item-name" />
+                <xs:element ref="slml:texture" />
+                <xs:element ref="slml:input-text" />
+                <xs:element ref="slml:input-numeric" />
+                <xs:element ref="slml:input-checkbox" />
+                <xs:element ref="slml:layout" />
+            </xs:choice>
             <xs:attribute name="datasource" type="slml:idType" use="optional" />
             <xs:attribute name="dict" type="slml:placeholderType" use="optional" />
         </xs:complexType>
@@ -252,7 +577,7 @@
     <!-- LAYOUT: Modular component inclusion -->
     <xs:element name="layout">
         <xs:annotation>
-            <xs:documentation> Includes a reusable layout component from an external XML file. Content: The text content specifies the component name (without path or extension). The component is loaded from data/slml/ui/{name}.xml Component Resolution: • Component name is case-sensitive • File must exist in data/slml/ui/ directory • Component inherits parent's placeholders • Component inherits parent's datasources Usage Patterns: 1. Standalone component inclusion: &lt;layout&gt;my_component&lt;/layout&gt; 2. Within &lt;repeated&gt; for dynamic lists: &lt;repeated datasource="items"&gt; &lt;layout&gt;item_template&lt;/layout&gt; &lt;/repeated&gt; Placeholder Inheritance: • Parent placeholders are passed to component • Component can use all parent placeholders • Repeated context placeholders available in repeated items • Datasources from parent available in component Example: &lt;layout&gt;header_component&lt;/layout&gt; This loads and renders: data/slml/ui/header_component.xml </xs:documentation>
+            <xs:documentation> Includes a reusable layout component from an external XML file. USAGE: &lt;layout&gt;component_name&lt;/layout&gt; This loads and renders: data/slml/ui/component_name.xml COMPONENT RESOLUTION: • Component name is case-sensitive • File must exist in data/slml/ui/ directory • Component inherits parent's placeholders • Component inherits parent's datasources WITHIN REPEATED: &lt;repeated datasource="items"&gt; &lt;layout&gt;item_template&lt;/layout&gt; &lt;/repeated&gt; PLACEHOLDER INHERITANCE: • Parent placeholders are passed to component • Component can use all parent placeholders • Repeated context placeholders available in repeated items • Datasources from parent available in component COMPONENT STRUCTURE: Root element is &lt;part&gt; with unique id Can declare its own datasources Can use parent's placeholders and datasources </xs:documentation>
         </xs:annotation>
         <xs:complexType mixed="true">
             <xs:simpleContent>
@@ -266,7 +591,373 @@
     <!-- ================================================================ -->
 
     <xs:annotation>
-        <xs:documentation> === XML LAYOUT SCHEMA - STRUCTURAL CONSTRAINTS (v2.1) === IMPORTANT FIX: Attributes inlined directly (no group references) All attributes are now declared inline within each element. This ensures compatibility with all XML validators. ============================================================ NEW IN V2.0: DATASOURCE ELEMENT FOR DATA PACK INTEGRATION • Define data paths in XML using &lt;datasource&gt; elements • No need to modify Java code to add new data sources • Data is loaded directly from data pack JSON files • Clear separation between UI definition and data declaration 1. HIERARCHY RULES • Root element must be &lt;part&gt; • Root &lt;part&gt; can contain: datasource, part, text, button, item, item-name, repeated, layout (datasources should come before UI elements) • Child &lt;part&gt; can contain: part, text, button, item, item-name, repeated, layout • &lt;datasource&gt; elements declare data sources (no children) • &lt;text&gt; can contain nested text elements • &lt;button&gt; can contain text elements • &lt;item&gt; has no child elements (content is item name/placeholder) • &lt;item-name&gt; displays translated item names based on item ID attribute • &lt;repeated&gt; must contain exactly one &lt;layout&gt; element • &lt;layout&gt; is terminal (no children, only content) 2. ATTRIBUTE RULES • id: Must be unique within layout, alphanumeric + underscore • x, y, width, height: Can be pixels (100) or percentages (50%) • flex: "row" or "column" for direction • align: "flex-start", "center", "even", or "between" (default: flex-start) • flex-grow: Non-negative integer for space distribution • style: Semicolon-separated key:value pairs • datasource (repeated): Must reference a datasource id • dict (repeated): Legacy - placeholder or file path (deprecated) • path (datasource): File path relative to data/ directory • format (datasource): "json-array" or "json-object" (default: json-array) • cache (datasource): true or false (default: true) 3. FLEX LAYOUT SYSTEM Direction (main axis): • row - Children flow left to right (horizontally) • column - Children flow top to bottom (vertically) Alignment/Justification (along main axis): • flex-start (default) Children positioned sequentially from start Example: flex="row" align="flex-start" Result: Items at left, space at right • center All children positioned starting at center Example: flex="row" align="center" For single child: centered in container For multiple: all start at center, stack forward • even Children evenly spaced with gaps on all sides Example: flex="column" align="even" Formula: gap = availableSpace / (numChildren + 1) Result: Equal gaps before first, between all, after last • between Children evenly spaced, no gaps at edges Example: flex="row" align="between" For 1 child: centered in container For 2+ children: first at start, last at end, others between Formula: gap = availableSpace / (numChildren - 1) Growth Factor (flex-grow): • Specifies how much an element grows to fill remaining space • Non-negative integer (0, 1, 2, etc.) • Distributes remaining space proportionally among siblings • Example: Two children with flex-grow="1" each get equal space • Example: Child with flex-grow="2" gets double space of child with flex-grow="1" Child Sizing: • Children without explicit width/height are sized to fit content • Children with explicit dimensions use those values • Parent calculates available space for child positioning • Padding and margin respected in calculations Padding: • Specified in style attribute: padding:4 • Flex layout respects container padding • Available space = container size - padding*2 • Children positioned within padded inner area 4. DATASOURCE AND DATA LOADING Declaration: &lt;datasource id="trades" path="slml/lists/trades.json"/&gt; Path Resolution: • Relative to data/ directory in data pack • Example: "slml/lists/trades.json" loads data/slml/lists/trades.json • Must point to valid JSON file Format: • json-array (default): File contains [ {...}, {...}, ... ] • json-object: File contains { "key": "value", ... } Caching: • cache="true" (default): Data loaded once, reused • cache="false": Data reloaded every time Usage: • Reference by id in &lt;repeated datasource="trades"&gt; • Each item's properties become placeholders • Available within repeated element and its children 5. PLACEHOLDER RULES Format: {{placeholder_name}} or {{property_name}} Types: • Runtime placeholders (from Java code): {{villager_name}}, {{profession}}, {{status_message}} Set via XMLAwareLayoutLoader.setPlaceholders() Available throughout layout • Data placeholders (from datasource): {{item_name}}, {{trade_output}}, etc. Properties of current item in &lt;repeated&gt; element Only available within &lt;repeated datasource="..."/&gt; scope Resolution Order: 1. Check if item property (if in repeated context) 2. Check runtime placeholders (from Java) 3. If not found, leave as {{placeholder}} (or show MISSING_PLACEHOLDER) Case Sensitivity: Placeholder names are case-sensitive Escaping: Not currently supported - use different placeholder names 6. STYLING PROPERTIES Format: property:value;property:value;... No spaces around colons or semicolons Color Properties (format: #RRGGBB): • backgroundColor: Background color • borderColor: Border color • color: Text color Sizing Properties (format: integer): • fontSize: Font size in pixels • padding: Internal spacing • margin: External spacing • borderWidth: Border thickness Text Properties: • textAlign: left, center, right, or justified • fontWeight: normal or bold • fontStyle: normal or italic Examples: style="backgroundColor:#8B7355" style="color:#FFFFFF;fontSize:14;fontWeight:bold" style="backgroundColor:#8B7355;borderColor:#5C4C3C;padding:4" 7. COMPONENT FILES Files in data/slml/ui/: • *.xml files are component templates • Referenced via &lt;layout&gt;component_name&lt;/layout&gt; • Component name is case-sensitive • Components can include other components • Components inherit parent context (placeholders, datasources) Component Structure: Root element is &lt;part&gt; with unique id Can declare its own datasources Can use parent's placeholders and datasources 8. NESTING DEPTH • No hard limits, but avoid excessive nesting (>10 levels) • Flex layouts flatten hierarchy for performance • Deeply nested layouts harder to maintain 9. ID UNIQUENESS • All element ids must be unique within a layout • Referenced from Java code: getElementById("element_id") • Datasource ids must be unique and referenced by &lt;repeated&gt; • Use descriptive names: "header_text", "trade_button", etc. 10. VALIDATION • Schema validates XML structure • IDE provides real-time feedback • File must exist at declared path • Placeholder references should match setup in Java </xs:documentation>
+        <xs:documentation> === XML LAYOUT SCHEMA - PATTERN DEFINITIONS ===
+
+VERSION: 2.0
+STATUS: Updated with precise patterns supporting placeholders
+LAST UPDATED: November 22, 2024
+
+============================================================
+
+PATTERN TYPES AND FORMATS:
+
+1. DIMENSION TYPE (dimensionType)
+   Purpose: Position (x, y) and size (width, height) attributes
+   Pattern: (\d+(\.\d+)?%?|\{\{[a-zA-Z_][a-zA-Z0-9_]*\}\})
+   
+   Valid Examples:
+     100            - 100 pixels
+     50%            - 50 percent of parent
+     100.5          - 100.5 pixels (decimal)
+     75.25%         - 75.25 percent
+     {{width}}      - placeholder (resolved at runtime)
+     {{containerSize}} - longer placeholder name
+
+2. SPACING TYPE (spacingType)
+   Purpose: Padding and margin CSS-like shorthand
+   Pattern: (\d+(\s+\d+){0,3}|\{\{[a-zA-Z_][a-zA-Z0-9_]*\}\})
+   
+   Valid Examples (CSS shorthand):
+     10             - all sides 10
+     10 20          - vertical 10, horizontal 20
+     10 20 30       - top 10, horizontal 20, bottom 30
+     10 20 30 40    - top 10, right 20, bottom 30, left 40
+     {{padding}}    - placeholder (resolved at runtime)
+
+3. GRID DIMENSION TYPE (gridDimensionType)
+   Purpose: Grid track sizing (grid-template-columns/rows)
+   Pattern: (auto|\d+(\.\d+)?(px|%|fr)?|repeat\(\s*\d+\s*,\s*[^)]+\s*\)|\{\{[a-zA-Z_][a-zA-Z0-9_]*\}\})
+   
+   Valid Examples:
+     auto           - automatic size from content
+     100            - 100 pixels
+     100px          - 100 pixels (with unit)
+     50%            - 50 percent of container
+     1fr            - 1 fractional unit
+     1.5fr          - 1.5 fractional units
+     repeat(3, 1fr) - repeat 3 times with 1fr each
+     repeat(3, auto) - repeat 3 times with auto sizing
+     {{columns}}    - placeholder
+
+4. GRID PLACEMENT TYPE (gridPlacementType)
+   Purpose: Grid item placement (grid-column/row)
+   Pattern: (\d+(\s*/\s*((\d+)|(span\s+\d+)))?|span\s+\d+|\{\{[a-zA-Z_][a-zA-Z0-9_]*\}\})
+   
+   Valid Examples:
+     1              - column/row 1
+     1/3            - from column/row 1 to 3
+     1/span 2       - starting at 1, span 2 tracks
+     span 2         - span 2 tracks from current
+     {{gridColumn}} - placeholder
+
+5. COLOR TYPE (colorType)
+   Purpose: Color values in hexadecimal format
+   Pattern: (#[0-9A-Fa-f]{6}|\{\{[a-zA-Z_][a-zA-Z0-9_]*\}\})
+   
+   Valid Examples:
+     #FF0000        - red
+     #00FF00        - green
+     #0000FF        - blue
+     #FFFFFF        - white
+     {{color}}      - placeholder
+
+6. PLACEHOLDER PATTERN
+   Used in: dimensionType, spacingType, gridDimensionType, gridPlacementType, colorType
+   Pattern: \{\{[a-zA-Z_][a-zA-Z0-9_]*\}\}
+   
+   Valid Examples:
+     {{width}}      - single word placeholder
+     {{container_width}} - with underscore
+     {{_privateWidth}}   - starts with underscore
+     {{width1}}     - contains numbers
+
+7. ID TYPE (idType)
+   Purpose: Element identifiers
+   Pattern: [a-zA-Z_][a-zA-Z0-9_]*
+   
+   Valid Examples:
+     myElement, my_element, _private, element123
+
+============================================================
+
+=== XML LAYOUT SCHEMA - STRUCTURAL CONSTRAINTS ===
+
+VERSION: 2.0
+STATUS: Updated to reflect actual XML-first parser implementation
+LAST UPDATED: November 22, 2024
+
+============================================================
+
+KEY FEATURES:
+
+• Complete Flexbox Support (CSS-like layout system)
+  - Main-axis alignment: justify-content
+  - Cross-axis alignment: align-items
+  - Multi-line alignment: align-content
+  - Flex wrapping: flex-wrap
+  - Item sizing: flex-grow, flex-shrink, flex-basis
+  - Item ordering: order
+  - Item alignment override: align-self
+  - Gaps between children: gap, row-gap, column-gap
+
+• CSS Grid Support (Advanced 2D layouts)
+  - Template columns/rows: grid-template-columns, grid-template-rows
+  - Automatic flow: grid-auto-flow
+  - Item placement: grid-column, grid-row
+  - Gaps: grid-gap, grid-column-gap, grid-row-gap
+  - Item alignment: justify-items, align-self
+
+• CSS-like Padding and Margin
+  - Shorthand: padding="10" or padding="10 20 30 40"
+  - Individual: padding-top, padding-right, padding-bottom, padding-left
+  - Same for margin properties
+  - Full CSS-like syntax support
+
+• Auto-sizing and Responsive Layout
+  - Automatic dimension calculation from children
+  - Percentage-based sizing (50%, 100%)
+  - Dimension placeholders {{width}}, {{height}}
+  - Smart sizing rules for flex and grid
+
+• Data-Driven UI with Datasources
+  - &lt;datasource&gt; elements for data loading
+  - &lt;repeated&gt; elements for dynamic lists
+  - Placeholder substitution {{property_name}}
+  - JSON data loading from data packs
+
+• Modular Components
+  - &lt;layout&gt; elements for including other XML files
+  - Component inheritance of placeholders and datasources
+  - Reusable UI templates
+
+============================================================
+
+ELEMENT HIERARCHY:
+
+Root: &lt;part&gt;
+  ├─ &lt;datasource&gt; (data declarations)
+  ├─ &lt;part&gt; (containers)
+  ├─ &lt;text&gt; (text content)
+  ├─ &lt;button&gt; (interactive buttons)
+  ├─ &lt;item&gt; (Minecraft items)
+  ├─ &lt;item-name&gt; (translated item names)
+  ├─ &lt;texture&gt; (textures from resource packs)
+  ├─ &lt;input-text&gt; (text input fields)
+  ├─ &lt;input-numeric&gt; (numeric input fields)
+  ├─ &lt;input-checkbox&gt; (checkbox inputs)
+  ├─ &lt;repeated&gt; (dynamic lists)
+  │   └─ &lt;layout&gt; (template for repeated items)
+  └─ &lt;layout&gt; (component inclusion)
+
+============================================================
+
+ATTRIBUTE REFERENCE:
+
+POSITIONING (all elements):
+  x, y: Position in pixels or percentages
+  width, height: Size in pixels or percentages
+  x="0" y="0" (default: 0)
+  width="auto" or omitted (auto-size from content)
+
+IDENTIFICATION:
+  id: Unique element identifier (required for containers, optional for others)
+  id="my_element" (alphanumeric + underscore)
+
+FLEXBOX CONTAINER ATTRIBUTES:
+  display="flex" (default)
+  flex="row" | "column" (main axis direction)
+  justify-content: "flex-start" | "flex-end" | "center" | "space-between" | "space-around" | "space-evenly"
+  align-items: "flex-start" | "flex-end" | "center" | "stretch" | "auto"
+  align-content: (applies when flex-wrap="wrap")
+  flex-wrap: "nowrap" | "wrap" | "wrap-reverse"
+  gap: pixels (uniform gap between children)
+  row-gap, column-gap: pixels (directional gaps)
+
+FLEXBOX ITEM ATTRIBUTES:
+  flex-grow: non-negative integer (default: 0)
+  flex-shrink: non-negative integer (default: 1)
+  flex-basis: pixels or "auto" (default: auto)
+  align-self: same as align-items (overrides parent)
+  order: integer (default: 0, affects visual order)
+  justify-self: "start" | "center" | "end" | "stretch"
+
+GRID CONTAINER ATTRIBUTES:
+  display="grid"
+  grid-template-columns: "1fr 2fr" | "repeat(3, 1fr)" | "auto 100px auto"
+  grid-template-rows: "100px auto" | "auto auto auto"
+  grid-auto-flow: "row" | "column" | "row dense" | "column dense"
+  grid-auto-columns, grid-auto-rows: (implicit track sizing)
+  grid-gap: "10" or "10 20" (column gap and row gap)
+  grid-column-gap, grid-row-gap: pixels
+  justify-items: "flex-start" | "center" | "flex-end" | "stretch"
+
+GRID ITEM ATTRIBUTES:
+  grid-column: "1" | "1 / 3" | "1 / span 2"
+  grid-row: "1" | "1 / 3" | "1 / span 2"
+  grid-column-span: positive integer
+  grid-row-span: positive integer
+
+SPACING ATTRIBUTES (all elements):
+  padding: "10" or "10 20" or "10 20 30 40" (CSS-like shorthand)
+  padding-top, padding-right, padding-bottom, padding-left: pixels
+  margin: "10" or "10 20" or "10 20 30 40" (CSS-like shorthand)
+  margin-top, margin-right, margin-bottom, margin-left: pixels
+
+ELEMENT-SPECIFIC ATTRIBUTES:
+
+TEXT ELEMENT:
+  text: Text content (can include {{placeholder}})
+
+BUTTON ELEMENT:
+  label: Button text (optional, can use element content instead)
+  vanilla: "true" for Minecraft-style button
+  active: "false" to disable button
+
+ITEM ELEMENT:
+  showCount: "true" to display item stack count
+  count: stack size (integer, default: 1)
+
+ITEM-NAME ELEMENT:
+  item: Minecraft item ID (required, e.g., "minecraft:diamond")
+
+TEXTURE ELEMENT:
+  texture: Texture resource location
+  scale: decimal scale factor (default: 1.0)
+  u, v: UV texture coordinates (default: 0, 0)
+  texWidth, texHeight: texture size in pixels (default: 16, 16)
+  isItem: "true" to render from item atlas
+  offsetY: vertical render offset (default: 0)
+
+INPUT-TEXT ELEMENT:
+  placeholder: placeholder text when empty
+  maxLength: maximum characters (default: 256)
+
+INPUT-NUMERIC ELEMENT:
+  minValue, maxValue: range constraints
+  allowNegative: "true" to allow negative numbers
+  placeholder: placeholder text
+
+INPUT-CHECKBOX ELEMENT:
+  label: checkbox label text (required)
+  checked: "true" to set initially checked
+
+============================================================
+
+AUTO-SIZING RULES:
+
+1. When width/height omitted or 0:
+   • Flex container (flex="row"): width = sum of children; height = max child
+   • Flex container (flex="column"): width = max child; height = sum of children
+   • Grid container: width/height = sum of track sizes
+   • Single element with no children: 0 (use explicit size or parent sizing)
+
+2. Percentages are relative to parent's computed size
+
+3. Cross-axis sizing in flex:
+   • If align-items="stretch": children stretch to container width/height
+   • Otherwise: children size to their content
+
+============================================================
+
+PADDING AND MARGIN SHORTCUTS:
+
+CSS-like shorthand format:
+  padding="10" → all sides 10
+  padding="10 20" → vertical 10, horizontal 20
+  padding="10 20 30 40" → top right bottom left
+
+Individual properties:
+  padding-top="10" padding-right="20" padding-bottom="30" padding-left="40"
+
+Same format for margin.
+
+============================================================
+
+DATA LOADING:
+
+DATASOURCE DECLARATION:
+  &lt;datasource id="items" path="data/slml/items.json" format="json-array" cache="true"/&gt;
+
+REPEATED ELEMENT:
+  &lt;repeated datasource="items"&gt;
+    &lt;layout&gt;item_card&lt;/layout&gt;
+  &lt;/repeated&gt;
+
+Each item's properties become placeholders within repeated scope.
+
+============================================================
+
+PLACEHOLDER RESOLUTION:
+
+Formats:
+  {{placeholder_name}} - Looks for exact match
+  {{key}} - Case-sensitive
+
+Types:
+  1. Data item properties (in repeated elements)
+  2. Runtime placeholders (from Java code)
+  3. If not found: left as-is or error (depending on implementation)
+
+Usage:
+  &lt;text&gt;Player: {{player_name}}&lt;/text&gt;
+  &lt;button label="{{action_name}}" /&gt;
+  &lt;item&gt;{{trade_output}}&lt;/item&gt;
+
+============================================================
+
+FLEXBOX SIZING ALGORITHM:
+
+1. Determine available space
+2. For each child:
+   a. Calculate flex basis (flex-basis or width)
+   b. If needed space > available: apply flex-shrink
+   c. If needed space < available: apply flex-grow
+3. Distribute remaining space by flex-grow ratios
+4. Align children per justify-content
+
+============================================================
+
+GRID SIZING ALGORITHM:
+
+1. Parse grid-template-columns/rows
+2. Calculate total track size:
+   - Absolute sizes (px): sum directly
+   - Percentages (%): relative to container
+   - Fractional units (fr): divide remaining space
+   - auto: size to content
+3. Place items per grid-column/row
+4. Align per justify-items and align-self
+
+============================================================
+
+BEST PRACTICES:
+
+1. Use flex for one-dimensional layouts
+   - Navigation bars
+   - Centered content
+   - Flexible spacing
+
+2. Use grid for two-dimensional layouts
+   - Data tables
+   - Gallery layouts
+   - Complex arrangements
+
+3. Use padding for internal spacing
+4. Use margin for external spacing
+5. Declare datasources at top of layout
+6. Use {{placeholder}} for dynamic content
+7. Set explicit IDs for all interactive elements
+
+============================================================
+
+BACKWARD COMPATIBILITY:
+
+This schema is for SLML 2.0, which uses XML-only parsing.
+All old JSON parsing has been removed.
+All existing layouts must be converted to XML format.
+
+============================================================
+        </xs:documentation>
     </xs:annotation>
 
 </xs:schema>

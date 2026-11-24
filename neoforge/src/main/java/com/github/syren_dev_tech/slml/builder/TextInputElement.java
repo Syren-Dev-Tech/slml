@@ -1,9 +1,10 @@
 package com.github.syren_dev_tech.slml.builder;
 
-import com.google.gson.JsonObject;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.Font;
 import org.lwjgl.glfw.GLFW;
+import org.w3c.dom.Element;
+import com.github.syren_dev_tech.slml.builder.events.*;
 
 /**
  * A text input element for user text entry.
@@ -30,9 +31,13 @@ public class TextInputElement extends InputElement {
         this.cursorPosition = 0;
     }
 
-    public static TextInputElement fromJson(JsonObject json, Font font) {
+    /**
+     * Create a TextInputElement from an XML element.
+     * Expected XML attributes: x, y, width, height, placeholder (optional), maxLength (optional)
+     */
+    public static TextInputElement fromXml(Element xmlElement, Font font) {
         // Parse dimensions using DimensionParser to support percentages
-        Dimension[] dims = DimensionParser.parseAllDimensions(json, 0, 0, 100, 20);
+        Dimension[] dims = DimensionParser.parseAllDimensionsFromXml(xmlElement, 0, 0, 100, 20);
         Dimension x = dims[0];
         Dimension y = dims[1];
         Dimension width = dims[2];
@@ -40,20 +45,18 @@ public class TextInputElement extends InputElement {
 
         TextInputElement input = new TextInputElement(x, y, width, height, font);
 
-        if (json.has("placeholder")) {
-            input.placeholder = json.get("placeholder").getAsString();
+        String placeholder = xmlElement.getAttribute("placeholder");
+        if (!placeholder.isEmpty()) {
+            input.placeholder = placeholder;
         }
 
-        if (json.has("maxLength")) {
-            input.maxLength = json.get("maxLength").getAsInt();
-        }
-
-        if (json.has("textStyle")) {
-            input.textStyle = TextStyle.fromJson(json.getAsJsonObject("textStyle"));
-        }
-
-        if (json.has("renderStyle")) {
-            input.renderStyle = RenderStyle.fromJson(json.getAsJsonObject("renderStyle"));
+        String maxLengthStr = xmlElement.getAttribute("maxLength");
+        if (!maxLengthStr.isEmpty()) {
+            try {
+                input.maxLength = Integer.parseInt(maxLengthStr);
+            } catch (NumberFormatException e) {
+                // Use default
+            }
         }
 
         return input;
@@ -83,11 +86,12 @@ public class TextInputElement extends InputElement {
     }
 
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+    public boolean onKeyboardEvent(KeyboardEvent event) {
         if (!focused) {
             return false;
         }
 
+        int keyCode = event.getKeyCode();
         if (keyCode == GLFW.GLFW_KEY_BACKSPACE) {
             if (cursorPosition > 0) {
                 value.deleteCharAt(cursorPosition - 1);

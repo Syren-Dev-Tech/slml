@@ -121,12 +121,12 @@ public class InventoryHelper {
      * Get a detailed breakdown of where items are in inventory Useful for debugging or displaying to user
      */
     public static void logInventoryContents(Player player) {
-        LOGGER.info("=== Inventory for {} ===", player.getName().getString());
+        LOGGER.debug("=== Inventory for {} ===", player.getName().getString());
 
         for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
             ItemStack stack = player.getInventory().getItem(i);
             if (!stack.isEmpty()) {
-                LOGGER.info("Slot {}: {} x{}", i, stack.getItem(), stack.getCount());
+                LOGGER.debug("Slot {}: {} x{}", i, stack.getItem(), stack.getCount());
             }
         }
     }

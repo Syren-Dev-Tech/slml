@@ -24,7 +24,7 @@ public class UIDebugger {
      */
     public void enable() {
         this.enabled = true;
-        LOGGER.info("UI Debugger enabled");
+        LOGGER.debug("UI Debugger enabled");
     }
 
     /**
@@ -39,7 +39,7 @@ public class UIDebugger {
      */
     public void enableBoundsRendering() {
         this.showBounds = true;
-        LOGGER.info("UI bounds rendering enabled");
+        LOGGER.debug("UI bounds rendering enabled");
     }
 
     /**
@@ -47,7 +47,7 @@ public class UIDebugger {
      */
     public void enableIdRendering() {
         this.showIds = true;
-        LOGGER.info("UI ID rendering enabled");
+        LOGGER.debug("UI ID rendering enabled");
     }
 
     /**
@@ -59,9 +59,9 @@ public class UIDebugger {
             return;
         }
 
-        LOGGER.info("=== UI HIERARCHY ===");
+        LOGGER.debug("=== UI HIERARCHY ===");
         logElementHierarchy(builder.getRootContainer(), 0);
-        LOGGER.info("=== END HIERARCHY ===");
+        LOGGER.debug("=== END HIERARCHY ===");
     }
 
     private void logElementHierarchy(UIElement element, int depth) {
@@ -70,7 +70,7 @@ public class UIDebugger {
         String type = element.getClass().getSimpleName();
         String bounds = String.format("(%d, %d, %dx%d)", element.getX(), element.getY(), element.getWidth(), element.getHeight());
 
-        LOGGER.info("{}{}{} {}", indent, type, id, bounds);
+        LOGGER.debug("{}{}{} {}", indent, type, id, bounds);
 
         if (element instanceof ContainerElement container) {
             for (UIElement child : container.getChildren()) {
@@ -88,9 +88,9 @@ public class UIDebugger {
             return false;
         }
 
-        LOGGER.info("=== VALIDATING BOUNDS (Screen: {}x{}) ===", screenWidth, screenHeight);
+        LOGGER.debug("=== VALIDATING BOUNDS (Screen: {}x{}) ===", screenWidth, screenHeight);
         boolean valid = validateElementBounds(builder.getRootContainer(), screenWidth, screenHeight, 0);
-        LOGGER.info("=== BOUNDS VALIDATION {}  ===", valid ? "PASSED" : "FAILED");
+        LOGGER.debug("=== BOUNDS VALIDATION {}  ===", valid ? "PASSED" : "FAILED");
 
         return valid;
     }
@@ -202,7 +202,7 @@ public class UIDebugger {
     }
 
     /**
-     * Verify element sizes and positions match JSON definitions
+     * Verify element sizes and positions are correct
      */
     public void verifyLayoutConsistency() {
         if (builder == null || builder.getRootContainer() == null) {
@@ -210,9 +210,9 @@ public class UIDebugger {
             return;
         }
 
-        LOGGER.info("=== VERIFYING LAYOUT CONSISTENCY ===");
+        LOGGER.debug("=== VERIFYING LAYOUT CONSISTENCY ===");
         verifyElement(builder.getRootContainer(), 0);
-        LOGGER.info("=== END VERIFICATION ===");
+        LOGGER.debug("=== END VERIFICATION ===");
     }
 
     private void verifyElement(UIElement element, int depth) {
@@ -255,24 +255,24 @@ public class UIDebugger {
             return;
         }
 
-        LOGGER.info("=== ELEMENT INSPECTION: {} ===", elementId);
-        LOGGER.info("Type: {}", element.getClass().getSimpleName());
-        LOGGER.info("Position: ({}, {})", element.getX(), element.getY());
-        LOGGER.info("Size: {}×{}", element.getWidth(), element.getHeight());
+        LOGGER.debug("=== ELEMENT INSPECTION: {} ===", elementId);
+        LOGGER.debug("Type: {}", element.getClass().getSimpleName());
+        LOGGER.debug("Position: ({}, {})", element.getX(), element.getY());
+        LOGGER.debug("Size: {}×{}", element.getWidth(), element.getHeight());
 
         if (element instanceof TextElement text) {
-            LOGGER.info("Text: {}", text.getText());
+            LOGGER.debug("Text: {}", text.getText());
         } else if (element instanceof ButtonElement button) {
-            LOGGER.info("Label: {}", button.getLabel());
+            LOGGER.debug("Label: {}", button.getLabel());
         } else if (element instanceof ContainerElement container) {
-            LOGGER.info("Children: {}", container.getChildren().size());
+            LOGGER.debug("Children: {}", container.getChildren().size());
             for (UIElement child : container.getChildren()) {
                 String childId = child.getId() != null ? child.getId() : "(no id)";
-                LOGGER.info("  - {} [{}]", child.getClass().getSimpleName(), childId);
+                LOGGER.debug("  - {} [{}]", child.getClass().getSimpleName(), childId);
             }
         }
 
-        LOGGER.info("=== END INSPECTION ===");
+        LOGGER.debug("=== END INSPECTION ===");
     }
 
     /**
@@ -373,7 +373,7 @@ public class UIDebugger {
     }
 
     /**
-     * Dump complete layout JSON for verification
+     * Dump complete layout structure for verification
      */
     public void dumpLayout() {
         if (builder == null || builder.getRootContainer() == null) {
@@ -381,9 +381,9 @@ public class UIDebugger {
             return;
         }
 
-        LOGGER.info("=== LAYOUT DUMP ===");
+        LOGGER.debug("=== LAYOUT DUMP ===");
         dumpElement(builder.getRootContainer(), 0);
-        LOGGER.info("=== END DUMP ===");
+        LOGGER.debug("=== END DUMP ===");
     }
 
     private void dumpElement(UIElement element, int depth) {
@@ -406,7 +406,7 @@ public class UIDebugger {
             sb.append(" children=").append(container.getChildren().size());
         }
 
-        LOGGER.info(sb.toString()); // NOSONAR - Allowed
+        LOGGER.debug(sb.toString()); // NOSONAR - Allowed
 
         if (element instanceof ContainerElement container) {
             for (UIElement child : container.getChildren()) {

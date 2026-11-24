@@ -1,0 +1,11 @@
+{
+  "trades": [
+    {"id": "trade_1", "input": "wheat", "output": "emerald"},
+    {"id": "trade_2", "input": "book", "output": "emerald"},
+    {"id": "trade_3", "input": "compass", "output": "emerald"}
+  ],
+  "metadata": {
+    "version": "1.0",
+    "lastUpdated": "2024-01-01"
+  }
+}

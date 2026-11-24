@@ -16,59 +16,62 @@ SLML (Screen Layout Markup Language) is a Minecraft modding library designed to 
 * **Powerful UI Builder:** A robust Java API for managing and interacting with your UI elements.
 * **NeoForge Compatible:** Built specifically for modern Minecraft modding environments.
 
-## Implementation Example
+## Documentation
 
-### 1. Create an XML Layout
+### Common Properties
 
-Place your layout file in `src/main/resources/data/<your_namespace>/ui/<layout_name>.xml`.
+These properties are shared across multiple elements:
 
-```xml
-<!-- example: src/main/resources/data/mymod/ui/my_screen.xml -->
-<Container width="200" height="100" x="50" y="50">
-    <Text id="title" text="Hello, {{player_name}}!" x="10" y="10" />
-    <Button id="close_button" text="Close" x="10" y="50" width="80" height="20" />
-</Container>
-```
+- **[Common Layout Properties](docs/COMMON_LAYOUT_PROPERTIES.md)** - Positioning, sizing, flexbox, grid, spacing, and identification
+  - Positioning: `x`, `y`, `width`, `height`
+  - Flexbox: `flex`, `justify-content`, `align-items`, `gap`
+  - Grid: `display`, `grid-template-columns`, `grid-template-rows`
+  - Spacing: `padding`, `margin`
 
-### 2. Implement the Custom Screen in Java
+### XML Elements
 
-You can use the `CustomScreen` class to load and display your XML layout.
+#### Layout & Structure
+- **[`<part>` Element](docs/XML_ELEMENT_PART.md)** - Container for grouping and laying out child elements
+- **[`<layout>` Element](docs/XML_ELEMENT_LAYOUT.md)** - Include reusable layout components from external files
+- **[`<datasource>` Element](docs/XML_ELEMENT_DATASOURCE.md)** - Declare data sources for dynamic content
+- **[`<repeated>` Element](docs/XML_ELEMENT_REPEATED.md)** - Generate multiple elements from data
 
-```java
-import com.github.syren_dev_tech.slml.CustomScreen;
-import net.minecraft.client.Minecraft;
-import net.minecraft.world.entity.player.Player;
+#### Content Display
+- **[`<text>` Element](docs/XML_ELEMENT_TEXT.md)** - Display text with placeholder support
+- **[`<button>` Element](docs/XML_ELEMENT_BUTTON.md)** - Interactive buttons
+- **[`<item>` Element](docs/XML_ELEMENT_ITEM.md)** - Display Minecraft items
+- **[`<item-name>` Element](docs/XML_ELEMENT_ITEM_NAME.md)** - Display translated item names
+- **[`<texture>` Element](docs/XML_ELEMENT_TEXTURE.md)** - Display textures from resource packs
 
-// ... inside your client-side code (e.g., an event handler or command) ...
+#### User Input
+- **[Input Elements](docs/XML_ELEMENT_INPUT.md)** - Text, numeric, and checkbox inputs
+  - `<input-text>` - Text input fields
+  - `<input-numeric>` - Numeric input fields
+  - `<input-checkbox>` - Checkbox controls
 
-public void openMyCustomScreen(Player player) {
-    // 1. Instantiate the CustomScreen
-    // Parameters: (Player, Namespace, Layout Name)
-    CustomScreen myScreen = new CustomScreen(player, "mymod", "my_screen");
+### Advanced Features
 
-    // 2. Define dynamic placeholders
-    // These will replace {{player_name}} in your XML
-    myScreen.definePlaceholder("player_name", player.getName().getString());
-
-    // 3. Optional: Set callbacks
-    myScreen.setOnInitCallback(uiBuilder -> {
-        // This runs after the layout is loaded into the UIBuilder
-        // You can use uiBuilder to find elements by ID and modify them
-        return true;
-    });
-
-    myScreen.setOnCloseCallback(minecraft -> {
-        // This runs when the screen is closed
-        return true;
-    });
-
-    // 4. Open the screen
-    Minecraft.getInstance().setScreen(myScreen);
-}
-```
+- **[Datasource Property Extraction](docs/DATASOURCE_PROPERTY_EXTRACTION.md)** - Extract nested properties from JSON files
+- **[Datasource Examples: Before & After](docs/DATASOURCE_EXAMPLES_BEFORE_AFTER.md)** - Real-world usage patterns
+- **[Datasource API Reference](docs/DATASOURCE_API_REFERENCE.md)** - Complete datasource API documentation
+- **[Item Scaling Feature](docs/ITEM_SCALING_FEATURE.md)** - Scale items in UI
+- **[Item Tooltip Feature](docs/ITEM_TOOLTIP_FEATURE.md)** - Display item tooltips
 
 ## Getting Started
 
-1. Add SLML as a dependency to your `build.gradle`.
-2. Create your XML layout files in your mod's data folder.
-3. Use `CustomScreen` to display your layouts.
+New to SLML? Start with our **[Getting Started Guide](docs/GETTING_STARTED.md)**, which includes:
+- Complete XML layout example (Trading Window)
+- Corresponding JSON data file
+- Full Java implementation code
+- Common patterns and best practices
+- Next steps for further development
+
+The guide walks you through creating a fully functional trading window UI with dynamic content loaded from JSON data.
+
+## Next Steps
+
+1. Read the [Getting Started Guide](docs/GETTING_STARTED.md)
+2. Review the [Common Layout Properties](docs/COMMON_LAYOUT_PROPERTIES.md) for available styling options
+3. Explore specific [XML Elements](docs/XML_ELEMENT_PART.md) based on your needs
+4. Check out the [Datasource Documentation](docs/XML_ELEMENT_DATASOURCE.md) for data-driven UIs
+5. Build your own layouts!

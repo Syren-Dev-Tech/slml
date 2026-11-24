@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<part xmlns="https://syren-dev-tech.com/slml"
+      id="header_component"
+      flex="row"
+      justify-content="space-between"
+      align-items="center"
+      width="430"
+      height="30"
+      style="backgroundColor:#333333">
+    <text style="color:#FFFFFF;fontWeight:bold">Header Component</text>
+    <button id="header_close_btn" width="30" height="20">X</button>
+</part>

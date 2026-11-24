@@ -1,16 +1,15 @@
 package com.github.syren_dev_tech.slml.builder;
 
 import com.github.syren_dev_tech.slml.helpers.ItemNameHelper;
-import com.google.gson.JsonObject;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.w3c.dom.Element;
 
 /**
- * An item-name element that displays the translated name of an item.
- * Takes an item ID (e.g., "minecraft:dirt") and renders its localized name.
+ * An item-name element that displays the translated name of an item. Takes an item ID (e.g., "minecraft:dirt") and renders its localized name.
  */
 public class ItemNameElement extends BaseUIElement {
     private static final Logger LOGGER = LoggerFactory.getLogger("SLML:ItemNameElement");
@@ -31,14 +30,13 @@ public class ItemNameElement extends BaseUIElement {
     }
 
     public ItemNameElement(Dimension x, Dimension y, String itemId, Font font) {
-        super(x, y, Dimension.parse(0), Dimension.parse(0));
+        super(x, y, Dimension.parse("auto"), Dimension.parse("auto"));
         this.itemId = itemId != null ? itemId : "";
         this.font = font;
         this.style = new TextStyle();
         this.autoSizeFromText = true;
         updateDisplayText();
-        LOGGER.info("ItemNameElement constructor: itemId='{}', displayText='{}', font={}, size={}x{}", 
-            this.itemId, this.displayText, font != null ? "set" : "null", this.width, this.height);
+        LOGGER.debug("ItemNameElement constructor: itemId='{}', displayText='{}', font={}, size={}x{}", this.itemId, this.displayText, font != null ? "set" : "null", this.width, this.height);
     }
 
     /**
@@ -53,84 +51,69 @@ public class ItemNameElement extends BaseUIElement {
         updateDisplayText();
     }
 
-    public static ItemNameElement fromJson(JsonObject json, Font font) {
-        LOGGER.info("ItemNameElement.fromJson called with properties: {}", json.keySet());
-        
-        if (!json.has("item") || json.get("item") == null) {
-            String id = json.has("id") ? json.get("id").getAsString() : "(no id)";
-            LOGGER.error("ItemNameElement {} missing required item property", id);
-            LOGGER.error("Available properties: {}", json.keySet());
-            throw new IllegalArgumentException("ItemNameElement " + id + " missing required item property");
+    /**
+     * Create an ItemNameElement from an XML element. Expected XML attributes: item (required), x, y, width, height, flexGrow (optional)
+     */
+    public static ItemNameElement fromXml(Element xmlElement, Font font) {
+        LOGGER.debug("ItemNameElement.fromXml called");
+
+        String itemId = xmlElement.getAttribute("item");
+        if (itemId.isEmpty()) {
+            String id = xmlElement.getAttribute("id");
+            if (id.isEmpty())
+                id = "(no id)";
+            LOGGER.error("ItemNameElement {} missing required item attribute", id);
+            throw new IllegalArgumentException("ItemNameElement " + id + " missing required item attribute");
         }
 
-        String itemId = json.get("item").getAsString();
-        if (itemId == null || itemId.isEmpty()) {
-            String id = json.has("id") ? json.get("id").getAsString() : "(no id)";
-            LOGGER.error("ItemNameElement {} has empty item ID", id);
-            throw new IllegalArgumentException("ItemNameElement " + id + " has empty item ID");
-        }
-
-        LOGGER.info("ItemNameElement.fromJson: item='{}'", itemId);
+        LOGGER.debug("ItemNameElement.fromXml: item='{}'", itemId);
 
         // Parse position dimensions
-        Dimension x = DimensionParser.parseDimension(json, "x", 0);
-        Dimension y = DimensionParser.parseDimension(json, "y", 0);
+        Dimension x = DimensionParser.parseDimensionFromXml(xmlElement, "x", 0);
+        Dimension y = DimensionParser.parseDimensionFromXml(xmlElement, "y", 0);
 
-        // Parse size dimensions - use explicit defaults if not specified
-        Dimension width = DimensionParser.parseDimension(json, "width", 0);
-        Dimension height = DimensionParser.parseDimension(json, "height", 0);
+        // Parse size dimensions - use "auto" if not specified so they can be auto-sized from content
+        Dimension width = !xmlElement.getAttribute("width").isEmpty() 
+            ? DimensionParser.parseDimensionFromXml(xmlElement, "width", 0)
+            : Dimension.parse("auto");
+        Dimension height = !xmlElement.getAttribute("height").isEmpty()
+            ? DimensionParser.parseDimensionFromXml(xmlElement, "height", 0)
+            : Dimension.parse("auto");
 
-        LOGGER.debug("ItemNameElement.fromJson: item='{}', Position: x={}, y={}, Size: width={}, height={}", itemId, x, y, width, height);
+        LOGGER.debug("ItemNameElement.fromXml: item='{}', Position: x={}, y={}, Size: width={}, height={}", itemId, x, y, width, height);
 
         ItemNameElement element = new ItemNameElement(x, y, itemId, font);
 
         // Determine what needs auto-sizing
-        boolean hasExplicitWidth = json.has("width");
-        boolean hasExplicitHeight = json.has("height");
+        boolean hasExplicitWidth = !xmlElement.getAttribute("width").isEmpty();
+        boolean hasExplicitHeight = !xmlElement.getAttribute("height").isEmpty();
 
-        if (hasExplicitWidth && hasExplicitHeight) {
-            // Both width and height explicitly provided - use both, no auto-sizing
+        // Override auto dimensions with explicit ones if provided
+        if (hasExplicitWidth || hasExplicitHeight) {
             element.setSizeDimensions(width, height);
-            element.autoSizeFromText = false;
-            LOGGER.debug("ItemNameElement: both width and height provided, not auto-sizing");
-        } else if (hasExplicitWidth && !hasExplicitHeight) {
-            // Only width provided - use width, auto-size height
-            element.setSizeDimensions(width, Dimension.parse(0));
-            element.autoSizeFromText = true;
-            element.updateSize();
-            LOGGER.debug("ItemNameElement: explicit width provided, auto-sizing height");
-        } else if (!hasExplicitWidth && hasExplicitHeight) {
-            // Only height provided - use height, auto-size width
-            element.setSizeDimensions(Dimension.parse(0), height);
-            element.autoSizeFromText = true;
-            element.updateSize();
-            LOGGER.debug("ItemNameElement: explicit height provided, auto-sizing width");
+            LOGGER.debug("ItemNameElement: set explicit dimensions width={}, height={}", width, height);
         } else {
-            // Neither width nor height provided - auto-size both
-            element.autoSizeFromText = true;
-            element.updateSize();
-            LOGGER.debug("ItemNameElement: no explicit size, auto-sizing both dimensions");
+            // Both auto - dimensions were already set in constructor with auto values
+            // Call updateComputedDimensions to calculate actual sizes
+            element.updateComputedDimensions();
+            LOGGER.debug("ItemNameElement: auto-sized both dimensions to {}x{}", element.width, element.height);
         }
 
-        if (json.has("style")) {
-            element.style = TextStyle.fromJson(json.getAsJsonObject("style"));
+        // Parse flexGrow if present
+        String flexGrowStr = xmlElement.getAttribute("flexGrow");
+        if (flexGrowStr.isEmpty()) {
+            flexGrowStr = xmlElement.getAttribute("flex-grow");
+        }
+        if (!flexGrowStr.isEmpty()) {
+            try {
+                int flexGrow = Integer.parseInt(flexGrowStr);
+                element.setFlexGrow(flexGrow);
+            } catch (NumberFormatException e) {
+                LOGGER.warn("ItemNameElement.fromXml: Failed to parse flexGrow: {}", flexGrowStr);
+            }
         }
 
-        if (json.has("id")) {
-            element.setId(json.get("id").getAsString());
-        }
-
-        if (json.has("flexGrow")) {
-            int flexGrow = json.get("flexGrow").getAsInt();
-            element.setFlexGrow(flexGrow);
-        }
-
-        LOGGER.debug("ItemNameElement created: id={} item='{}' displayText='{}' final size={}x{}", 
-            element.getId() != null ? element.getId() : "(no id)", 
-            itemId, 
-            element.displayText, 
-            element.width, 
-            element.height);
+        LOGGER.debug("ItemNameElement created: id={} item='{}' displayText='{}' final size={}x{}", element.getId() != null ? element.getId() : "(no id)", itemId, element.displayText, element.width, element.height);
 
         return element;
     }
@@ -140,7 +123,7 @@ public class ItemNameElement extends BaseUIElement {
      */
     private void updateDisplayText() {
         this.displayText = ItemNameHelper.getTranslatedItemName(itemId);
-        LOGGER.info("ItemNameElement.updateDisplayText: item='{}' -> displayText='{}'", itemId, displayText);
+        LOGGER.debug("ItemNameElement.updateDisplayText: item='{}' -> displayText='{}'", itemId, displayText);
         if (this.displayText == null || this.displayText.isEmpty()) {
             LOGGER.warn("ItemNameElement.updateDisplayText: displayText is null or empty for item='{}'", itemId);
         }
@@ -151,13 +134,7 @@ public class ItemNameElement extends BaseUIElement {
         String oldId = this.itemId;
         this.itemId = itemId != null ? itemId : "";
         updateDisplayText();
-        LOGGER.info("ItemNameElement.setItemId for {}: '{}' -> '{}' (displayText: '{}', size: {}x{})", 
-            getId() != null ? getId() : "(unnamed)", 
-            oldId, 
-            this.itemId, 
-            displayText,
-            this.width, 
-            this.height);
+        LOGGER.debug("ItemNameElement.setItemId for {}: '{}' -> '{}' (displayText: '{}', size: {}x{})", getId() != null ? getId() : "(unnamed)", oldId, this.itemId, displayText, this.width, this.height);
     }
 
     public String getItemId() {
@@ -184,18 +161,42 @@ public class ItemNameElement extends BaseUIElement {
             this.width = Math.max(calculatedWidth, 1);
         }
         if (this.height == 0) {
-            // Height not set - use standard Minecraft font height
-            this.height = 9; // Standard Minecraft font height
+            // Height not set - use font's rendering definition for line height
+            this.height = font != null ? font.lineHeight : 9; // Use font's line height or fallback to 9
         }
     }
 
     /**
-     * Override setParentDimensions to recalculate text height after percentage widths are resolved.
+     * Override updateComputedDimensions to handle auto-sizing from text content. When width or height dimensions are auto, recalculate from item name instead of using resolved (0) value.
      */
     @Override
-    public void setParentDimensions(int parentWidth, int parentHeight) {
-        super.setParentDimensions(parentWidth, parentHeight);
-        updateSize();
+    public void updateComputedDimensions() {
+        // Resolve position dimensions normally
+        this.x = xDimension.resolve(parentWidth);
+        this.y = yDimension.resolve(parentHeight);
+
+        // Handle width: check if auto before using resolved value
+        if (widthDimension.isAuto()) {
+            int calculatedWidth = font != null ? font.width(displayText) : (displayText != null ? displayText.length() * 6 : 0);
+            this.width = Math.max(calculatedWidth, 1);
+            LOGGER.trace("ItemNameElement.updateComputedDimensions: width is auto, calculated from text '{}': {}", displayText, this.width);
+        } else {
+            this.width = widthDimension.resolve(parentWidth);
+        }
+
+        // Handle height: check if auto before using resolved value
+        if (heightDimension.isAuto()) {
+            this.height = font != null ? font.lineHeight : 9; // Use font's rendering definition or fallback to 9
+            LOGGER.trace("ItemNameElement.updateComputedDimensions: height is auto, using font line height: {}", this.height);
+        } else {
+            this.height = heightDimension.resolve(parentHeight);
+        }
+
+        // Ensure height is never 0
+        if (this.height <= 0) {
+            this.height = font != null ? font.lineHeight : 9;
+            LOGGER.warn("ItemNameElement.updateComputedDimensions: height resolved to {}, using font line height: {}", heightDimension.resolve(parentHeight), this.height);
+        }
     }
 
     @Override
@@ -212,24 +213,17 @@ public class ItemNameElement extends BaseUIElement {
 
     private boolean isValidForRendering() {
         if (displayText == null || displayText.isEmpty()) {
-            LOGGER.debug("ItemNameElement.render: {} - text is {}, skipping", 
-                getId() != null ? getId() : "(unnamed)", 
-                displayText == null ? "null" : "empty");
+            LOGGER.trace("ItemNameElement.render: {} - text is {}, skipping", getId() != null ? getId() : "(unnamed)", displayText == null ? "null" : "empty");
             return false;
         }
 
         if (this.width <= 0 || this.height <= 0) {
-            LOGGER.warn("ItemNameElement.render: {} has 0 size ({}x{}), item='{}', skipping", 
-                getId() != null ? getId() : "(unnamed)", 
-                width, 
-                height, 
-                itemId);
+            LOGGER.warn("ItemNameElement.render: {} has 0 size ({}x{}), item='{}', skipping", getId() != null ? getId() : "(unnamed)", width, height, itemId);
             return false;
         }
 
         if (font == null) {
-            LOGGER.error("ItemNameElement.render: {} - font is null, cannot render", 
-                getId() != null ? getId() : "(unnamed)");
+            LOGGER.error("ItemNameElement.render: {} - font is null, cannot render", getId() != null ? getId() : "(unnamed)");
             return false;
         }
 
@@ -241,17 +235,9 @@ public class ItemNameElement extends BaseUIElement {
         int renderColor = style.getColor();
         String elementId = getId() != null ? getId() : "(unnamed)";
 
-        LOGGER.debug("ItemNameElement.render: {} at ({},{}) size {}x{} color=0x{} item='{}' text='{}'", 
-            elementId, 
-            x, 
-            y, 
-            width, 
-            height, 
-            Integer.toHexString(renderColor), 
-            itemId,
-            formattedText);
+        LOGGER.trace("ItemNameElement.render: {} at ({},{}) size {}x{} color=0x{} item='{}' text='{}'", elementId, x, y, width, height, Integer.toHexString(renderColor), itemId, formattedText);
 
         graphics.drawString(font, Component.literal(formattedText), x, y, renderColor);
-        LOGGER.debug("ItemNameElement.render: {} - item name rendered successfully", elementId);
+        LOGGER.trace("ItemNameElement.render: {} - item name rendered successfully", elementId);
     }
 }

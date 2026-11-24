@@ -1,6 +1,7 @@
 package com.github.syren_dev_tech.slml.builder;
 
 import net.minecraft.client.gui.Font;
+import com.github.syren_dev_tech.slml.builder.events.*;
 
 /**
  * Base class for input elements.
@@ -48,8 +49,8 @@ public abstract class InputElement extends BaseUIElement {
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        focused = isMouseInside((int) mouseX, (int) mouseY);
+    public boolean onMouseEvent(MouseEvent event) {
+        focused = isMouseInside((int) event.getClientX(), (int) event.getClientY());
         return focused;
     }
 

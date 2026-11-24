@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<part xmlns="https://syren-dev-tech.com/slml"
+      id="item_template"
+      flex="row"
+      align-items="center"
+      width="150"
+      height="20"
+      gap="5">
+    <text>{{name}}</text>
+</part>

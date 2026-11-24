@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<part xmlns="https://syren-dev-tech.com/slml"
+      id="root"
+      width="430"
+      height="240">
+      
+    <!-- Test 1: Flex row with space-between alignment
+         Expected:
+         - Container: 430x240
+         - Item 1 (button): x=0, y=0, w=80, h=20
+         - Item 2 (button): x=350, y=0, w=80, h=20 (430 - 80 = 350)
+    -->
+    <part id="test_flex_row" flex="row" justify-content="space-between" width="430" height="20">
+        <button id="btn_start">Start</button>
+        <button id="btn_end">End</button>
+    </part>
+    
+    <!-- Test 2: Flex column with centered items
+         Expected:
+         - Container: 200x100
+         - Items centered horizontally
+         - Stacked vertically
+    -->
+    <part id="test_flex_col" x="0" y="30" flex="column" align-items="center" width="200" height="100">
+        <text>Item 1</text>
+        <text>Item 2</text>
+        <text>Item 3</text>
+    </part>
+    
+    <!-- Test 3: Flex row with flex-grow
+         Expected:
+         - Container: 300x30
+         - Item 1: w=50
+         - Item 2: w=200 (flex-grow=1, takes remaining space)
+         - Item 3: w=50
+    -->
+    <part id="test_flex_grow" x="210" y="30" flex="row" width="300" height="30">
+        <button id="btn_fixed1" width="50" height="30">A</button>
+        <button id="btn_flex" flex-grow="1" height="30">Flex</button>
+        <button id="btn_fixed2" width="50" height="30">B</button>
+    </part>
+    
+    <!-- Test 4: Simple grid 2x2
+         Expected:
+         - Container: 200x100
+         - Each cell: 100x50
+         - Item at (0,0): position 0,0
+         - Item at (1,0): position 100,0
+         - Item at (0,1): position 0,50
+         - Item at (1,1): position 100,50
+    -->
+    <part id="test_grid_2x2" x="0" y="140" display="grid"
+          grid-template-columns="1fr 1fr"
+          grid-template-rows="1fr 1fr"
+          width="200" height="100">
+        <item grid-column="1" grid-row="1">minecraft:diamond</item>
+        <item grid-column="2" grid-row="1">minecraft:gold_ingot</item>
+        <item grid-column="1" grid-row="2">minecraft:emerald</item>
+        <item grid-column="2" grid-row="2">minecraft:coal</item>
+    </part>
+    
+    <!-- Test 5: Grid with spanning items
+         Expected:
+         - Container: 200x100
+         - Column 1: 100px
+         - Column 2: 100px
+         - Row 1: 50px
+         - Row 2: 50px
+         - Item at (1,1): w=100, h=50 (single cell)
+         - Item at (2,1) spanning 1x2: w=100, h=100 (full column height)
+    -->
+    <part id="test_grid_span" x="210" y="140" display="grid"
+          grid-template-columns="1fr 1fr"
+          grid-template-rows="1fr 1fr"
+          width="200" height="100">
+        <item grid-column="1" grid-row="1">minecraft:diamond</item>
+        <item grid-column="2" grid-row="1 / span 2">minecraft:gold_ingot</item>
+        <item grid-column="1" grid-row="2">minecraft:emerald</item>
+    </part>
+    
+    <!-- Test 6: Auto-sizing container (flex column)
+         No explicit width/height - should size from children
+         Expected:
+         - Container width: max child width
+         - Container height: sum of child heights
+    -->
+    <part id="test_auto_size" x="0" y="150" flex="column" gap="5">
+        <text>Auto</text>
+        <text>Sized</text>
+        <text>Container</text>
+    </part>
+    
+    <!-- Test 7: Layout element (component inclusion)
+         Expected:
+         - Loads external component file
+         - Would be data/slml/ui/header_component.xml in real scenario
+    -->
+    <part id="test_layout" x="0" y="170" width="100" height="30">
+        <layout>header_component</layout>
+    </part>
+    
+    <!-- Test 8: Repeated elements with datasource
+         Expected:
+         - Declares datasource from JSON file
+         - Repeats layout for each item in data
+         - Item properties become placeholders {{name}}, {{value}}, etc.
+    -->
+    <part id="test_repeated" x="110" y="170" flex="column" width="150" height="60">
+        <datasource id="test_items" path="test:data/items.json" format="json-array" cache="true"/>
+        <repeated datasource="test_items">
+            <layout>item_row</layout>
+        </repeated>
+    </part>
+    
+    <!-- Test 9: Repeated elements with legacy dict attribute
+         Expected:
+         - Legacy v1.0 syntax using placeholder for data
+         - Maintains backward compatibility
+    -->
+    <part id="test_repeated_legacy" x="270" y="170" flex="column" width="150" height="60">
+        <repeated dict="{{legacy_items}}">
+            <layout>item_template</layout>
+        </repeated>
+    </part>
+    
+    <!-- Test 10: Complex layout with multiple element types
+         Expected:
+         - Combines text, buttons, items, item-name
+         - Demonstrates full feature set
+    -->
+    <part id="test_all_elements" x="0" y="235" flex="row" gap="10" width="430" height="5">
+        <text id="text_elem">Text</text>
+        <button id="btn_elem" width="50" height="20">Button</button>
+        <item id="item_elem">minecraft:diamond</item>
+        <item-name id="name_elem" item="minecraft:emerald"/>
+    </part>
+
+</part>

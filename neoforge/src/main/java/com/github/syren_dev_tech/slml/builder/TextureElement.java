@@ -1,9 +1,9 @@
 package com.github.syren_dev_tech.slml.builder;
 
-import com.google.gson.JsonObject;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.inventory.InventoryMenu;
+import org.w3c.dom.Element;
 
 /**
  * A texture element for displaying items, blocks, or other textures.
@@ -42,11 +42,19 @@ public class TextureElement extends BaseUIElement {
         this.offsetY = 0;
     }
 
-    public static TextureElement fromJson(JsonObject json) {
-        ResourceLocation texture = ResourceLocation.parse(json.get("texture").getAsString());
+    /**
+     * Create a TextureElement from an XML element.
+     * Expected XML attributes: texture, x, y, width, height, scale (optional), u (optional), v (optional), texWidth (optional), texHeight (optional), isItem (optional), offsetY (optional)
+     */
+    public static TextureElement fromXml(Element xmlElement) {
+        String textureStr = xmlElement.getAttribute("texture");
+        if (textureStr.isEmpty()) {
+            throw new IllegalArgumentException("TextureElement requires 'texture' attribute");
+        }
+        ResourceLocation texture = ResourceLocation.parse(textureStr);
 
         // Parse dimensions using DimensionParser to support percentages
-        Dimension[] dims = DimensionParser.parseAllDimensions(json, 0, 0, 16, 16);
+        Dimension[] dims = DimensionParser.parseAllDimensionsFromXml(xmlElement, 0, 0, 16, 16);
         Dimension x = dims[0];
         Dimension y = dims[1];
         Dimension width = dims[2];
@@ -54,32 +62,64 @@ public class TextureElement extends BaseUIElement {
 
         TextureElement element = new TextureElement(x, y, width, height, texture);
 
-        if (json.has("scale")) {
-            element.scale = json.get("scale").getAsFloat();
+        // Parse optional attributes
+        String scaleStr = xmlElement.getAttribute("scale");
+        if (!scaleStr.isEmpty()) {
+            try {
+                element.scale = Float.parseFloat(scaleStr);
+            } catch (NumberFormatException e) {
+                // Use default
+            }
         }
 
-        if (json.has("u")) {
-            element.u = json.get("u").getAsInt();
+        String uStr = xmlElement.getAttribute("u");
+        if (!uStr.isEmpty()) {
+            try {
+                element.u = Integer.parseInt(uStr);
+            } catch (NumberFormatException e) {
+                // Use default
+            }
         }
 
-        if (json.has("v")) {
-            element.v = json.get("v").getAsInt();
+        String vStr = xmlElement.getAttribute("v");
+        if (!vStr.isEmpty()) {
+            try {
+                element.v = Integer.parseInt(vStr);
+            } catch (NumberFormatException e) {
+                // Use default
+            }
         }
 
-        if (json.has("texWidth")) {
-            element.texWidth = json.get("texWidth").getAsInt();
+        String texWidthStr = xmlElement.getAttribute("texWidth");
+        if (!texWidthStr.isEmpty()) {
+            try {
+                element.texWidth = Integer.parseInt(texWidthStr);
+            } catch (NumberFormatException e) {
+                // Use default
+            }
         }
 
-        if (json.has("texHeight")) {
-            element.texHeight = json.get("texHeight").getAsInt();
+        String texHeightStr = xmlElement.getAttribute("texHeight");
+        if (!texHeightStr.isEmpty()) {
+            try {
+                element.texHeight = Integer.parseInt(texHeightStr);
+            } catch (NumberFormatException e) {
+                // Use default
+            }
         }
 
-        if (json.has("isItem")) {
-            element.isItem = json.get("isItem").getAsBoolean();
+        String isItemStr = xmlElement.getAttribute("isItem");
+        if (!isItemStr.isEmpty()) {
+            element.isItem = Boolean.parseBoolean(isItemStr);
         }
 
-        if (json.has("offsetY")) {
-            element.offsetY = json.get("offsetY").getAsInt();
+        String offsetYStr = xmlElement.getAttribute("offsetY");
+        if (!offsetYStr.isEmpty()) {
+            try {
+                element.offsetY = Integer.parseInt(offsetYStr);
+            } catch (NumberFormatException e) {
+                // Use default
+            }
         }
 
         return element;

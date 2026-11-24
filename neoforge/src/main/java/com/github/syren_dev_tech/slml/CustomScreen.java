@@ -1,6 +1,7 @@
 package com.github.syren_dev_tech.slml;
 
 import com.github.syren_dev_tech.slml.builder.*;
+import com.github.syren_dev_tech.slml.builder.events.*;
 import com.github.syren_dev_tech.slml.builder.xml.XMLAwareLayoutLoader;
 import com.google.gson.JsonObject;
 import net.minecraft.client.Minecraft;
@@ -61,6 +62,10 @@ public class CustomScreen extends Screen {
         return this.player;
     }
 
+    public UIBuilder getUIBuilder() {
+        return this.uiBuilder;
+    }
+
     @Override
     public boolean isPauseScreen() {
         return this.pauseScreen;
@@ -77,15 +82,6 @@ public class CustomScreen extends Screen {
             // Set up placeholders first
             setupPlaceholders();
 
-            // Create UI builder
-            this.uiBuilder = new UIBuilder(this.font);
-
-            // Enable debugging if needed
-            if (LOGGER.isDebugEnabled()) {
-                uiBuilder.getDebugger().enable();
-                uiBuilder.getDebugger().enableBoundsRendering();
-            }
-
             // Load layout from XML file with placeholders
             LOGGER.info("Loading layout from: {}", layoutLocation);
             XMLAwareLayoutLoader xmlLoader = new XMLAwareLayoutLoader();
@@ -95,9 +91,10 @@ public class CustomScreen extends Screen {
             Map<String, Object> placeholdersAsObjects = new HashMap<>(placeholders);
             xmlLoader.setPlaceholders(placeholdersAsObjects);
 
-            JsonObject layoutJson = xmlLoader.loadLayout(layoutLocation);
+            // Load XML layout as an Element
+            org.w3c.dom.Element layoutElement = xmlLoader.loadLayoutAsElement(layoutLocation);
 
-            if (layoutJson == null) {
+            if (layoutElement == null) {
                 LOGGER.error("Failed to load layout XML from resources!");
                 LOGGER.error("Expected location: data/{}/{}.xml", layoutLocation.getNamespace(), layoutLocation.getPath());
                 return;
@@ -105,13 +102,34 @@ public class CustomScreen extends Screen {
 
             LOGGER.info("Layout XML loaded successfully");
 
-            // Load the layout into UIBuilder
-            boolean loaded = uiBuilder.loadFromJson(layoutJson, this.width, this.height, this.minecraft.getWindow().getGuiScale());
+            // Create UI builder and pass the XMLLayoutParser for datasource management
+            this.uiBuilder = new UIBuilder(this.font, xmlLoader.getXmlParser());
+            LOGGER.info("UIBuilder created with XMLLayoutParser for dynamic datasource support");
+
+            // Enable debugging if needed
+            if (LOGGER.isDebugEnabled()) {
+                uiBuilder.getDebugger().enable();
+                uiBuilder.getDebugger().enableBoundsRendering();
+            }
+
+            // IMPORTANT: Call doOnInit() BEFORE loading layout so datasources are available for <repeated> elements
+            // This allows <repeated datasource="..."> to find and use the injected datasources
+            if (this.doOnInit != null) {
+                LOGGER.info("Calling doOnInit callback to inject datasources before layout parsing");
+                this.doOnInit.apply(uiBuilder);
+            }
+
+            // Load the layout into UIBuilder using XML-first API
+            // Now datasources are available, so <repeated> elements will render correctly
+            LOGGER.info("Loading layout into UIBuilder...");
+            boolean loaded = uiBuilder.loadFromXml(layoutElement, this.width, this.height, this.minecraft.getWindow().getGuiScale());
 
             if (!loaded) {
                 LOGGER.error("Failed to load layout into UIBuilder");
                 return;
             }
+
+            LOGGER.info("Layout loaded successfully into UIBuilder");
 
             // Apply placeholders to update text with actual values
             LOGGER.info("Applying placeholders to layout");
@@ -119,13 +137,9 @@ public class CustomScreen extends Screen {
 
             // Verify the loaded layout
             if (LOGGER.isDebugEnabled()) {
-                LOGGER.info("Running layout verification...");
+                LOGGER.debug("Running layout verification...");
                 uiBuilder.getDebugger().verifyLayoutConsistency();
                 uiBuilder.getDebugger().logHierarchy();
-            }
-
-            if (this.doOnInit != null) {
-                this.doOnInit.apply(uiBuilder);
             }
 
             // Setup event handlers (button clicks, etc)
@@ -154,17 +168,31 @@ public class CustomScreen extends Screen {
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double horizontalScroll, double verticalScroll) {
-        if (this.uiBuilder != null && this.uiBuilder.mouseScrolled(mouseX, mouseY, horizontalScroll, verticalScroll)) {
-            return true;
+        if (this.uiBuilder != null) {
+            ScrollEvent event = new ScrollEvent(mouseX, mouseY, horizontalScroll, verticalScroll);
+            if (this.uiBuilder.onScrollEvent(event)) {
+                return true;
+            }
         }
         return super.mouseScrolled(mouseX, mouseY, horizontalScroll, verticalScroll);
     }
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (this.uiBuilder != null && this.uiBuilder.mouseClicked(mouseX, mouseY, button)) {
+        LOGGER.info("CustomScreen.mouseClicked: coords=({},{}), button={}", (int)mouseX, (int)mouseY, button);
+        LOGGER.info("  uiBuilder is null: {}", uiBuilder == null);
+        if (uiBuilder == null) {
+            LOGGER.warn("CustomScreen.mouseClicked: uiBuilder is null - UI not initialized yet or init failed");
+            return super.mouseClicked(mouseX, mouseY, button);
+        }
+        
+        MouseEvent event = new MouseEvent("click", mouseX, mouseY, button);
+        LOGGER.info("CustomScreen: created MouseEvent and delegating to UIBuilder");
+        if (this.uiBuilder.onMouseEvent(event)) {
+            LOGGER.info("CustomScreen: UIBuilder consumed the event");
             return true;
         }
+        LOGGER.info("CustomScreen: UIBuilder did not consume the event");
         return super.mouseClicked(mouseX, mouseY, button);
     }
 
@@ -179,19 +207,19 @@ public class CustomScreen extends Screen {
                 return;
             }
 
-            LOGGER.info("=== APPLYING PLACEHOLDERS ===");
-            LOGGER.info("Placeholder map has {} entries", placeholders.size());
+            LOGGER.debug("=== APPLYING PLACEHOLDERS ===");
+            LOGGER.debug("Placeholder map has {} entries", placeholders.size());
             for (Map.Entry<String, String> entry : placeholders.entrySet()) {
-                LOGGER.info("  '{}' = '{}'", entry.getKey(), entry.getValue());
+                LOGGER.debug("  '{}' = '{}'", entry.getKey(), entry.getValue());
             }
 
             // Count text elements before applying
             int[] textCount = {0};
             countTextElements(root, textCount);
-            LOGGER.info("Found {} text elements in UI tree", textCount[0]);
+            LOGGER.debug("Found {} text elements in UI tree", textCount[0]);
 
             applyPlaceholdersRecursive(root);
-            LOGGER.info("Placeholders applied successfully");
+            LOGGER.debug("Placeholders applied successfully");
         } catch (Exception e) {
             LOGGER.error("Error applying placeholders", e);
         }
@@ -222,7 +250,7 @@ public class CustomScreen extends Screen {
             }
 
             if (!newText.equals(originalText)) {
-                LOGGER.info("Updated {}: '{}' -> '{}' (now {}x{})", elementId, originalText, newText, text.getWidth(), text.getHeight());
+                LOGGER.debug("Updated {}: '{}' -> '{}' (now {}x{})", elementId, originalText, newText, text.getWidth(), text.getHeight());
                 text.setText(newText);
             }
         } else if (element instanceof ContainerElement container) {
@@ -236,12 +264,12 @@ public class CustomScreen extends Screen {
      * Set up placeholder values from game data. These values will be substituted into the XML layout.
      */
     private void setupPlaceholders() {
-        LOGGER.info("=== SETTING UP PLACEHOLDERS ===");
+        LOGGER.debug("=== SETTING UP PLACEHOLDERS ===");
 
         // No need to set data file paths here anymore - they're declared in XML.
-        LOGGER.info("=== PLACEHOLDERS SETUP COMPLETE ===");
+        LOGGER.debug("=== PLACEHOLDERS SETUP COMPLETE ===");
         for (Map.Entry<String, String> entry : placeholders.entrySet()) {
-            LOGGER.info("  {}: '{}'", entry.getKey(), entry.getValue());
+            LOGGER.debug("  {}: '{}'", entry.getKey(), entry.getValue());
         }
     }
 
@@ -261,7 +289,7 @@ public class CustomScreen extends Screen {
      */
     @Override
     public void onClose() {
-        LOGGER.info("Closing screen");
+        LOGGER.debug("Closing screen");
 
         // Send packet to server to unfreeze the villager
         if (this.minecraft != null && this.minecraft.getConnection() != null && this.doOnClosure != null) {

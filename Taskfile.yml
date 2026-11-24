@@ -39,6 +39,58 @@ tasks:
     cmds:
       - gradle dependencies --refresh-dependencies
 
+  test:
+    desc: Run all tests
+    cmds:
+      - gradle test
+
+  test:xsd:
+    desc: Run XSD test suite (XmlElementTypes, XmlLayoutAttributes, XmlDimensionPlaceholder)
+    cmds:
+      - gradle test --info 2>&1 | grep -E 'XmlElement|XmlLayout|XmlDimension|passed|failed|BUILD'
+      - |+
+        echo "\nTest Results Summary:"
+        if [ -f build/test-results/test/TEST-com.github.syren_dev_tech.slml.builder.xml.XmlElementTypesTest.xml ]; then
+          echo "✓ XmlElementTypesTest: $(grep 'tests=\"' build/test-results/test/TEST-com.github.syren_dev_tech.slml.builder.xml.XmlElementTypesTest.xml | sed 's/.*tests="\([^"]*\)".*/\1/' | head -1) tests"
+        fi
+        if [ -f build/test-results/test/TEST-com.github.syren_dev_tech.slml.builder.xml.XmlLayoutAttributesTest.xml ]; then
+          echo "✓ XmlLayoutAttributesTest: $(grep 'tests=\"' build/test-results/test/TEST-com.github.syren_dev_tech.slml.builder.xml.XmlLayoutAttributesTest.xml | sed 's/.*tests="\([^"]*\)".*/\1/' | head -1) tests"
+        fi
+        if [ -f build/test-results/test/TEST-com.github.syren_dev_tech.slml.builder.xml.XmlDimensionPlaceholderTest.xml ]; then
+          echo "✓ XmlDimensionPlaceholderTest: $(grep 'tests=\"' build/test-results/test/TEST-com.github.syren_dev_tech.slml.builder.xml.XmlDimensionPlaceholderTest.xml | sed 's/.*tests="\([^"]*\)".*/\1/' | head -1) tests"
+        fi
+
+  test:verbose:
+    desc: Run all tests with verbose output
+    cmds:
+      - gradle test --info
+
+  test:report:
+    desc: Run tests and generate HTML report (see build/reports/tests/test/index.html)
+    cmds:
+      - gradle test --info
+      - |+
+        echo "\nTest Report generated at: build/reports/tests/test/index.html"
+        if command -v open &> /dev/null; then
+          open build/reports/tests/test/index.html
+        elif command -v xdg-open &> /dev/null; then
+          xdg-open build/reports/tests/test/index.html
+        else
+          echo "Open the report manually in your browser"
+        fi
+
+  test:watch:
+    desc: Run tests in watch mode (re-runs on file changes)
+    cmds:
+      - |+
+        while true; do
+          clear
+          echo "Running tests..."
+          gradle test --info 2>&1 | tail -20
+          echo "\nWatching for changes (Ctrl+C to stop)..."
+          sleep 5
+        done
+
   bump-version:
     desc: Bump the mod_version in gradle.properties (patch, minor, or major)
     vars:

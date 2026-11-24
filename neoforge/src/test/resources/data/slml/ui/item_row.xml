@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<part xmlns="https://syren-dev-tech.com/slml"
+      id="item_row"
+      flex="row"
+      justify-content="space-between"
+      align-items="center"
+      width="150"
+      height="20"
+      gap="5">
+    <text>{{name}}</text>
+    <text style="color:#888888">{{rarity}}</text>
+</part>

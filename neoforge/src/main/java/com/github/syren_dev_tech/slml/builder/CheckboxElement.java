@@ -1,8 +1,9 @@
 package com.github.syren_dev_tech.slml.builder;
 
-import com.google.gson.JsonObject;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.Font;
+import org.w3c.dom.Element;
+import com.github.syren_dev_tech.slml.builder.events.*;
 
 /**
  * A checkbox element for boolean input.
@@ -25,11 +26,18 @@ public class CheckboxElement extends InputElement {
         this.label = label;
     }
 
-    public static CheckboxElement fromJson(JsonObject json, Font font) {
-        String label = json.has("label") ? json.get("label").getAsString() : "";
+    /**
+     * Create a CheckboxElement from an XML element.
+     * Expected XML attributes: label, x, y, width (optional), height (optional), checked (optional)
+     */
+    public static CheckboxElement fromXml(Element xmlElement, Font font) {
+        String label = xmlElement.getAttribute("label");
+        if (label.isEmpty()) {
+            label = "";
+        }
 
         // Parse dimensions using DimensionParser to support percentages
-        Dimension[] dims = DimensionParser.parseAllDimensions(json, 0, 0, CHECKBOX_SIZE + 4 + font.width(label), CHECKBOX_SIZE);
+        Dimension[] dims = DimensionParser.parseAllDimensionsFromXml(xmlElement, 0, 0, CHECKBOX_SIZE + 4 + font.width(label), CHECKBOX_SIZE);
         Dimension x = dims[0];
         Dimension y = dims[1];
         Dimension width = dims[2];
@@ -39,20 +47,13 @@ public class CheckboxElement extends InputElement {
         CheckboxElement checkbox = new CheckboxElement(x, y, label, font);
 
         // Override the dimensions with parsed values if they were explicitly provided
-        if (json.has("width") || json.has("height")) {
+        if (!xmlElement.getAttribute("width").isEmpty() || !xmlElement.getAttribute("height").isEmpty()) {
             checkbox.setSizeDimensions(width, height);
         }
 
-        if (json.has("checked")) {
-            checkbox.checked = json.get("checked").getAsBoolean();
-        }
-
-        if (json.has("textStyle")) {
-            checkbox.textStyle = TextStyle.fromJson(json.getAsJsonObject("textStyle"));
-        }
-
-        if (json.has("renderStyle")) {
-            checkbox.renderStyle = RenderStyle.fromJson(json.getAsJsonObject("renderStyle"));
+        String checkedStr = xmlElement.getAttribute("checked");
+        if (!checkedStr.isEmpty()) {
+            checkbox.checked = Boolean.parseBoolean(checkedStr);
         }
 
         return checkbox;
@@ -85,8 +86,8 @@ public class CheckboxElement extends InputElement {
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (isMouseInside((int) mouseX, (int) mouseY)) {
+    public boolean onMouseEvent(MouseEvent event) {
+        if (isMouseInside((int) event.getClientX(), (int) event.getClientY())) {
             checked = !checked;
             return true;
         }

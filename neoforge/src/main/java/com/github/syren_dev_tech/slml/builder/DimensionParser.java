@@ -1,62 +1,71 @@
 package com.github.syren_dev_tech.slml.builder;
 
-import com.google.gson.JsonObject;
+import org.w3c.dom.Element;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
- * Utility class for parsing dimensions from JSON objects. Handles both absolute pixel values and percentage values.
+ * Utility class for parsing dimensions from XML.
+ * Handles absolute pixel values, percentage values, and auto-sizing.
  */
 public class DimensionParser {
+    private static final Logger LOGGER = LoggerFactory.getLogger("SLML:DimensionParser");
+
     private DimensionParser() {
         /* This utility class should not be instantiated */
     }
 
     /**
-     * Parse a dimension value from a JSON object. Looks for the given key and parses it as a dimension. Returns a default dimension if the key doesn't exist.
+     * Parse a dimension value from an XML element attribute.
+     * Looks for the given attribute and parses it as a dimension.
+     * Returns a default dimension if the attribute is not present.
      *
-     * @param json The JSON object to parse from
-     * @param key The key to look for
-     * @param defaultValue The default value if key is not present
+     * Supports: "100" (pixels), "50%" (percentage), "auto" (auto-size)
+     *
+     * @param xmlElement The XML element to parse from
+     * @param attrName The attribute name to look for
+     * @param defaultValue The default value if attribute is not present
      * @return A Dimension object
      */
-    public static Dimension parseDimension(JsonObject json, String key, int defaultValue) {
-        if (!json.has(key)) {
+    public static Dimension parseDimensionFromXml(Element xmlElement, String attrName, int defaultValue) {
+        String value = xmlElement.getAttribute(attrName);
+        if (value.isEmpty()) {
             return Dimension.parse(defaultValue);
         }
 
         try {
-            Object value = null;
-
-            // Handle both numeric and string representations
-            if (json.get(key).isJsonPrimitive()) {
-                var primitive = json.get(key).getAsJsonPrimitive();
-                if (primitive.isNumber()) {
-                    value = primitive.getAsNumber().intValue();
-                } else if (primitive.isString()) {
-                    value = primitive.getAsString();
-                }
+            // Handle auto keyword
+            if ("auto".equalsIgnoreCase(value)) {
+                return Dimension.parse("auto");
             }
-
-            if (value != null) {
-                return Dimension.parse(value);
+            // Try parsing as integer first
+            if (value.matches("^-?\\d+$")) {
+                return Dimension.parse(Integer.parseInt(value));
             }
-
-            return Dimension.parse(defaultValue);
+            // Otherwise parse as percentage or other format
+            return Dimension.parse(value);
         } catch (Exception e) {
-            throw new IllegalArgumentException("Failed to parse dimension for key '" + key + "'", e);
+            LOGGER.warn("Failed to parse dimension for attribute '{}': value='{}', using default {}", attrName, value, defaultValue);
+            return Dimension.parse(defaultValue);
         }
     }
 
     /**
-     * Parse all dimensional properties (x, y, width, height) from a JSON object.
+     * Parse all dimensional properties (x, y, width, height) from an XML element.
      *
-     * @param json The JSON object to parse from
+     * @param xmlElement The XML element to parse from
      * @param defaultX Default X position
      * @param defaultY Default Y position
      * @param defaultWidth Default width
      * @param defaultHeight Default height
      * @return An array of [x, y, width, height] Dimensions
      */
-    public static Dimension[] parseAllDimensions(JsonObject json, int defaultX, int defaultY, int defaultWidth, int defaultHeight) {
-        return new Dimension[] {parseDimension(json, "x", defaultX), parseDimension(json, "y", defaultY), parseDimension(json, "width", defaultWidth), parseDimension(json, "height", defaultHeight)};
+    public static Dimension[] parseAllDimensionsFromXml(Element xmlElement, int defaultX, int defaultY, int defaultWidth, int defaultHeight) {
+        return new Dimension[] {
+            parseDimensionFromXml(xmlElement, "x", defaultX),
+            parseDimensionFromXml(xmlElement, "y", defaultY),
+            parseDimensionFromXml(xmlElement, "width", defaultWidth),
+            parseDimensionFromXml(xmlElement, "height", defaultHeight)
+        };
     }
 }

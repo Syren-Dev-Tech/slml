@@ -22,9 +22,9 @@ import java.util.Map;
 import org.xml.sax.InputSource;
 
 /**
- * Parses XML layout definitions and converts them to JSON format. Supports custom tags: <part> (container), <text>, <button>, <item>, <layout>, <datasource>, <repeated>
+ * Parses XML layout definitions for SLML UI system. Supports custom tags: <part> (container), <text>, <button>, <item>, <layout>, <datasource>, <repeated>
  *
- * Features: • Flex layout system for responsive UI • Placeholder substitution from Java and data sources • Datasource declaration for data pack JSON loading (NO JAVA CODE CHANGES NEEDED!) • Modular component inclusion via <layout> elements • Dynamic content generation via <repeated> elements
+ * Features: • Flex layout system for responsive UI • Placeholder substitution from Java and data sources • Datasource declaration for data pack loading • Modular component inclusion via <layout> elements • Dynamic content generation via <repeated> elements
  */
 public class XMLLayoutParser {
     private static final Logger LOGGER = LoggerFactory.getLogger("SLML:XMLLayoutParser");
@@ -33,7 +33,7 @@ public class XMLLayoutParser {
 
     // Static caches to prevent redundant file I/O during repeated layout rendering
     private static final Map<String, JsonObject> LAYOUT_CACHE = new HashMap<>();
-    private static final Map<String, JsonArray> JSON_FILE_CACHE = new HashMap<>();
+    private static final Map<String, JsonElement> JSON_FILE_CACHE = new HashMap<>();
 
     private final Map<String, Object> placeholders; // Runtime values from Java
     private final Map<String, String> datasourcePaths; // id -> file path mappings
@@ -64,6 +64,14 @@ public class XMLLayoutParser {
     }
 
     /**
+     * Get all placeholders as an unmodifiable map.
+     * @return A copy of the placeholders map
+     */
+    public Map<String, Object> getPlaceholders() {
+        return new java.util.HashMap<>(this.placeholders);
+    }
+
+    /**
      * Get a loaded datasource by id. Datasources are declared in XML via <datasource> elements.
      *
      * @param datasourceId The id of the datasource
@@ -71,6 +79,46 @@ public class XMLLayoutParser {
      */
     public JsonArray getDatasource(String datasourceId) {
         return this.loadedDatasources.get(datasourceId);
+    }
+
+    /**
+     * Set or update a datasource at runtime. Allows dynamic data injection from Java code.
+     * This enables screens to populate datasources with data generated at runtime.
+     *
+     * @param datasourceId The id of the datasource to set/update
+     * @param data The JSON array data to associate with this datasource
+     */
+    public void setDatasource(String datasourceId, JsonArray data) {
+        if (datasourceId == null || datasourceId.isEmpty()) {
+            LOGGER.warn("Cannot set datasource with null or empty id");
+            return;
+        }
+        if (data == null) {
+            LOGGER.warn("Cannot set datasource '{}' with null data", datasourceId);
+            return;
+        }
+        this.loadedDatasources.put(datasourceId, data);
+        LOGGER.debug("Set datasource '{}' with {} items at runtime", datasourceId, data.size());
+    }
+
+    /**
+     * Update a datasource at runtime. Alias for setDatasource for compatibility.
+     *
+     * @param datasourceId The id of the datasource to update
+     * @param data The JSON array data to associate with this datasource
+     */
+    public void updateDatasource(String datasourceId, JsonArray data) {
+        setDatasource(datasourceId, data);
+    }
+
+    /**
+     * Get access to the internal loadedDatasources map for direct manipulation if needed.
+     * Generally you should use setDatasource() or updateDatasource() instead.
+     *
+     * @return The map of loaded datasources
+     */
+    public Map<String, JsonArray> getLoadedDatasources() {
+        return this.loadedDatasources;
     }
 
     /**
@@ -102,6 +150,32 @@ public class XMLLayoutParser {
     }
 
     /**
+     * Parse XML layout from a string and return the Element directly (XML-only). This is the new XML-first method that avoids JSON conversion.
+     *
+     * @param xmlString The XML string to parse
+     * @return Element representing the layout, or null if parsing fails
+     */
+    public Element parseXmlStringToElement(String xmlString) {
+        try {
+            DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+            factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
+            factory.setFeature("http://xml.org/sax/features/external-general-entities", false);
+            factory.setFeature("http://xml.org/sax/features/external-parameter-entities", false);
+
+            DocumentBuilder builder = factory.newDocumentBuilder();
+            InputSource source = new InputSource(new StringReader(xmlString));
+            Document doc = builder.parse(source);
+
+            Element rootElement = doc.getDocumentElement();
+            LOGGER.debug("Successfully parsed XML layout element: {}", rootElement.getTagName());
+            return rootElement;
+        } catch (Exception e) {
+            LOGGER.error("Failed to parse XML layout", e);
+            return null;
+        }
+    }
+
+    /**
      * Parse XML layout from an InputStream.
      *
      * @param inputStream The input stream to parse
@@ -122,6 +196,31 @@ public class XMLLayoutParser {
 
             LOGGER.debug("Successfully parsed XML layout from stream");
             return rootJson;
+        } catch (Exception e) {
+            LOGGER.error("Failed to parse XML layout from stream", e);
+            return null;
+        }
+    }
+
+    /**
+     * Parse XML layout from an InputStream and return the Element directly (XML-only). This is the new XML-first method that avoids JSON conversion.
+     *
+     * @param inputStream The input stream to parse
+     * @return Element representing the layout, or null if parsing fails
+     */
+    public Element parseXmlStreamToElement(InputStream inputStream) {
+        try {
+            DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+            factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
+            factory.setFeature("http://xml.org/sax/features/external-general-entities", false);
+            factory.setFeature("http://xml.org/sax/features/external-parameter-entities", false);
+
+            DocumentBuilder builder = factory.newDocumentBuilder();
+            Document doc = builder.parse(inputStream);
+
+            Element rootElement = doc.getDocumentElement();
+            LOGGER.debug("Successfully parsed XML layout element from stream: {}", rootElement.getTagName());
+            return rootElement;
         } catch (Exception e) {
             LOGGER.error("Failed to parse XML layout from stream", e);
             return null;
@@ -171,21 +270,60 @@ public class XMLLayoutParser {
         }
 
         // Convert flex and align attributes to flexLayout object for containers
-        if (json.has("flex") || json.has("align")) {
-            String direction = json.has("flex") ? json.get("flex").getAsString().trim() : "column";
-            String justify = json.has("align") ? json.get("align").getAsString().trim() : "flex-start";
+        if (json.has("flex") || json.has("align") || json.has("flexLayout")) {
+            // Get or create flexLayout
+            JsonObject flexLayout = json.has("flexLayout") ? json.getAsJsonObject("flexLayout") : new JsonObject();
 
-            // Remove original attributes
-            json.remove("flex");
-            json.remove("align");
+            // Legacy "flex" attr maps to direction
+            if (json.has("flex") && !flexLayout.has("direction")) {
+                flexLayout.addProperty("direction", json.get("flex").getAsString().trim());
+            }
 
-            JsonObject flexLayout = new JsonObject();
-            flexLayout.addProperty("direction", direction);
-            flexLayout.addProperty("justify", justify);
-            flexLayout.addProperty("alignItems", "flex-start");
-            flexLayout.addProperty("gap", 0);
+            // Legacy "align" attr maps to align-items (cross-axis), not justify-content
+            if (json.has("align") && !flexLayout.has("alignItems")) {
+                flexLayout.addProperty("alignItems", json.get("align").getAsString().trim());
+            }
+
+            // Remove legacy original attributes if they exist
+            if (json.has("flex"))
+                json.remove("flex");
+            if (json.has("align"))
+                json.remove("align");
+
+            if (!flexLayout.has("direction")) {
+                flexLayout.addProperty("direction", "column");
+            }
+            if (!flexLayout.has("justify")) {
+                flexLayout.addProperty("justify", "flex-start");
+            }
+            if (!flexLayout.has("gap")) {
+                flexLayout.addProperty("gap", 0);
+            }
+
+            // Transfer padding from style to flexLayout if present
+            if (json.has("padding")) {
+                int paddingValue = json.get("padding").getAsInt();
+                JsonObject paddingObj = new JsonObject();
+                paddingObj.addProperty("top", paddingValue);
+                paddingObj.addProperty("right", paddingValue);
+                paddingObj.addProperty("bottom", paddingValue);
+                paddingObj.addProperty("left", paddingValue);
+                flexLayout.add("padding", paddingObj);
+                json.remove("padding"); // Remove from top level since it's now in flexLayout
+                LOGGER.debug("Transferred padding to flexLayout: {}", paddingValue);
+            }
+
             json.add("flexLayout", flexLayout);
-            LOGGER.debug("Container flex/align attributes converted: direction={}, justify={}", direction, justify);
+            LOGGER.debug("Container flex attributes converted: direction={}, justify={}, alignItems={}", flexLayout.has("direction") ? flexLayout.get("direction") : "column", flexLayout.has("justify") ? flexLayout.get("justify") : "flex-start", flexLayout.has("alignItems") ? flexLayout.get("alignItems") : "flex-start");
+        }
+
+        // Handle grid layout: if display="grid", ensure gridLayout object is properly set
+        if (json.has("display") && "grid".equalsIgnoreCase(json.get("display").getAsString())) {
+            // If we have gridLayout from parseAttributes, make sure it's properly set
+            if (!json.has("gridLayout")) {
+                json.add("gridLayout", new JsonObject());
+            }
+            json.remove("display"); // Remove display attribute, it's converted to gridLayout
         }
 
         // Parse text content and children
@@ -255,15 +393,18 @@ public class XMLLayoutParser {
     /**
      * Parse a datasource element declaration. Datasources define where data comes from - NO JAVA CODE CHANGES NEEDED!
      *
-     * Supports two path formats:
-     * 1. "namespace:path" (e.g., "my_mod:lists/trades.json") - resolves to data/my_mod/lists/trades.json
-     * 2. "path" (e.g., "slml/lists/trades.json") - LEGACY, resolves to data/slml/lists/trades.json
+     * Supports two path formats: 1. "namespace:path" (e.g., "my_mod:lists/trades.json") - resolves to data/my_mod/lists/trades.json 2. "path" (e.g., "slml/lists/trades.json") - LEGACY, resolves to data/slml/lists/trades.json
      *
-     * Format: <datasource id="trades" path="my_mod:lists/trades.json" format="json-array" cache="true"/>
+     * Optional property attribute uses dot notation to extract nested values: - property="trades" - extracts the "trades" property from root - property="professions.blacksmith.trades" - traverses nested path
+     *
+     * Both path and property attributes support {{placeholder}} substitution: - path="vwam:professions/{{profession}}.json" - resolves using placeholder value - property="{{data_type}}.items" - extracts property using placeholder
+     *
+     * Format: <datasource id="trades" path="my_mod:lists/trades.json" property="trades" format="json-array" cache="true"/>
      */
     private void parseDatasourceElement(Element datasourceElement) {
         String id = datasourceElement.getAttribute("id");
         String pathRef = datasourceElement.getAttribute("path");
+        String propertyPath = datasourceElement.getAttribute("property");
         String formatAttr = datasourceElement.getAttribute("format");
         String cacheAttr = datasourceElement.getAttribute("cache");
 
@@ -277,23 +418,53 @@ public class XMLLayoutParser {
             return;
         }
 
+        // Replace placeholders in path and property BEFORE using them
+        pathRef = replacePlaceholders(pathRef);
+        if (propertyPath != null && !propertyPath.isEmpty()) {
+            propertyPath = replacePlaceholders(propertyPath);
+        }
+
+        // Validate and parse format attribute (default: json-array)
         String format = (formatAttr != null && !formatAttr.isEmpty()) ? formatAttr : "json-array";
+        if (!"json-array".equals(format) && !"json-object".equals(format)) {
+            LOGGER.warn("<datasource> unsupported format '{}', using 'json-array' instead", format);
+            format = "json-array";
+        }
+        
+        // Parse cache attribute (default: true)
         boolean cache = cacheAttr == null || cacheAttr.isEmpty() || !"false".equalsIgnoreCase(cacheAttr);
 
-        LOGGER.info("Declared datasource '{}' at path '{}' (format: {}, cache: {})", id, pathRef, format, cache);
+        if (propertyPath != null && !propertyPath.isEmpty()) {
+            LOGGER.debug("Declared datasource '{}' at path '{}' with property '{}' (format: {}, cache: {})", id, pathRef, propertyPath, format, cache);
+        } else {
+            LOGGER.debug("Declared datasource '{}' at path '{}' (format: {}, cache: {})", id, pathRef, format, cache);
+        }
 
-        // Store path for later loading
+        // Store path for later loading (along with cache setting)
         this.datasourcePaths.put(id, pathRef);
 
-        // Load data if not already cached
-        if (!this.loadedDatasources.containsKey(id)) {
-            JsonArray data = loadJsonFile(pathRef);
+        // Load data - respect cache setting
+        // If cache=false, always load. If cache=true, only load if not already cached
+        boolean shouldLoad = !cache || !this.loadedDatasources.containsKey(id);
+        
+        if (shouldLoad) {
+            JsonArray data = loadJsonFileWithProperty(pathRef, propertyPath);
             if (data != null) {
                 this.loadedDatasources.put(id, data);
-                LOGGER.debug("Loaded datasource '{}' with {} items", id, data.size());
+                if (cache) {
+                    LOGGER.debug("Loaded and cached datasource '{}' with {} items", id, data.size());
+                } else {
+                    LOGGER.debug("Loaded datasource '{}' with {} items (caching disabled)", id, data.size());
+                }
             } else {
-                LOGGER.error("Failed to load datasource '{}' from path '{}'", id, pathRef);
+                if (propertyPath != null && !propertyPath.isEmpty()) {
+                    LOGGER.error("Failed to load datasource '{}' from path '{}' with property '{}'", id, pathRef, propertyPath);
+                } else {
+                    LOGGER.error("Failed to load datasource '{}' from path '{}'", id, pathRef);
+                }
             }
+        } else {
+            LOGGER.debug("Using cached datasource '{}'", id);
         }
     }
 
@@ -500,14 +671,34 @@ public class XMLLayoutParser {
     /**
      * Load a JSON file from resources and parse it into a JsonArray. Supports namespace-based file references.
      *
-     * Supports two path formats:
-     * 1. "namespace:path" (e.g., "my_mod:lists/trades.json") - resolves to data/my_mod/lists/trades.json
-     * 2. "path" (e.g., "slml/lists/trades.json") - LEGACY, resolves to data/slml/lists/trades.json
+     * Supports two path formats: 1. "namespace:path" (e.g., "my_mod:lists/trades.json") - resolves to data/my_mod/lists/trades.json 2. "path" (e.g., "slml/lists/trades.json") - LEGACY, resolves to data/slml/lists/trades.json
+     *
+     * @param fileRef File reference in format "namespace:path" or legacy path format
+     * @return JsonArray loaded from the file, or null if not found/not an array
+     */
+    /**
+     * Load a JSON file from resources and parse it into a JsonArray. Supports namespace-based file references. This is a legacy wrapper that uses loadJsonFileAsElement and ensures the result is an array.
      *
      * @param fileRef File reference in format "namespace:path" or legacy path format
      * @return JsonArray loaded from the file, or null if not found/not an array
      */
     private JsonArray loadJsonFile(String fileRef) {
+        JsonElement element = loadJsonFileAsElement(fileRef);
+        if (element != null && element.isJsonArray()) {
+            return element.getAsJsonArray();
+        }
+        return null;
+    }
+
+    /**
+     * Load a JSON file from resources and parse it into a JsonElement (object or array). Supports namespace-based file references. Includes caching for performance.
+     *
+     * Supports two path formats: 1. "namespace:path" (e.g., "my_mod:lists/trades.json") - resolves to data/my_mod/lists/trades.json 2. "path" (e.g., "slml/lists/trades.json") - LEGACY, resolves to data/slml/lists/trades.json
+     *
+     * @param fileRef File reference in format "namespace:path" or legacy path format
+     * @return JsonElement (object or array) loaded from the file, or null if not found
+     */
+    private JsonElement loadJsonFileAsElement(String fileRef) {
         if (fileRef == null || fileRef.trim().isEmpty()) {
             return null;
         }
@@ -550,14 +741,10 @@ public class XMLLayoutParser {
                 if (inputStream != null) {
                     try (InputStreamReader reader = new InputStreamReader(inputStream, StandardCharsets.UTF_8)) {
                         JsonElement element = GSON.fromJson(reader, JsonElement.class);
-                        if (element != null && element.isJsonArray()) {
-                            JsonArray result = element.getAsJsonArray();
-                            JSON_FILE_CACHE.put(normalizedPath, result);
-                            LOGGER.debug("Loaded and cached JSON array from: {}", normalizedPath);
-                            return result;
-                        } else if (element != null && element.isJsonObject()) {
-                            LOGGER.warn("JSON file is object, not array: {}", normalizedPath);
-                            return null;
+                        if (element != null) {
+                            JSON_FILE_CACHE.put(normalizedPath, element);
+                            LOGGER.debug("Loaded and cached JSON from: {} (type: {})", normalizedPath, element.isJsonObject() ? "object" : element.isJsonArray() ? "array" : "primitive");
+                            return element;
                         }
                     }
                 }
@@ -571,11 +758,73 @@ public class XMLLayoutParser {
     }
 
     /**
+     * Load a JSON file and optionally extract a nested property using dot notation.
+     *
+     * @param fileRef File reference in format "namespace:path" or legacy path format
+     * @param propertyPath Optional dot-notation path to extract from the JSON (e.g., "trades" or "a.b.c")
+     * @return JsonArray from the file or the extracted property, or null if not found/not an array
+     */
+    private JsonArray loadJsonFileWithProperty(String fileRef, String propertyPath) {
+        JsonElement element = loadJsonFileAsElement(fileRef);
+
+        if (element == null) {
+            return null;
+        }
+
+        // If property path is specified, traverse to that property
+        if (propertyPath != null && !propertyPath.isEmpty()) {
+            JsonElement extracted = getNestedProperty(element, propertyPath);
+            if (extracted == null) {
+                LOGGER.error("Property '{}' not found in JSON file: {}", propertyPath, fileRef);
+                return null;
+            }
+            element = extracted;
+        }
+
+        // Ensure the final result is a JsonArray
+        if (!element.isJsonArray()) {
+            LOGGER.error("JSON element is not an array. Expected array, got: {}", element.isJsonObject() ? "object" : element.isJsonPrimitive() ? "primitive" : "unknown");
+            return null;
+        }
+
+        return element.getAsJsonArray();
+    }
+
+    /**
+     * Extract a nested property from a JsonElement using dot notation path. For example: "trades" or "professions.blacksmith.trades"
+     *
+     * @param element The root JsonElement to traverse
+     * @param propertyPath Dot-notation path (e.g., "trades" or "a.b.c")
+     * @return The JsonElement at the specified path, or null if not found
+     */
+    private JsonElement getNestedProperty(JsonElement element, String propertyPath) {
+        if (element == null || propertyPath == null || propertyPath.isEmpty()) {
+            return null;
+        }
+
+        String[] parts = propertyPath.split("\\.");
+        JsonElement current = element;
+
+        for (String part : parts) {
+            if (current == null) {
+                return null;
+            }
+
+            if (current.isJsonObject()) {
+                current = current.getAsJsonObject().get(part);
+            } else {
+                LOGGER.warn("Cannot traverse property '{}' - current element is not an object", part);
+                return null;
+            }
+        }
+
+        return current;
+    }
+
+    /**
      * Load an XML layout file from resources and parse it. Maintains placeholder context from the parent parser. Uses static cache to avoid redundant file I/O.
      *
-     * Supports two formats:
-     * 1. "namespace:path" (e.g., "my_mod:ui/layout") - resolves to data/my_mod/ui/layout.xml
-     * 2. "filename" (e.g., "trade_item") - LEGACY, resolves to data/slml/ui/trade_item.xml
+     * Supports two formats: 1. "namespace:path" (e.g., "my_mod:ui/layout") - resolves to data/my_mod/ui/layout.xml 2. "filename" (e.g., "trade_item") - LEGACY, resolves to data/slml/ui/trade_item.xml
      *
      * @param layoutRef The layout reference in format "namespace:path" or just a filename
      * @return JsonObject representing the layout, or null if not found
@@ -669,6 +918,10 @@ public class XMLLayoutParser {
     private void parseAttributes(Element element, JsonObject json) {
         org.w3c.dom.NamedNodeMap attributes = element.getAttributes();
 
+        // Collect flex and grid attributes for later processing
+        JsonObject flexAttrs = new JsonObject();
+        JsonObject gridAttrs = new JsonObject();
+
         for (int i = 0; i < attributes.getLength(); i++) {
             org.w3c.dom.Attr attr = (org.w3c.dom.Attr) attributes.item(i);
             String name = attr.getName().toLowerCase();
@@ -702,9 +955,87 @@ public class XMLLayoutParser {
                         json.add("style", styleObj);
                     }
                 }
-                case "id", "flex", "align", "flex-grow", "name", "vanilla" -> json.addProperty(name, value);
+                case "id", "flex", "align", "name", "vanilla" -> json.addProperty(name, value);
+                case "flex-grow" -> json.addProperty(name, parseInt(value, 1));
+
+                // Flexbox attributes
+                case "flex-direction" -> flexAttrs.addProperty("direction", value);
+                case "justify-content" -> flexAttrs.addProperty("justify", value);
+                case "align-items" -> flexAttrs.addProperty("alignItems", value);
+                case "align-content" -> flexAttrs.addProperty("alignContent", value);
+                case "flex-wrap" -> flexAttrs.addProperty("wrap", value);
+                case "gap" -> flexAttrs.addProperty("gap", parseInt(value, 0));
+                case "row-gap" -> flexAttrs.addProperty("rowGap", parseInt(value, 0));
+                case "column-gap" -> flexAttrs.addProperty("columnGap", parseInt(value, 0));
+                case "flex-shrink" -> json.addProperty("flex-shrink", parseInt(value, 1));
+                case "flex-basis" -> json.addProperty("flex-basis", value);
+                case "order" -> json.addProperty("order", parseInt(value, 0));
+                case "align-self" -> json.addProperty("align-self", value);
+                case "justify-self" -> json.addProperty("justify-self", value);
+
+                // Margin and padding attributes
+                case "margin" -> json.addProperty("margin", value);
+                case "margin-top" -> json.addProperty("margin-top", parseInt(value, 0));
+                case "margin-right" -> json.addProperty("margin-right", parseInt(value, 0));
+                case "margin-bottom" -> json.addProperty("margin-bottom", parseInt(value, 0));
+                case "margin-left" -> json.addProperty("margin-left", parseInt(value, 0));
+                case "padding" -> json.addProperty("padding", value);
+                case "padding-top" -> json.addProperty("padding-top", parseInt(value, 0));
+                case "padding-right" -> json.addProperty("padding-right", parseInt(value, 0));
+                case "padding-bottom" -> json.addProperty("padding-bottom", parseInt(value, 0));
+                case "padding-left" -> json.addProperty("padding-left", parseInt(value, 0));
+
+                // Grid attributes
+                case "display" -> {
+                    json.addProperty("display", value);
+                    if ("grid".equalsIgnoreCase(value)) {
+                        // Will be converted to gridLayout object below
+                    }
+                }
+                case "grid-template-columns" -> gridAttrs.addProperty("templateColumns", value);
+                case "grid-template-rows" -> gridAttrs.addProperty("templateRows", value);
+                case "grid-auto-flow" -> gridAttrs.addProperty("autoFlow", value);
+                case "grid-auto-columns" -> gridAttrs.addProperty("autoColumns", value);
+                case "grid-auto-rows" -> gridAttrs.addProperty("autoRows", value);
+                case "grid-gap" -> gridAttrs.addProperty("gap", value);
+                case "grid-column-gap" -> gridAttrs.addProperty("columnGap", parseInt(value, 0));
+                case "grid-row-gap" -> gridAttrs.addProperty("rowGap", parseInt(value, 0));
+                case "grid-column" -> json.addProperty("grid-column", value);
+                case "grid-row" -> json.addProperty("grid-row", value);
+                case "grid-column-span" -> json.addProperty("grid-column-span", parseInt(value, 1));
+                case "grid-row-span" -> json.addProperty("grid-row-span", parseInt(value, 1));
+                case "justify-items" -> gridAttrs.addProperty("justifyItems", value);
+
                 default -> json.addProperty(name, value);
             }
+        }
+
+        // Apply collected flex attributes if any were found
+        if (flexAttrs.size() > 0) {
+            // Merge with existing flexLayout if present
+            if (!json.has("flexLayout")) {
+                json.add("flexLayout", new JsonObject());
+            }
+            JsonObject flexLayout = json.getAsJsonObject("flexLayout");
+            for (String key : flexAttrs.keySet()) {
+                flexLayout.add(key, flexAttrs.get(key));
+            }
+        }
+
+        // Apply collected grid attributes if any were found
+        if (gridAttrs.size() > 0) {
+            json.add("gridLayout", gridAttrs);
+        }
+    }
+
+    /**
+     * Parse an integer from a string, with a default fallback value.
+     */
+    private int parseInt(String value, int defaultValue) {
+        try {
+            return Integer.parseInt(value);
+        } catch (NumberFormatException e) {
+            return defaultValue;
         }
     }
 
