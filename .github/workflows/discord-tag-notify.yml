@@ -1,7 +1,7 @@
 name: Notify Discord on New Tag
 
 on:
-  push:
+  create:
     tags:
       - 'v*'
 
