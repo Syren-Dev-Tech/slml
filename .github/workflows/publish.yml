@@ -3,7 +3,7 @@ name: Build and Publish to GitHub Packages
 on:
   create:
     tags:
-      - '*'
+      - 'v*'
 
 # Variables
 # Set Java version
