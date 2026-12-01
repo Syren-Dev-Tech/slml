@@ -1,6 +1,19 @@
 package com.github.syren_dev_tech.slml.builder;
 
 import com.google.gson.JsonObject;
+import com.github.syren_dev_tech.slml.elements.ButtonElement;
+import com.github.syren_dev_tech.slml.elements.PartElement;
+import com.github.syren_dev_tech.slml.elements.TextElement;
+import com.github.syren_dev_tech.slml.elements.TextureElement;
+import com.github.syren_dev_tech.slml.elements.base.BaseUIElement;
+import com.github.syren_dev_tech.slml.elements.base.ContainerBase;
+import com.github.syren_dev_tech.slml.elements.base.UIElement;
+import com.github.syren_dev_tech.slml.elements.inputs.CheckboxElement;
+import com.github.syren_dev_tech.slml.elements.inputs.NumericInputElement;
+import com.github.syren_dev_tech.slml.elements.inputs.TextInputElement;
+import com.github.syren_dev_tech.slml.elements.items.ItemElement;
+import com.github.syren_dev_tech.slml.elements.items.ItemNameElement;
+import com.github.syren_dev_tech.slml.helpers.Constants;
 import net.minecraft.client.gui.Font;
 import net.minecraft.resources.ResourceLocation;
 import org.slf4j.Logger;
@@ -41,20 +54,20 @@ public class UIElementFactory {
         if (type.isEmpty()) {
             type = xmlElement.getTagName().toLowerCase();
         }
+        Constants.ElementTag tag = Constants.ElementTag.fromString(type);
 
         try {
-            UIElement element = switch (type) {
-                case "text" -> TextElement.fromXml(xmlElement, font);
-                case "button" -> ButtonElement.fromXml(xmlElement, font);
-                case "texture" -> TextureElement.fromXml(xmlElement);
-                case "item" -> ItemElement.fromXml(xmlElement, font);
-                case "item-name" -> ItemNameElement.fromXml(xmlElement, font);
-                case "container", "part" -> xmlParser != null ? 
-                    ContainerElement.fromXml(xmlElement, font, xmlParser) : 
-                    ContainerElement.fromXml(xmlElement, font);
-                case "input-text", "input_text" -> TextInputElement.fromXml(xmlElement, font);
-                case "input-numeric", "input_numeric" -> NumericInputElement.fromXml(xmlElement, font);
-                case "input-checkbox", "input_checkbox" -> CheckboxElement.fromXml(xmlElement, font);
+            UIElement element = switch (tag) {
+                case Constants.ElementTag.TEXT -> TextElement.fromXml(xmlElement, font);
+                case Constants.ElementTag.BUTTON -> ButtonElement.fromXml(xmlElement, font);
+                case Constants.ElementTag.TEXTURE -> TextureElement.fromXml(xmlElement);
+                case Constants.ElementTag.ITEM -> ItemElement.fromXml(xmlElement, font);
+                case Constants.ElementTag.ITEM_NAME -> ItemNameElement.fromXml(xmlElement, font);
+                case Constants.ElementTag.CONTAINER -> xmlParser != null ? ContainerBase.fromXml(xmlElement, font, xmlParser) : ContainerBase.fromXml(xmlElement, font);
+                case Constants.ElementTag.PART -> PartElement.fromXml(xmlElement, font);
+                case Constants.ElementTag.INPUT_TEXT -> TextInputElement.fromXml(xmlElement, font);
+                case Constants.ElementTag.INPUT_NUMERIC -> NumericInputElement.fromXml(xmlElement, font);
+                case Constants.ElementTag.INPUT_CHECKBOX -> CheckboxElement.fromXml(xmlElement, font);
                 default -> {
                     LOGGER.warn("Unknown UI element type from XML: {}", type);
                     yield null;
@@ -63,10 +76,10 @@ public class UIElementFactory {
 
             // Apply ID to element if present in XML
             if (element != null) {
-                String id = xmlElement.getAttribute("id");
+                String id = xmlElement.getAttribute(Constants.PROP_ID);
                 if (!id.isEmpty() && element instanceof BaseUIElement base) {
                     base.setId(id);
-                    if (type.equals("button")) {
+                    if (tag.equals(Constants.ElementTag.BUTTON)) {
                         LOGGER.debug("Button registered with id='{}'", id);
                     }
                 }

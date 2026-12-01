@@ -1,13 +1,10 @@
 package com.github.syren_dev_tech.slml.builder.xml;
 
-import com.google.gson.JsonObject;
 import net.minecraft.resources.ResourceLocation;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.nio.charset.StandardCharsets;
 import java.util.Map;
 
 /**
@@ -41,8 +38,7 @@ public class XMLAwareLayoutLoader {
     }
 
     /**
-     * Load a layout from resources and parse it to an XML Element.
-     * Supports XML format only.
+     * Load a layout from resources and parse it to an XML Element. Supports XML format only.
      *
      * @param resourceLocation The resource location (e.g., "slml:ui/trade_element_layout")
      * @return The parsed Element, or null if not found

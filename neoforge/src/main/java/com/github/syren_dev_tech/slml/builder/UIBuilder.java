@@ -1,8 +1,5 @@
 package com.github.syren_dev_tech.slml.builder;
 
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
-import com.google.gson.JsonObject;
 import com.github.syren_dev_tech.slml.builder.events.*;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.Font;
@@ -11,11 +8,12 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.w3c.dom.Element;
 import com.github.syren_dev_tech.slml.builder.xml.XMLLayoutParser;
-
-import java.io.InputStreamReader;
-import java.io.Reader;
+import com.github.syren_dev_tech.slml.elements.ButtonElement;
+import com.github.syren_dev_tech.slml.elements.TextElement;
+import com.github.syren_dev_tech.slml.elements.base.ContainerBase;
+import com.github.syren_dev_tech.slml.elements.base.UIElement;
+import com.github.syren_dev_tech.slml.elements.inputs.TextInputElement;
 import java.io.InputStream;
-import java.nio.charset.StandardCharsets;
 import java.util.*;
 
 /**
@@ -23,9 +21,8 @@ import java.util.*;
  */
 public class UIBuilder {
     private static final Logger LOGGER = LoggerFactory.getLogger("SLML:UIBuilder");
-    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
-    private ContainerElement rootContainer;
+    private ContainerBase rootContainer;
     private UIContext context;
     private final Font font;
     private final Map<String, UIElement> elementRegistry;
@@ -40,8 +37,7 @@ public class UIBuilder {
     }
 
     /**
-     * Constructor that accepts an XMLLayoutParser for datasource management.
-     * This allows the UIBuilder to update datasources at runtime.
+     * Constructor that accepts an XMLLayoutParser for datasource management. This allows the UIBuilder to update datasources at runtime.
      *
      * @param font The Minecraft Font renderer
      * @param xmlParser The XMLLayoutParser instance for datasource operations
@@ -54,8 +50,7 @@ public class UIBuilder {
     }
 
     /**
-     * Set the XMLLayoutParser for datasource operations.
-     * Call this if you created the UIBuilder without the parser constructor.
+     * Set the XMLLayoutParser for datasource operations. Call this if you created the UIBuilder without the parser constructor.
      *
      * @param xmlParser The XMLLayoutParser instance
      */
@@ -77,9 +72,8 @@ public class UIBuilder {
         try {
             // Try to load from classpath resources first (packaged defaults)
             ClassLoader loader = UIBuilder.class.getClassLoader();
-            String resourcePath = String.format("data/%s/%s.json", resourceLocation.getNamespace(), resourceLocation.getPath());
 
-            if (loadFromClasspathResources(loader, resourcePath, resourceLocation, screenWidth, screenHeight, guiScale)) {
+            if (loadFromClasspathResources(loader, resourceLocation, screenWidth, screenHeight, guiScale)) {
                 return true;
             }
 
@@ -92,7 +86,7 @@ public class UIBuilder {
         }
     }
 
-    private boolean loadFromClasspathResources(ClassLoader loader, String resourcePath, ResourceLocation resourceLocation, int screenWidth, int screenHeight, double guiScale) {
+    private boolean loadFromClasspathResources(ClassLoader loader, ResourceLocation resourceLocation, int screenWidth, int screenHeight, double guiScale) {
         try {
             // Try XML first (new XML-first design)
             String xmlResourcePath = String.format("data/%s/%s.xml", resourceLocation.getNamespace(), resourceLocation.getPath());
@@ -161,13 +155,13 @@ public class UIBuilder {
 
             // Load root container directly from XML Element
             LOGGER.debug("Creating root container from XML Element");
-            
+
             // Use xmlParser (if available) for datasource loading and element processing
             if (xmlParser != null) {
                 LOGGER.debug("Using XMLLayoutParser for datasource and element processing");
-                this.rootContainer = ContainerElement.fromXml(rootElement, font, xmlParser);
+                this.rootContainer = ContainerBase.fromXml(rootElement, font, xmlParser);
             } else {
-                this.rootContainer = ContainerElement.fromXml(rootElement, font);
+                this.rootContainer = ContainerBase.fromXml(rootElement, font);
             }
 
             if (rootContainer == null) {
@@ -221,7 +215,7 @@ public class UIBuilder {
             elementRegistry.put(element.getId(), element);
             LOGGER.debug("Registered element: id='{}', type={}", element.getId(), element.getClass().getSimpleName());
         }
-        if (element instanceof ContainerElement container) {
+        if (element instanceof ContainerBase container) {
             for (UIElement child : container.getChildren()) {
                 registerElements(child);
             }
@@ -262,7 +256,7 @@ public class UIBuilder {
     private void applyPlaceholdersToElement(UIElement element) {
         if (element instanceof TextElement text) {
             text.setTextWithPlaceholders(text.getText(), context.getPlaceholders());
-        } else if (element instanceof ContainerElement container) {
+        } else if (element instanceof ContainerBase container) {
             for (UIElement child : container.getChildren()) {
                 applyPlaceholdersToElement(child);
             }
@@ -279,6 +273,19 @@ public class UIBuilder {
         return elementRegistry.get(id);
     }
 
+    @SuppressWarnings("unchecked")
+    public <T extends UIElement> List<T> getElementsByType(Class<T> c) {
+        List<T> list = new ArrayList<>();
+
+        for (UIElement element : this.elementRegistry.values()) {
+            if (c.isInstance(element)) {
+                list.add((T) element);
+            }
+        }
+
+        return list;
+    }
+
     /**
      * Render the entire UI.
      */
@@ -289,14 +296,11 @@ public class UIBuilder {
     }
 
     /**
-     * Handle mouse click events.
-     */
-    /**
      * Handle mouse events using the event-based API.
      */
     public boolean onMouseEvent(MouseEvent event) {
         if (rootContainer != null && rootContainer instanceof UIEventTarget target) {
-            LOGGER.info("UIBuilder.onMouseEvent: delegating to root container at coords ({},{})", (int)event.getClientX(), (int)event.getClientY());
+            LOGGER.info("UIBuilder.onMouseEvent: delegating to root container at coords ({},{})", (int) event.getClientX(), (int) event.getClientY());
             boolean result = target.onMouseEvent(event);
             if (result) {
                 LOGGER.info("UIBuilder: root container consumed event");
@@ -343,7 +347,7 @@ public class UIBuilder {
     private void charTypedInElement(UIElement element, char ch) {
         if (element instanceof TextInputElement input) {
             input.addCharacter(ch);
-        } else if (element instanceof ContainerElement container) {
+        } else if (element instanceof ContainerBase container) {
             for (UIElement child : container.getChildren()) {
                 charTypedInElement(child, ch);
             }
@@ -368,7 +372,7 @@ public class UIBuilder {
     /**
      * Get the root container.
      */
-    public ContainerElement getRootContainer() {
+    public ContainerBase getRootContainer() {
         return rootContainer;
     }
 
@@ -387,16 +391,14 @@ public class UIBuilder {
     }
 
     /**
-     * Set or update a datasource for dynamic content. This allows Java code to inject
-     * data into UI layouts that use <repeated datasource="..."> elements.
+     * Set or update a datasource for dynamic content. This allows Java code to inject data into UI layouts that use <repeated datasource="..."> elements.
      *
      * @param datasourceId The id of the datasource (must match datasource id in XML)
      * @param data The JSON array data to associate with this datasource
      */
     public void setDataSource(String datasourceId, Object data) {
         if (xmlParser == null) {
-            LOGGER.error("XMLLayoutParser not set! Cannot update datasource '{}'. " +
-                    "Ensure UIBuilder was created with XMLLayoutParser or call setXMLLayoutParser().", datasourceId);
+            LOGGER.error("XMLLayoutParser not set! Cannot update datasource '{}'. " + "Ensure UIBuilder was created with XMLLayoutParser or call setXMLLayoutParser().", datasourceId);
             return;
         }
 

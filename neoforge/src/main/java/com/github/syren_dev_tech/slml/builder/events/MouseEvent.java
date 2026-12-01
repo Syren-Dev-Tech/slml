@@ -1,8 +1,7 @@
 package com.github.syren_dev_tech.slml.builder.events;
 
 /**
- * Mouse event (similar to JavaScript's MouseEvent).
- * Represents mouse interactions: click, double-click, etc.
+ * Mouse event (similar to JavaScript's MouseEvent). Represents mouse interactions: click, double-click, etc.
  */
 public class MouseEvent extends Event {
     private final double clientX;

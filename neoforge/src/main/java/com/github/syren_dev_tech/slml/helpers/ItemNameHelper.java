@@ -12,6 +12,10 @@ import org.slf4j.LoggerFactory;
  * Utility class for getting item information and translations.
  */
 public class ItemNameHelper {
+    private ItemNameHelper() {
+        /* This utility class should not be instantiated */
+    }
+
     private static final Logger LOGGER = LoggerFactory.getLogger("SLML:ItemNameHelper");
 
     /**
@@ -94,6 +98,7 @@ public class ItemNameHelper {
                 // Build the texture path from the item ID
                 String namespace = itemLocation.getNamespace();
                 String path = itemLocation.getPath();
+
                 return namespace + ":textures/item/" + path + ".png";
             }
         } catch (Exception e) {
@@ -102,14 +107,5 @@ public class ItemNameHelper {
 
         // Fallback texture
         return "minecraft:textures/item/diamond.png";
-    }
-
-    /**
-     * Get the emerald texture path.
-     *
-     * @return The texture path for emeralds
-     */
-    public static String getEmeraldTexturePath() {
-        return "minecraft:textures/item/emerald.png";
     }
 }

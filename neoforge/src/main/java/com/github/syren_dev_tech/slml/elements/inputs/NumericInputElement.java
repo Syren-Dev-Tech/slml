@@ -1,5 +1,8 @@
-package com.github.syren_dev_tech.slml.builder;
+package com.github.syren_dev_tech.slml.elements.inputs;
 
+import com.github.syren_dev_tech.slml.builder.Dimension;
+import com.github.syren_dev_tech.slml.builder.DimensionParser;
+import com.github.syren_dev_tech.slml.helpers.Constants;
 import net.minecraft.client.gui.Font;
 import org.w3c.dom.Element;
 
@@ -28,8 +31,7 @@ public class NumericInputElement extends TextInputElement {
     }
 
     /**
-     * Create a NumericInputElement from an XML element.
-     * Expected XML attributes: x, y, width, height, minValue (optional), maxValue (optional), allowNegative (optional), placeholder (optional)
+     * Create a NumericInputElement from an XML element. Expected XML attributes: x, y, width, height, minValue (optional), maxValue (optional), allowNegative (optional), placeholder (optional)
      */
     public static NumericInputElement fromXml(Element xmlElement, Font font) {
         // Parse dimensions using DimensionParser to support percentages
@@ -41,7 +43,7 @@ public class NumericInputElement extends TextInputElement {
 
         NumericInputElement input = new NumericInputElement(x, y, width, height, font);
 
-        String minValueStr = xmlElement.getAttribute("minValue");
+        String minValueStr = xmlElement.getAttribute(Constants.PROP_MIN_VALUE);
         if (!minValueStr.isEmpty()) {
             try {
                 input.minValue = Integer.parseInt(minValueStr);
@@ -50,7 +52,7 @@ public class NumericInputElement extends TextInputElement {
             }
         }
 
-        String maxValueStr = xmlElement.getAttribute("maxValue");
+        String maxValueStr = xmlElement.getAttribute(Constants.PROP_MAX_VALUE);
         if (!maxValueStr.isEmpty()) {
             try {
                 input.maxValue = Integer.parseInt(maxValueStr);
@@ -59,12 +61,12 @@ public class NumericInputElement extends TextInputElement {
             }
         }
 
-        String allowNegativeStr = xmlElement.getAttribute("allowNegative");
+        String allowNegativeStr = xmlElement.getAttribute(Constants.PROP_ALLOW_NEGATIVE);
         if (!allowNegativeStr.isEmpty()) {
             input.allowNegative = Boolean.parseBoolean(allowNegativeStr);
         }
 
-        String placeholder = xmlElement.getAttribute("placeholder");
+        String placeholder = xmlElement.getAttribute(Constants.PROP_PLACEHOLDER);
         if (!placeholder.isEmpty()) {
             input.placeholder = placeholder;
         }

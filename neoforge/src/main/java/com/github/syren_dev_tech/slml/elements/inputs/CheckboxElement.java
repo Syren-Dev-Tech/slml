@@ -1,8 +1,11 @@
-package com.github.syren_dev_tech.slml.builder;
+package com.github.syren_dev_tech.slml.elements.inputs;
 
+import com.github.syren_dev_tech.slml.helpers.Constants;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.Font;
 import org.w3c.dom.Element;
+import com.github.syren_dev_tech.slml.builder.Dimension;
+import com.github.syren_dev_tech.slml.builder.DimensionParser;
 import com.github.syren_dev_tech.slml.builder.events.*;
 
 /**
@@ -27,8 +30,7 @@ public class CheckboxElement extends InputElement {
     }
 
     /**
-     * Create a CheckboxElement from an XML element.
-     * Expected XML attributes: label, x, y, width (optional), height (optional), checked (optional)
+     * Create a CheckboxElement from an XML element. Expected XML attributes: label, x, y, width (optional), height (optional), checked (optional)
      */
     public static CheckboxElement fromXml(Element xmlElement, Font font) {
         String label = xmlElement.getAttribute("label");
@@ -51,7 +53,7 @@ public class CheckboxElement extends InputElement {
             checkbox.setSizeDimensions(width, height);
         }
 
-        String checkedStr = xmlElement.getAttribute("checked");
+        String checkedStr = xmlElement.getAttribute(Constants.PROP_CHECKED);
         if (!checkedStr.isEmpty()) {
             checkbox.checked = Boolean.parseBoolean(checkedStr);
         }
@@ -98,8 +100,8 @@ public class CheckboxElement extends InputElement {
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         // Draw checkbox background
         int boxColor = checked ? 0xFF4CAF50 : 0xFF3C3C3C;
-        if (renderStyle.hasFillColor()) {
-            boxColor = renderStyle.getFillColor();
+        if (renderStyle.hasBackgroundColor()) {
+            boxColor = renderStyle.getBackgroundColor();
         }
         graphics.fill(x, y, x + CHECKBOX_SIZE, y + CHECKBOX_SIZE, boxColor);
 

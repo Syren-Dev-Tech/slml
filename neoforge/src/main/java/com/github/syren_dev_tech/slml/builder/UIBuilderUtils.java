@@ -3,6 +3,10 @@ package com.github.syren_dev_tech.slml.builder;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Consumer;
+import com.github.syren_dev_tech.slml.elements.ButtonElement;
+import com.github.syren_dev_tech.slml.elements.base.ContainerBase;
+import com.github.syren_dev_tech.slml.elements.base.UIElement;
+import com.github.syren_dev_tech.slml.elements.inputs.InputElement;
 
 /**
  * Utility class for common UI Builder tasks and patterns.
@@ -50,13 +54,13 @@ public class UIBuilderUtils {
     /**
      * Find an element recursively in the UI tree by type.
      */
-    public static <T extends UIElement> T findElementByType(ContainerElement container, Class<T> type) {
+    public static <T extends UIElement> T findElementByType(ContainerBase container, Class<T> type) {
         for (UIElement child : container.getChildren()) {
             if (type.isInstance(child)) {
                 return type.cast(child);
             }
 
-            if (child instanceof ContainerElement subContainer) {
+            if (child instanceof ContainerBase subContainer) {
                 T found = findElementByType(subContainer, type);
                 if (found != null) {
                     return found;
@@ -69,13 +73,13 @@ public class UIBuilderUtils {
     /**
      * Find all elements of a specific type in the UI tree.
      */
-    public static <T extends UIElement> void findAllElementsByType(ContainerElement container, Class<T> type, java.util.List<T> results) {
+    public static <T extends UIElement> void findAllElementsByType(ContainerBase container, Class<T> type, java.util.List<T> results) {
         for (UIElement child : container.getChildren()) {
             if (type.isInstance(child)) {
                 results.add(type.cast(child));
             }
 
-            if (child instanceof ContainerElement subContainer) {
+            if (child instanceof ContainerBase subContainer) {
                 findAllElementsByType(subContainer, type, results);
             }
         }
@@ -84,11 +88,11 @@ public class UIBuilderUtils {
     /**
      * Recursively apply a function to all elements in the UI tree.
      */
-    public static void forEachElement(ContainerElement container, Consumer<UIElement> action) {
+    public static void forEachElement(ContainerBase container, Consumer<UIElement> action) {
         for (UIElement child : container.getChildren()) {
             action.accept(child);
 
-            if (child instanceof ContainerElement subContainer) {
+            if (child instanceof ContainerBase subContainer) {
                 forEachElement(subContainer, action);
             }
         }
@@ -97,7 +101,7 @@ public class UIBuilderUtils {
     /**
      * Disable all buttons in a container tree.
      */
-    public static void disableAllButtons(ContainerElement container) {
+    public static void disableAllButtons(ContainerBase container) {
         java.util.List<ButtonElement> buttons = new java.util.ArrayList<>();
         findAllElementsByType(container, ButtonElement.class, buttons);
 
@@ -109,7 +113,7 @@ public class UIBuilderUtils {
     /**
      * Enable all buttons in a container tree.
      */
-    public static void enableAllButtons(ContainerElement container) {
+    public static void enableAllButtons(ContainerBase container) {
         java.util.List<ButtonElement> buttons = new java.util.ArrayList<>();
         findAllElementsByType(container, ButtonElement.class, buttons);
 
@@ -121,7 +125,7 @@ public class UIBuilderUtils {
     /**
      * Set all input fields to a specific value.
      */
-    public static void setAllInputValues(ContainerElement container, String value) {
+    public static void setAllInputValues(ContainerBase container, String value) {
         java.util.List<InputElement> inputs = new java.util.ArrayList<>();
         findAllElementsByType(container, InputElement.class, inputs);
 
@@ -133,7 +137,7 @@ public class UIBuilderUtils {
     /**
      * Get all input values from a container.
      */
-    public static Map<String, String> getAllInputValues(ContainerElement container) {
+    public static Map<String, String> getAllInputValues(ContainerBase container) {
         Map<String, String> values = new HashMap<>();
         java.util.List<InputElement> inputs = new java.util.ArrayList<>();
         findAllElementsByType(container, InputElement.class, inputs);
@@ -148,7 +152,7 @@ public class UIBuilderUtils {
     /**
      * Calculate the total height needed for container content.
      */
-    public static int calculateContentHeight(ContainerElement container) {
+    public static int calculateContentHeight(ContainerBase container) {
         int maxHeight = 0;
 
         for (UIElement child : container.getChildren()) {
@@ -186,7 +190,7 @@ public class UIBuilderUtils {
     /**
      * Distribute child elements evenly in a container.
      */
-    public static void distributeVertically(ContainerElement container, int spacing) {
+    public static void distributeVertically(ContainerBase container, int spacing) {
         int currentY = 0;
 
         for (UIElement child : container.getChildren()) {
@@ -198,7 +202,7 @@ public class UIBuilderUtils {
     /**
      * Distribute child elements horizontally.
      */
-    public static void distributeHorizontally(ContainerElement container, int spacing) {
+    public static void distributeHorizontally(ContainerBase container, int spacing) {
         int currentX = 0;
 
         for (UIElement child : container.getChildren()) {
@@ -221,7 +225,7 @@ public class UIBuilderUtils {
      */
     public static RenderStyle createStyledBorder(int fillColor, int borderColor, int borderWeight) {
         RenderStyle style = new RenderStyle();
-        style.setFillColor(fillColor);
+        style.setBackgroundColor(fillColor);
         style.setBorderColor(borderColor);
         style.setBorderWeight(borderWeight);
         return style;

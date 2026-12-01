@@ -3,6 +3,10 @@ package com.github.syren_dev_tech.slml.builder;
 import net.minecraft.client.gui.GuiGraphics;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import com.github.syren_dev_tech.slml.elements.ButtonElement;
+import com.github.syren_dev_tech.slml.elements.TextElement;
+import com.github.syren_dev_tech.slml.elements.base.ContainerBase;
+import com.github.syren_dev_tech.slml.elements.base.UIElement;
 
 /**
  * Debugging utility for UI layouts and rendering. Provides inspection, validation, and visual debugging of UI elements.
@@ -72,7 +76,7 @@ public class UIDebugger {
 
         LOGGER.debug("{}{}{} {}", indent, type, id, bounds);
 
-        if (element instanceof ContainerElement container) {
+        if (element instanceof ContainerBase container) {
             for (UIElement child : container.getChildren()) {
                 logElementHierarchy(child, depth + 1);
             }
@@ -108,7 +112,7 @@ public class UIDebugger {
         BoundsInfo boundsInfo = new BoundsInfo(x, y, width, height, screenWidth, screenHeight);
         logElementBoundsStatus(element, elementValid, indent, elementId, boundsInfo);
 
-        if (element instanceof ContainerElement container) {
+        if (element instanceof ContainerBase container) {
             elementValid = validateContainerChildren(container, screenWidth, screenHeight, depth, elementId, indent) && elementValid;
         }
 
@@ -172,7 +176,7 @@ public class UIDebugger {
         }
     }
 
-    private boolean validateContainerChildren(ContainerElement container, int screenWidth, int screenHeight, int depth, String elementId, String indent) {
+    private boolean validateContainerChildren(ContainerBase container, int screenWidth, int screenHeight, int depth, String elementId, String indent) {
         boolean isScrollable = hasScrollableContent(container);
         if (isScrollable) {
             LOGGER.debug("{}  [{}] Container is scrollable - skipping child bounds validation", indent, elementId);
@@ -190,7 +194,7 @@ public class UIDebugger {
     /**
      * Check if a container has content that exceeds its visible bounds (requires scrolling)
      */
-    private boolean hasScrollableContent(ContainerElement container) {
+    private boolean hasScrollableContent(ContainerBase container) {
         int containerHeight = container.getHeight();
         int totalChildHeight = 0;
 
@@ -232,7 +236,7 @@ public class UIDebugger {
         // Log element info
         LOGGER.debug("{}{}{}  Position: ({}, {}) Size: {}×{}", indent, element.getClass().getSimpleName(), id, element.getX(), element.getY(), element.getWidth(), element.getHeight());
 
-        if (element instanceof ContainerElement container) {
+        if (element instanceof ContainerBase container) {
             LOGGER.debug("{}  Children: {}", indent, container.getChildren().size());
             for (UIElement child : container.getChildren()) {
                 verifyElement(child, depth + 1);
@@ -264,7 +268,7 @@ public class UIDebugger {
             LOGGER.debug("Text: {}", text.getText());
         } else if (element instanceof ButtonElement button) {
             LOGGER.debug("Label: {}", button.getLabel());
-        } else if (element instanceof ContainerElement container) {
+        } else if (element instanceof ContainerBase container) {
             LOGGER.debug("Children: {}", container.getChildren().size());
             for (UIElement child : container.getChildren()) {
                 String childId = child.getId() != null ? child.getId() : "(no id)";
@@ -300,7 +304,7 @@ public class UIDebugger {
 
         // Skip if out of bounds
         if (x + width < 0 || x > screenWidth || y + height < 0 || y > screenHeight) {
-            if (element instanceof ContainerElement container) {
+            if (element instanceof ContainerBase container) {
                 for (UIElement child : container.getChildren()) {
                     renderBounds(graphics, child, screenWidth, screenHeight);
                 }
@@ -310,7 +314,7 @@ public class UIDebugger {
 
         // Draw element bounds in different colors based on type
         int color;
-        if (element instanceof ContainerElement) {
+        if (element instanceof ContainerBase) {
             color = 0xFF0000FF; // Blue for containers
         } else if (element instanceof ButtonElement) {
             color = 0xFF00FF00; // Green for buttons
@@ -324,7 +328,7 @@ public class UIDebugger {
         drawHollowRect(graphics, x, y, x + width, y + height, color, 1);
 
         // Recurse for children
-        if (element instanceof ContainerElement container) {
+        if (element instanceof ContainerBase container) {
             for (UIElement child : container.getChildren()) {
                 renderBounds(graphics, child, screenWidth, screenHeight);
             }
@@ -340,7 +344,7 @@ public class UIDebugger {
         }
 
         // Recurse for children
-        if (element instanceof ContainerElement container) {
+        if (element instanceof ContainerBase container) {
             for (UIElement child : container.getChildren()) {
                 renderIds(graphics, child);
             }
@@ -402,13 +406,13 @@ public class UIDebugger {
             sb.append(" text=\"").append(text.getText()).append("\"");
         } else if (element instanceof ButtonElement button) {
             sb.append(" label=\"").append(button.getLabel()).append("\"");
-        } else if (element instanceof ContainerElement container) {
+        } else if (element instanceof ContainerBase container) {
             sb.append(" children=").append(container.getChildren().size());
         }
 
         LOGGER.debug(sb.toString()); // NOSONAR - Allowed
 
-        if (element instanceof ContainerElement container) {
+        if (element instanceof ContainerBase container) {
             for (UIElement child : container.getChildren()) {
                 dumpElement(child, depth + 1);
             }

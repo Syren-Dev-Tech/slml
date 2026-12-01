@@ -1,8 +1,7 @@
 package com.github.syren_dev_tech.slml.builder.events;
 
 /**
- * Base Event class following web standards (similar to JavaScript's Event).
- * Events encapsulate all data related to a user interaction or state change.
+ * Base Event class following web standards (similar to JavaScript's Event). Events encapsulate all data related to a user interaction or state change.
  */
 public abstract class Event {
     private final String type;
@@ -27,7 +26,7 @@ public abstract class Event {
      *
      * @param type The event type (e.g., "click", "scroll", "keydown")
      */
-    public Event(String type) {
+    protected Event(String type) {
         this.type = type;
         this.timestamp = System.currentTimeMillis();
     }

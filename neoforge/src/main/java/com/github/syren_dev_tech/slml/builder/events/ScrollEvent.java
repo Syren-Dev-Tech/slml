@@ -1,8 +1,7 @@
 package com.github.syren_dev_tech.slml.builder.events;
 
 /**
- * Scroll/Wheel event (similar to JavaScript's WheelEvent).
- * Represents mouse wheel scrolling interactions.
+ * Scroll/Wheel event (similar to JavaScript's WheelEvent). Represents mouse wheel scrolling interactions.
  */
 public class ScrollEvent extends Event {
     private final double clientX;

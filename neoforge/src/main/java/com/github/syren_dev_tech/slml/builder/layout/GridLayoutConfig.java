@@ -1,61 +1,60 @@
 package com.github.syren_dev_tech.slml.builder.layout;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.w3c.dom.Element;
+import com.github.syren_dev_tech.slml.helpers.Constants;
 
 /**
- * Configuration object for grid layouts.
- * Used to store grid-related attributes before layout computation.
+ * Configuration object for grid layouts. Used to store grid-related attributes before layout computation.
  */
 public class GridLayoutConfig {
-    private static final Logger LOGGER = LoggerFactory.getLogger("SLML:GridLayout");
-    
+
     public final GridTrackDefinition columnDefinition;
     public final GridTrackDefinition rowDefinition;
+
     public final int gapColumn;
     public final int gapRow;
-    public final String autoFlow;
-    public final String justifyItems;
-    public final String alignItems;
-    
-    public GridLayoutConfig(GridTrackDefinition columns, GridTrackDefinition rows,
-                           int gapColumn, int gapRow, String autoFlow,
-                           String justifyItems, String alignItems) {
-        this.columnDefinition = columns != null ? columns : new GridTrackDefinition("auto");
-        this.rowDefinition = rows != null ? rows : new GridTrackDefinition("auto");
+
+    public final Constants.GridAutoFlowValue autoFlow;
+    public final Constants.JustifyItemsValue justifyItems;
+    public final Constants.AlignItemsValue alignItems;
+
+    public GridLayoutConfig(GridTrackDefinition columns, GridTrackDefinition rows, int gapColumn, int gapRow, Constants.GridAutoFlowValue autoFlow, Constants.JustifyItemsValue justifyItems, Constants.AlignItemsValue alignItems) {
+        this.columnDefinition = columns != null ? columns : new GridTrackDefinition(Constants.PROP_VALUE_AUTO);
+        this.rowDefinition = rows != null ? rows : new GridTrackDefinition(Constants.PROP_VALUE_AUTO);
+
         this.gapColumn = Math.max(0, gapColumn);
         this.gapRow = Math.max(0, gapRow);
-        this.autoFlow = autoFlow != null ? autoFlow : "row";
-        this.justifyItems = justifyItems != null ? justifyItems : "stretch";
-        this.alignItems = alignItems != null ? alignItems : "stretch";
+
+        this.autoFlow = autoFlow != null ? autoFlow : Constants.GridAutoFlowValue.ROW;
+        this.justifyItems = justifyItems != null ? justifyItems : Constants.JustifyItemsValue.FLEX_START;
+        this.alignItems = alignItems != null ? alignItems : Constants.AlignItemsValue.STRETCH;
     }
-    
+
     /**
      * Parse grid layout configuration from XML element.
-     * 
+     *
      * @param gridElement XML element with grid properties
      * @return GridLayoutConfig instance
      */
     public static GridLayoutConfig fromXml(Element gridElement) {
         if (gridElement == null) {
-            return new GridLayoutConfig(null, null, 0, 0, "row", "stretch", "stretch");
+            return new GridLayoutConfig(null, null, 0, 0, Constants.GridAutoFlowValue.ROW, Constants.JustifyItemsValue.FLEX_START, Constants.AlignItemsValue.STRETCH);
         }
-        
-        String templateColumns = gridElement.getAttribute("templateColumns");
+
+        String templateColumns = gridElement.getAttribute(Constants.PROP_GRID_TEMPLATE_COLUMNS);
         if (templateColumns.isEmpty()) {
-            templateColumns = "auto";
+            templateColumns = Constants.PROP_VALUE_AUTO;
         }
         GridTrackDefinition columns = new GridTrackDefinition(templateColumns);
-        
-        String templateRows = gridElement.getAttribute("templateRows");
+
+        String templateRows = gridElement.getAttribute(Constants.PROP_GRID_TEMPLATE_ROWS);
         if (templateRows.isEmpty()) {
-            templateRows = "auto";
+            templateRows = Constants.PROP_VALUE_AUTO;
         }
         GridTrackDefinition rows = new GridTrackDefinition(templateRows);
-        
+
         int gapColumn = 0;
-        String columnGapStr = gridElement.getAttribute("columnGap");
+        String columnGapStr = gridElement.getAttribute(Constants.PROP_COLUMN_GAP);
         if (!columnGapStr.isEmpty()) {
             try {
                 gapColumn = Integer.parseInt(columnGapStr);
@@ -63,9 +62,9 @@ public class GridLayoutConfig {
                 // Use default
             }
         }
-        
+
         int gapRow = 0;
-        String rowGapStr = gridElement.getAttribute("rowGap");
+        String rowGapStr = gridElement.getAttribute(Constants.PROP_ROW_GAP);
         if (!rowGapStr.isEmpty()) {
             try {
                 gapRow = Integer.parseInt(rowGapStr);
@@ -73,47 +72,46 @@ public class GridLayoutConfig {
                 // Use default
             }
         }
-        
-        String autoFlow = gridElement.getAttribute("autoFlow");
-        if (autoFlow.isEmpty()) {
-            autoFlow = "row";
+
+        String autoFlowStr = gridElement.getAttribute(Constants.PROP_GRID_AUTO_FLOW);
+        Constants.GridAutoFlowValue autoFlow;
+        if (autoFlowStr.isEmpty()) {
+            autoFlow = Constants.GridAutoFlowValue.ROW;
+        } else {
+            autoFlow = Constants.GridAutoFlowValue.fromString(autoFlowStr);
         }
-        
-        String justifyItems = gridElement.getAttribute("justifyItems");
-        if (justifyItems.isEmpty()) {
-            justifyItems = "stretch";
+
+        String justifyItemsStr = gridElement.getAttribute(Constants.PROP_JUSTIFY_ITEMS);
+        Constants.JustifyItemsValue justifyItems;
+        if (justifyItemsStr.isEmpty()) {
+            justifyItems = Constants.JustifyItemsValue.FLEX_START;
+        } else {
+            justifyItems = Constants.JustifyItemsValue.fromString(justifyItemsStr);
         }
-        
-        String alignItems = gridElement.getAttribute("alignItems");
-        if (alignItems.isEmpty()) {
-            alignItems = "stretch";
+
+        String alignItemsStr = gridElement.getAttribute(Constants.PROP_ALIGN_ITEMS);
+        Constants.AlignItemsValue alignItems;
+        if (alignItemsStr.isEmpty()) {
+            alignItems = Constants.AlignItemsValue.STRETCH;
+        } else {
+            alignItems = Constants.AlignItemsValue.fromString(alignItemsStr);
         }
-        
-        LOGGER.debug("Parsed grid config from XML: columns={}, rows={}, gap=({},{}), autoFlow={}", 
-            columns, rows, gapColumn, gapRow, autoFlow);
-        
+
         return new GridLayoutConfig(columns, rows, gapColumn, gapRow, autoFlow, justifyItems, alignItems);
     }
-    
+
     @Override
     public String toString() {
-        return "GridLayoutConfig{" +
-                "columns=" + columnDefinition +
-                ", rows=" + rowDefinition +
-                ", gap=(" + gapColumn + "," + gapRow + ")" +
-                ", autoFlow='" + autoFlow + '\'' +
-                ", justifyItems='" + justifyItems + '\'' +
-                ", alignItems='" + alignItems + '\'' +
-                '}';
+        return "GridLayoutConfig{" + "columns=" + columnDefinition + ", rows=" + rowDefinition + ", gap=(" + gapColumn + "," + gapRow + ")" + ", autoFlow='" + autoFlow + '\'' + ", justifyItems='" + justifyItems + '\'' + ", alignItems='" + alignItems + '\'' + '}';
     }
-    
+
     /**
      * Get the template columns definition as a string.
      */
     public String getTemplateColumns() {
         return columnDefinition.toString();
     }
-    
+
     /**
      * Get the template rows definition as a string.
      */

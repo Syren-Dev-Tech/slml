@@ -1,7 +1,9 @@
-package com.github.syren_dev_tech.slml.builder;
+package com.github.syren_dev_tech.slml.elements.base;
 
 import net.minecraft.client.gui.GuiGraphics;
+import com.github.syren_dev_tech.slml.builder.Spacing;
 import com.github.syren_dev_tech.slml.builder.events.*;
+import com.github.syren_dev_tech.slml.helpers.Constants;
 
 /**
  * Base interface for all UI elements that can be rendered and interacted with.
@@ -57,22 +59,22 @@ public interface UIElement {
      * Set the size of this element.
      */
     void setSize(int width, int height);
-    
+
     /**
      * Set X position directly.
      */
     void setX(int x);
-    
+
     /**
      * Set Y position directly.
      */
     void setY(int y);
-    
+
     /**
      * Set width directly.
      */
     void setWidth(int width);
-    
+
     /**
      * Set height directly.
      */
@@ -84,8 +86,7 @@ public interface UIElement {
     boolean isMouseInside(int mouseX, int mouseY);
 
     /**
-     * Handle mouse events (click, move, etc.).
-     * Following web standards for event handling.
+     * Handle mouse events (click, move, etc.). Following web standards for event handling.
      *
      * @param event The mouse event
      * @return true if the event was handled (consumed)
@@ -93,8 +94,7 @@ public interface UIElement {
     boolean onMouseEvent(MouseEvent event);
 
     /**
-     * Handle scroll/wheel events.
-     * Following web standards for event handling.
+     * Handle scroll/wheel events. Following web standards for event handling.
      *
      * @param event The scroll event
      * @return true if the event was handled (consumed)
@@ -102,108 +102,145 @@ public interface UIElement {
     boolean onScrollEvent(ScrollEvent event);
 
     /**
-     * Handle keyboard events (key press, key release, etc.).
-     * Following web standards for event handling.
+     * Handle keyboard events (key press, key release, etc.). Following web standards for event handling.
      *
      * @param event The keyboard event
      * @return true if the event was handled (consumed)
      */
     boolean onKeyboardEvent(KeyboardEvent event);
-    
+
     // ============ Flexbox Properties ============
-    
+
     /**
      * Get the flex grow factor for this element.
      */
     int getFlexGrow();
-    
+
     /**
      * Set the flex grow factor for this element.
      */
     void setFlexGrow(int flexGrow);
-    
+
     /**
      * Get the flex shrink factor for this element.
      */
     int getFlexShrink();
-    
+
     /**
      * Set the flex shrink factor for this element.
      */
     void setFlexShrink(int flexShrink);
-    
+
     /**
      * Get the flex basis for this element.
      */
     String getFlexBasis();
-    
+
     /**
      * Set the flex basis for this element.
      */
     void setFlexBasis(String flexBasis);
-    
+
     /**
-     * Get the align-self alignment for this element (overrides parent align-items).
+     * Get the align-self alignment for this element (overrides parent align-items). Valid values: See {@link Constants.AlignSelfValue}
+     *
+     * @return The align-self value as an enum, or null if not set
      */
-    String getAlignSelf();
-    
+    Constants.AlignSelfValue getAlignSelf();
+
     /**
-     * Set the align-self alignment for this element.
+     * Get the align-self alignment as a string value. Convenience method for getting the raw string value.
+     *
+     * @return The align-self value as a string, or null if not set
+     */
+    default String getAlignSelfAsString() {
+        Constants.AlignSelfValue value = getAlignSelf();
+        return value != null ? value.value : null;
+    }
+
+    /**
+     * Set the align-self alignment for this element. Valid values: See {@link Constants.AlignSelfValue}
      */
     void setAlignSelf(String alignSelf);
-    
-    // ============ Grid Properties ============
-    
+
     /**
-     * Get the grid-column placement for this element.
+     * Set the align-self alignment for this element using an enum. Convenience method for type-safe alignment setting.
+     */
+    default void setAlignSelf(Constants.AlignSelfValue alignSelf) {
+        setAlignSelf(alignSelf != null ? alignSelf.value : null);
+    }
+
+    // ============ Grid Properties ============
+
+    /**
+     * Get the grid-column placement for this element. Format: "1", "1/3", "1/span 2", "span 2", or {{placeholder}} See {@link Constants.PROP_GRID_COLUMN} for property name.
      */
     String getGridColumn();
-    
+
     /**
-     * Set the grid-column placement for this element.
+     * Set the grid-column placement for this element. Format: "1", "1/3", "1/span 2", "span 2", or {{placeholder}}
      */
     void setGridColumn(String gridColumn);
-    
+
     /**
-     * Get the grid-row placement for this element.
+     * Get the grid-row placement for this element. Format: "1", "1/3", "1/span 2", "span 2", or {{placeholder}} See {@link Constants.PROP_GRID_ROW} for property name.
      */
     String getGridRow();
-    
+
     /**
-     * Set the grid-row placement for this element.
+     * Set the grid-row placement for this element. Format: "1", "1/3", "1/span 2", "span 2", or {{placeholder}}
      */
     void setGridRow(String gridRow);
-    
+
     /**
-     * Get the justify-self alignment for this element within grid cells.
+     * Get the justify-self alignment for this element within grid cells. Valid values: See {@link Constants.JustifySelfValue}
+     *
+     * @return The justify-self value as an enum, or null if not set
      */
-    String getJustifySelf();
-    
+    Constants.JustifySelfValue getJustifySelf();
+
     /**
-     * Set the justify-self alignment for this element.
+     * Get the justify-self alignment as a string value. Convenience method for getting the raw string value.
+     *
+     * @return The justify-self value as a string, or null if not set
+     */
+    default String getJustifySelfAsString() {
+        Constants.JustifySelfValue value = getJustifySelf();
+        return value != null ? value.value : null;
+    }
+
+    /**
+     * Set the justify-self alignment for this element. Valid values: See {@link Constants.JustifySelfValue}
      */
     void setJustifySelf(String justifySelf);
-    
+
     /**
-     * Get the padding (space inside element).
-     * Returns a Spacing object with top, right, bottom, left values.
+     * Set the justify-self alignment for this element using an enum. Convenience method for type-safe alignment setting.
+     */
+    default void setJustifySelf(Constants.JustifySelfValue justifySelf) {
+        setJustifySelf(justifySelf != null ? justifySelf.value : null);
+    }
+
+    /**
+     * Get the padding (space inside element). Returns a Spacing object with top, right, bottom, left values.
      */
     Spacing getPadding();
-    
+
     /**
      * Set the padding for this element.
+     *
      * @param padding Spacing object or string in CSS format: "10", "10 20", "10 20 30 40"
      */
     void setPadding(Object padding);
-    
+
     /**
-     * Get the margin (space outside element).
-     * Returns a Spacing object with top, right, bottom, left values.
+     * Get the margin (space outside element). Returns a Spacing object with top, right, bottom, left values.
      */
     Spacing getMargin();
-    
+
     /**
      * Set the margin for this element.
+     *
      * @param margin Spacing object or string in CSS format: "10", "10 20", "10 20 30 40"
      */
     void setMargin(Object margin);

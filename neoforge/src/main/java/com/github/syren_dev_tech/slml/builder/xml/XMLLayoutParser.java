@@ -4,6 +4,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.Gson;
+import com.github.syren_dev_tech.slml.helpers.Constants;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import org.w3c.dom.NodeList;
@@ -28,6 +29,7 @@ import org.xml.sax.InputSource;
  */
 public class XMLLayoutParser {
     private static final Logger LOGGER = LoggerFactory.getLogger("SLML:XMLLayoutParser");
+
     private static final Gson GSON = new Gson();
     private static final ClassLoader RESOURCE_LOADER = XMLLayoutParser.class.getClassLoader();
 
@@ -65,6 +67,7 @@ public class XMLLayoutParser {
 
     /**
      * Get all placeholders as an unmodifiable map.
+     *
      * @return A copy of the placeholders map
      */
     public Map<String, Object> getPlaceholders() {
@@ -82,8 +85,7 @@ public class XMLLayoutParser {
     }
 
     /**
-     * Set or update a datasource at runtime. Allows dynamic data injection from Java code.
-     * This enables screens to populate datasources with data generated at runtime.
+     * Set or update a datasource at runtime. Allows dynamic data injection from Java code. This enables screens to populate datasources with data generated at runtime.
      *
      * @param datasourceId The id of the datasource to set/update
      * @param data The JSON array data to associate with this datasource
@@ -91,34 +93,42 @@ public class XMLLayoutParser {
     public void setDatasource(String datasourceId, JsonArray data) {
         if (datasourceId == null || datasourceId.isEmpty()) {
             LOGGER.warn("Cannot set datasource with null or empty id");
+
             return;
         }
+
         if (data == null) {
             LOGGER.warn("Cannot set datasource '{}' with null data", datasourceId);
+
             return;
         }
+
         this.loadedDatasources.put(datasourceId, data);
+
         LOGGER.debug("Set datasource '{}' with {} items at runtime", datasourceId, data.size());
     }
 
     /**
-     * Update a datasource at runtime. Alias for setDatasource for compatibility.
-     *
-     * @param datasourceId The id of the datasource to update
-     * @param data The JSON array data to associate with this datasource
-     */
-    public void updateDatasource(String datasourceId, JsonArray data) {
-        setDatasource(datasourceId, data);
-    }
-
-    /**
-     * Get access to the internal loadedDatasources map for direct manipulation if needed.
-     * Generally you should use setDatasource() or updateDatasource() instead.
+     * Get access to the internal loadedDatasources map for direct manipulation if needed. Generally you should use setDatasource() or updateDatasource() instead.
      *
      * @return The map of loaded datasources
      */
     public Map<String, JsonArray> getLoadedDatasources() {
         return this.loadedDatasources;
+    }
+
+    private DocumentBuilderFactory getBuilderFactory() {
+        DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+
+        try {
+            factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
+            factory.setFeature("http://xml.org/sax/features/external-general-entities", false);
+            factory.setFeature("http://xml.org/sax/features/external-parameter-entities", false);
+        } catch (Exception e) {
+            LOGGER.error("Failed create document builder factory", e);
+        }
+
+        return factory;
     }
 
     /**
@@ -128,12 +138,9 @@ public class XMLLayoutParser {
      * @return JsonObject representing the layout, or null if parsing fails
      */
     public JsonObject parseXmlString(String xmlString) {
-        try {
-            DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
-            factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
-            factory.setFeature("http://xml.org/sax/features/external-general-entities", false);
-            factory.setFeature("http://xml.org/sax/features/external-parameter-entities", false);
+        var factory = this.getBuilderFactory();
 
+        try {
             DocumentBuilder builder = factory.newDocumentBuilder();
             InputSource source = new InputSource(new StringReader(xmlString));
             Document doc = builder.parse(source);
@@ -156,12 +163,9 @@ public class XMLLayoutParser {
      * @return Element representing the layout, or null if parsing fails
      */
     public Element parseXmlStringToElement(String xmlString) {
-        try {
-            DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
-            factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
-            factory.setFeature("http://xml.org/sax/features/external-general-entities", false);
-            factory.setFeature("http://xml.org/sax/features/external-parameter-entities", false);
+        var factory = this.getBuilderFactory();
 
+        try {
             DocumentBuilder builder = factory.newDocumentBuilder();
             InputSource source = new InputSource(new StringReader(xmlString));
             Document doc = builder.parse(source);
@@ -182,12 +186,9 @@ public class XMLLayoutParser {
      * @return JsonObject representing the layout, or null if parsing fails
      */
     public JsonObject parseXmlStream(InputStream inputStream) {
-        try {
-            DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
-            factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
-            factory.setFeature("http://xml.org/sax/features/external-general-entities", false);
-            factory.setFeature("http://xml.org/sax/features/external-parameter-entities", false);
+        var factory = this.getBuilderFactory();
 
+        try {
             DocumentBuilder builder = factory.newDocumentBuilder();
             Document doc = builder.parse(inputStream);
 
@@ -209,20 +210,19 @@ public class XMLLayoutParser {
      * @return Element representing the layout, or null if parsing fails
      */
     public Element parseXmlStreamToElement(InputStream inputStream) {
-        try {
-            DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
-            factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
-            factory.setFeature("http://xml.org/sax/features/external-general-entities", false);
-            factory.setFeature("http://xml.org/sax/features/external-parameter-entities", false);
+        var factory = this.getBuilderFactory();
 
+        try {
             DocumentBuilder builder = factory.newDocumentBuilder();
             Document doc = builder.parse(inputStream);
 
             Element rootElement = doc.getDocumentElement();
             LOGGER.debug("Successfully parsed XML layout element from stream: {}", rootElement.getTagName());
+
             return rootElement;
         } catch (Exception e) {
             LOGGER.error("Failed to parse XML layout from stream", e);
+
             return null;
         }
     }
@@ -231,29 +231,34 @@ public class XMLLayoutParser {
      * Parse a single XML element into JsonObject format. Handles special tags like <layout>, <datasource>, and <repeated>.
      */
     private JsonObject parseElement(Element element) throws SAXException {
-        String tagName = element.getTagName().toLowerCase();
+        Constants.ElementTag tag = Constants.ElementTag.fromString(element.getTagName().toLowerCase());
 
         // Handle <layout> tag specially - it includes another layout file
         // Supports formats: "namespace:path" (e.g., "my_mod:ui/layout") or legacy "filename" (e.g., "trade_item")
-        if ("layout".equals(tagName)) {
+        if (Constants.ElementTag.LAYOUT.equals(tag)) {
             String layoutRef = element.getTextContent().trim();
+
             if (!layoutRef.isEmpty()) {
                 return parseLayoutFile(layoutRef);
-            } else {
-                LOGGER.warn("<layout> tag has no layout reference");
-                return null;
             }
+
+            LOGGER.warn("<layout> tag has no layout reference");
+
+            return null;
         }
 
         // Handle <datasource> tag - declare data sources
-        if ("datasource".equals(tagName)) {
+        if (Constants.ElementTag.DATASOURCE.equals(tag)) {
             parseDatasourceElement(element);
+
             return null; // Datasources don't create UI elements
         }
 
         JsonObject json = new JsonObject();
-        String type = mapTagToType(tagName);
-        json.addProperty("type", type);
+
+        // Map PART tag to container type (they're treated the same in output)
+        String typeValue = tag == Constants.ElementTag.PART ? "container" : tag.value;
+        json.addProperty("type", typeValue);
 
         // Parse attributes
         parseAttributes(element, json);
@@ -270,46 +275,46 @@ public class XMLLayoutParser {
         }
 
         // Convert flex and align attributes to flexLayout object for containers
-        if (json.has("flex") || json.has("align") || json.has("flexLayout")) {
+        if (json.has(Constants.PROP_FLEX) || json.has(Constants.PROP_ALIGN) || json.has("flexLayout")) {
             // Get or create flexLayout
             JsonObject flexLayout = json.has("flexLayout") ? json.getAsJsonObject("flexLayout") : new JsonObject();
 
             // Legacy "flex" attr maps to direction
-            if (json.has("flex") && !flexLayout.has("direction")) {
-                flexLayout.addProperty("direction", json.get("flex").getAsString().trim());
+            if (json.has(Constants.PROP_FLEX) && !flexLayout.has("direction")) {
+                flexLayout.addProperty("direction", json.get(Constants.PROP_FLEX).getAsString().trim());
             }
 
             // Legacy "align" attr maps to align-items (cross-axis), not justify-content
-            if (json.has("align") && !flexLayout.has("alignItems")) {
-                flexLayout.addProperty("alignItems", json.get("align").getAsString().trim());
+            if (json.has(Constants.PROP_ALIGN) && !flexLayout.has("alignItems")) {
+                flexLayout.addProperty("alignItems", json.get(Constants.PROP_ALIGN).getAsString().trim());
             }
 
             // Remove legacy original attributes if they exist
-            if (json.has("flex"))
-                json.remove("flex");
-            if (json.has("align"))
-                json.remove("align");
+            if (json.has(Constants.PROP_FLEX))
+                json.remove(Constants.PROP_FLEX);
+            if (json.has(Constants.PROP_ALIGN))
+                json.remove(Constants.PROP_ALIGN);
 
             if (!flexLayout.has("direction")) {
-                flexLayout.addProperty("direction", "column");
+                flexLayout.addProperty("direction", Constants.FlexDirectionValue.COLUMN.value);
             }
             if (!flexLayout.has("justify")) {
-                flexLayout.addProperty("justify", "flex-start");
+                flexLayout.addProperty("justify", Constants.JustifyContentValue.FLEX_START.value);
             }
             if (!flexLayout.has("gap")) {
                 flexLayout.addProperty("gap", 0);
             }
 
             // Transfer padding from style to flexLayout if present
-            if (json.has("padding")) {
-                int paddingValue = json.get("padding").getAsInt();
+            if (json.has(Constants.PROP_PADDING)) {
+                int paddingValue = json.get(Constants.PROP_PADDING).getAsInt();
                 JsonObject paddingObj = new JsonObject();
-                paddingObj.addProperty("top", paddingValue);
-                paddingObj.addProperty("right", paddingValue);
-                paddingObj.addProperty("bottom", paddingValue);
-                paddingObj.addProperty("left", paddingValue);
-                flexLayout.add("padding", paddingObj);
-                json.remove("padding"); // Remove from top level since it's now in flexLayout
+                paddingObj.addProperty(Constants.PROP_TOP, paddingValue);
+                paddingObj.addProperty(Constants.PROP_RIGHT, paddingValue);
+                paddingObj.addProperty(Constants.PROP_BOTTOM, paddingValue);
+                paddingObj.addProperty(Constants.PROP_LEFT, paddingValue);
+                flexLayout.add(Constants.PROP_PADDING, paddingObj);
+                json.remove(Constants.PROP_PADDING); // Remove from top level since it's now in flexLayout
                 LOGGER.debug("Transferred padding to flexLayout: {}", paddingValue);
             }
 
@@ -318,72 +323,93 @@ public class XMLLayoutParser {
         }
 
         // Handle grid layout: if display="grid", ensure gridLayout object is properly set
-        if (json.has("display") && "grid".equalsIgnoreCase(json.get("display").getAsString())) {
+        if (json.has(Constants.PROP_DISPLAY) && Constants.DisplayValue.GRID.value.equalsIgnoreCase(json.get(Constants.PROP_DISPLAY).getAsString())) {
             // If we have gridLayout from parseAttributes, make sure it's properly set
             if (!json.has("gridLayout")) {
                 json.add("gridLayout", new JsonObject());
             }
-            json.remove("display"); // Remove display attribute, it's converted to gridLayout
+
+            json.remove(Constants.PROP_DISPLAY); // Remove display attribute, it's converted to gridLayout
         }
 
-        // Parse text content and children
-        if ("text".equals(type) || "item".equals(type) || "button".equals(type)) {
-            // For text, item, and button elements, extract text content
-            String textContent = element.getTextContent().trim();
-            if ("text".equals(type)) {
+        switch (tag) {
+            case Constants.ElementTag.TEXT: {
+                String textContent = element.getTextContent().trim();
+
                 if (!textContent.isEmpty()) {
-                    json.addProperty("text", replacePlaceholders(textContent));
+                    json.addProperty(Constants.PROP_TEXT, replacePlaceholders(textContent));
                 }
-            } else if ("item".equals(type)) {
+
+                break;
+            }
+            case Constants.ElementTag.ITEM: {
+                String textContent = element.getTextContent().trim();
+
                 // Item content should be a Minecraft item ID (e.g., minecraft:diamond)
                 // Always set the property, even if empty (for error handling)
                 // Apply placeholder replacement to support {{placeholders}}
+
                 String itemId = replacePlaceholders(textContent);
-                json.addProperty("item", itemId);
+                json.addProperty(Constants.PROP_ITEM, itemId);
                 LOGGER.debug("Item element set to: {}", itemId);
-            } else if ("button".equals(type)) {
-                if (!textContent.isEmpty()) {
-                    json.addProperty("label", replacePlaceholders(textContent));
-                }
+
+                break;
             }
-        } else {
-            // For container types, parse child elements
-            JsonArray children = new JsonArray();
-            NodeList childNodes = element.getChildNodes();
+            case Constants.ElementTag.BUTTON: {
+                String textContent = element.getTextContent().trim();
 
-            for (int i = 0; i < childNodes.getLength(); i++) {
-                org.w3c.dom.Node node = childNodes.item(i);
-                if (node.getNodeType() == org.w3c.dom.Node.ELEMENT_NODE) {
-                    Element childElement = (Element) node;
-                    String childTagName = childElement.getTagName().toLowerCase();
+                if (!textContent.isEmpty()) {
+                    json.addProperty(Constants.PROP_LABEL, replacePlaceholders(textContent));
+                }
 
-                    if ("datasource".equals(childTagName)) {
-                        // Parse datasource declarations (don't add as child)
-                        parseDatasourceElement(childElement);
-                    } else if ("repeated".equals(childTagName)) {
-                        // Handle <repeated> elements
-                        handleRepeatedElement(childElement, children);
-                    } else if ("layout".equals(childTagName)) {
-                        // Handle <layout> elements with namespace:path format
-                        String layoutRef = childElement.getTextContent().trim();
-                        if (!layoutRef.isEmpty()) {
-                            JsonObject layoutJson = parseLayoutFile(layoutRef);
-                            if (layoutJson != null) {
-                                children.add(layoutJson);
+                break;
+            }
+            default: {
+                // For container types, parse child elements
+                JsonArray children = new JsonArray();
+                NodeList childNodes = element.getChildNodes();
+
+                for (int i = 0; i < childNodes.getLength(); i++) {
+                    org.w3c.dom.Node node = childNodes.item(i);
+                    if (node.getNodeType() == org.w3c.dom.Node.ELEMENT_NODE) {
+                        Element childElement = (Element) node;
+                        Constants.ElementTag childTag = Constants.ElementTag.fromString(childElement.getTagName().toLowerCase());
+
+                        switch (childTag) {
+                            case Constants.ElementTag.DATASOURCE: {
+                                parseDatasourceElement(childElement);
+                                break;
                             }
-                        }
-                    } else {
-                        // Regular element
-                        JsonObject childJson = parseElement(childElement);
-                        if (childJson != null) {
-                            children.add(childJson);
+                            case Constants.ElementTag.REPEATED: {
+                                handleRepeatedElement(childElement, children);
+                                break;
+                            }
+                            case Constants.ElementTag.LAYOUT: {
+                                String layoutRef = childElement.getTextContent().trim();
+                                if (!layoutRef.isEmpty()) {
+                                    JsonObject layoutJson = parseLayoutFile(layoutRef);
+                                    if (layoutJson != null) {
+                                        children.add(layoutJson);
+                                    }
+                                }
+                                break;
+                            }
+                            default: {
+                                JsonObject childJson = parseElement(childElement);
+                                if (childJson != null) {
+                                    children.add(childJson);
+                                }
+                                break;
+                            }
                         }
                     }
                 }
-            }
 
-            if (children.size() > 0) {
-                json.add("children", children);
+                if (children.size() > 0) {
+                    json.add("children", children);
+                }
+
+                break;
             }
         }
 
@@ -402,11 +428,11 @@ public class XMLLayoutParser {
      * Format: <datasource id="trades" path="my_mod:lists/trades.json" property="trades" format="json-array" cache="true"/>
      */
     private void parseDatasourceElement(Element datasourceElement) {
-        String id = datasourceElement.getAttribute("id");
-        String pathRef = datasourceElement.getAttribute("path");
-        String propertyPath = datasourceElement.getAttribute("property");
-        String formatAttr = datasourceElement.getAttribute("format");
-        String cacheAttr = datasourceElement.getAttribute("cache");
+        String id = datasourceElement.getAttribute(Constants.PROP_ID);
+        String pathRef = datasourceElement.getAttribute(Constants.PROP_PATH);
+        String propertyPath = datasourceElement.getAttribute(Constants.PROP_PROPERTY);
+        String formatAttr = datasourceElement.getAttribute(Constants.PROP_FORMAT);
+        String cacheAttr = datasourceElement.getAttribute(Constants.PROP_CACHE);
 
         if (id == null || id.isEmpty()) {
             LOGGER.warn("<datasource> missing required 'id' attribute");
@@ -425,12 +451,12 @@ public class XMLLayoutParser {
         }
 
         // Validate and parse format attribute (default: json-array)
-        String format = (formatAttr != null && !formatAttr.isEmpty()) ? formatAttr : "json-array";
-        if (!"json-array".equals(format) && !"json-object".equals(format)) {
+        String format = (formatAttr != null && !formatAttr.isEmpty()) ? formatAttr : Constants.DataFormatValue.JSON_ARRAY.value;
+        if (!Constants.DataFormatValue.JSON_ARRAY.value.equals(format) && !Constants.DataFormatValue.JSON_OBJECT.value.equals(format)) {
             LOGGER.warn("<datasource> unsupported format '{}', using 'json-array' instead", format);
-            format = "json-array";
+            format = Constants.DataFormatValue.JSON_ARRAY.value;
         }
-        
+
         // Parse cache attribute (default: true)
         boolean cache = cacheAttr == null || cacheAttr.isEmpty() || !"false".equalsIgnoreCase(cacheAttr);
 
@@ -446,7 +472,7 @@ public class XMLLayoutParser {
         // Load data - respect cache setting
         // If cache=false, always load. If cache=true, only load if not already cached
         boolean shouldLoad = !cache || !this.loadedDatasources.containsKey(id);
-        
+
         if (shouldLoad) {
             JsonArray data = loadJsonFileWithProperty(pathRef, propertyPath);
             if (data != null) {
@@ -477,7 +503,7 @@ public class XMLLayoutParser {
      */
     private void handleRepeatedElement(Element repeatedElement, JsonArray childrenArray) throws SAXException {
         // Try new datasource attribute first
-        String datasourceId = repeatedElement.getAttribute("datasource");
+        String datasourceId = repeatedElement.getAttribute(Constants.PROP_DATASOURCE);
 
         if (datasourceId != null && !datasourceId.isEmpty()) {
             // NEW V2.0 WAY - Use datasource reference
@@ -486,7 +512,7 @@ public class XMLLayoutParser {
         }
 
         // Fall back to legacy dict attribute
-        String dictAttr = repeatedElement.getAttribute("dict");
+        String dictAttr = repeatedElement.getAttribute(Constants.PROP_DICT);
         if (dictAttr != null && !dictAttr.isEmpty()) {
             LOGGER.debug("Using legacy 'dict' attribute - consider migrating to <datasource>");
             handleRepeatedWithDict(repeatedElement, childrenArray, dictAttr);
@@ -523,7 +549,7 @@ public class XMLLayoutParser {
                 org.w3c.dom.Node node = childNodes.item(i);
                 if (node.getNodeType() == org.w3c.dom.Node.ELEMENT_NODE) {
                     Element childElement = (Element) node;
-                    String childTagName = childElement.getTagName().toLowerCase();
+                    Constants.ElementTag childTag = Constants.ElementTag.fromString(childElement.getTagName().toLowerCase());
 
                     // Create a new parser with datasource item placeholders
                     XMLLayoutParser itemParser = new XMLLayoutParser();
@@ -561,7 +587,7 @@ public class XMLLayoutParser {
                     }
 
                     // Parse child element with item placeholders
-                    if ("layout".equals(childTagName)) {
+                    if (Constants.ElementTag.LAYOUT.equals(childTag)) {
                         String layoutFileName = childElement.getTextContent().trim();
                         if (!layoutFileName.isEmpty()) {
                             JsonObject layoutJson = itemParser.parseLayoutFile(layoutFileName);
@@ -610,7 +636,7 @@ public class XMLLayoutParser {
                     org.w3c.dom.Node node = childNodes.item(i);
                     if (node.getNodeType() == org.w3c.dom.Node.ELEMENT_NODE) {
                         Element childElement = (Element) node;
-                        String childTagName = childElement.getTagName().toLowerCase();
+                        Constants.ElementTag childTag = Constants.ElementTag.fromString(childElement.getTagName().toLowerCase());
 
                         // Create a new parser with dict item placeholders
                         XMLLayoutParser itemParser = new XMLLayoutParser();
@@ -646,7 +672,7 @@ public class XMLLayoutParser {
                         }
 
                         // Parse child element with item placeholders
-                        if ("layout".equals(childTagName)) {
+                        if (Constants.ElementTag.LAYOUT.equals(childTag)) {
                             String layoutRef = childElement.getTextContent().trim();
                             if (!layoutRef.isEmpty()) {
                                 JsonObject layoutJson = itemParser.parseLayoutFile(layoutRef);
@@ -899,20 +925,6 @@ public class XMLLayoutParser {
     }
 
     /**
-     * Map XML tag names to UI element types.
-     */
-    private String mapTagToType(String tagName) {
-        return switch (tagName) {
-            case "part" -> "container";
-            case "text" -> "text";
-            case "button" -> "button";
-            case "item" -> "item";
-            case "item-name" -> "item-name";
-            default -> "container";
-        };
-    }
-
-    /**
      * Parse XML attributes into JsonObject properties.
      */
     private void parseAttributes(Element element, JsonObject json) {
@@ -932,7 +944,7 @@ public class XMLLayoutParser {
 
             // Handle special attributes
             switch (name) {
-                case "x", "y", "width", "height" -> {
+                case Constants.PROP_X, Constants.PROP_Y, Constants.PROP_WIDTH, Constants.PROP_HEIGHT -> {
                     // Try to parse as number, otherwise keep as string
                     if (isNumericOrPercentage(value)) {
                         if (value.endsWith("%")) {
@@ -948,63 +960,63 @@ public class XMLLayoutParser {
                         json.addProperty(name, value);
                     }
                 }
-                case "style" -> {
+                case Constants.PROP_STYLE -> {
                     // Parse semicolon-separated style string into JSON object
                     JsonObject styleObj = parseStyleString(value);
                     if (styleObj != null && styleObj.size() > 0) {
-                        json.add("style", styleObj);
+                        json.add(Constants.PROP_STYLE, styleObj);
                     }
                 }
-                case "id", "flex", "align", "name", "vanilla" -> json.addProperty(name, value);
-                case "flex-grow" -> json.addProperty(name, parseInt(value, 1));
+                case Constants.PROP_ID, Constants.PROP_FLEX, Constants.PROP_ALIGN, Constants.PROP_NAME, Constants.PROP_VANILLA -> json.addProperty(name, value);
+                case Constants.PROP_FLEX_GROW -> json.addProperty(name, parseInt(value, 1));
 
                 // Flexbox attributes
-                case "flex-direction" -> flexAttrs.addProperty("direction", value);
-                case "justify-content" -> flexAttrs.addProperty("justify", value);
-                case "align-items" -> flexAttrs.addProperty("alignItems", value);
-                case "align-content" -> flexAttrs.addProperty("alignContent", value);
-                case "flex-wrap" -> flexAttrs.addProperty("wrap", value);
-                case "gap" -> flexAttrs.addProperty("gap", parseInt(value, 0));
-                case "row-gap" -> flexAttrs.addProperty("rowGap", parseInt(value, 0));
-                case "column-gap" -> flexAttrs.addProperty("columnGap", parseInt(value, 0));
-                case "flex-shrink" -> json.addProperty("flex-shrink", parseInt(value, 1));
-                case "flex-basis" -> json.addProperty("flex-basis", value);
-                case "order" -> json.addProperty("order", parseInt(value, 0));
-                case "align-self" -> json.addProperty("align-self", value);
-                case "justify-self" -> json.addProperty("justify-self", value);
+                case Constants.PROP_FLEX_DIRECTION -> flexAttrs.addProperty("direction", value);
+                case Constants.PROP_JUSTIFY_CONTENT -> flexAttrs.addProperty("justify", value);
+                case Constants.PROP_ALIGN_ITEMS -> flexAttrs.addProperty("alignItems", value);
+                case Constants.PROP_ALIGN_CONTENT -> flexAttrs.addProperty("alignContent", value);
+                case Constants.PROP_FLEX_WRAP -> flexAttrs.addProperty("wrap", value);
+                case Constants.PROP_GAP -> flexAttrs.addProperty("gap", parseInt(value, 0));
+                case Constants.PROP_ROW_GAP -> flexAttrs.addProperty("rowGap", parseInt(value, 0));
+                case Constants.PROP_COLUMN_GAP -> flexAttrs.addProperty("columnGap", parseInt(value, 0));
+                case Constants.PROP_FLEX_SHRINK -> json.addProperty(Constants.PROP_FLEX_SHRINK, parseInt(value, 1));
+                case Constants.PROP_FLEX_BASIS -> json.addProperty(Constants.PROP_FLEX_BASIS, value);
+                case Constants.PROP_ORDER -> json.addProperty(Constants.PROP_ORDER, parseInt(value, 0));
+                case Constants.PROP_ALIGN_SELF -> json.addProperty(Constants.PROP_ALIGN_SELF, value);
+                case Constants.PROP_JUSTIFY_SELF -> json.addProperty(Constants.PROP_JUSTIFY_SELF, value);
 
                 // Margin and padding attributes
-                case "margin" -> json.addProperty("margin", value);
-                case "margin-top" -> json.addProperty("margin-top", parseInt(value, 0));
-                case "margin-right" -> json.addProperty("margin-right", parseInt(value, 0));
-                case "margin-bottom" -> json.addProperty("margin-bottom", parseInt(value, 0));
-                case "margin-left" -> json.addProperty("margin-left", parseInt(value, 0));
-                case "padding" -> json.addProperty("padding", value);
-                case "padding-top" -> json.addProperty("padding-top", parseInt(value, 0));
-                case "padding-right" -> json.addProperty("padding-right", parseInt(value, 0));
-                case "padding-bottom" -> json.addProperty("padding-bottom", parseInt(value, 0));
-                case "padding-left" -> json.addProperty("padding-left", parseInt(value, 0));
+                case Constants.PROP_MARGIN -> json.addProperty(Constants.PROP_MARGIN, value);
+                case Constants.PROP_MARGIN_TOP -> json.addProperty(Constants.PROP_MARGIN_TOP, parseInt(value, 0));
+                case Constants.PROP_MARGIN_RIGHT -> json.addProperty(Constants.PROP_MARGIN_RIGHT, parseInt(value, 0));
+                case Constants.PROP_MARGIN_BOTTOM -> json.addProperty(Constants.PROP_MARGIN_BOTTOM, parseInt(value, 0));
+                case Constants.PROP_MARGIN_LEFT -> json.addProperty(Constants.PROP_MARGIN_LEFT, parseInt(value, 0));
+                case Constants.PROP_PADDING -> json.addProperty(Constants.PROP_PADDING, value);
+                case Constants.PROP_PADDING_TOP -> json.addProperty(Constants.PROP_PADDING_TOP, parseInt(value, 0));
+                case Constants.PROP_PADDING_RIGHT -> json.addProperty(Constants.PROP_PADDING_RIGHT, parseInt(value, 0));
+                case Constants.PROP_PADDING_BOTTOM -> json.addProperty(Constants.PROP_PADDING_BOTTOM, parseInt(value, 0));
+                case Constants.PROP_PADDING_LEFT -> json.addProperty(Constants.PROP_PADDING_LEFT, parseInt(value, 0));
 
                 // Grid attributes
-                case "display" -> {
-                    json.addProperty("display", value);
-                    if ("grid".equalsIgnoreCase(value)) {
+                case Constants.PROP_DISPLAY -> {
+                    json.addProperty(Constants.PROP_DISPLAY, value);
+                    if (Constants.DisplayValue.GRID.value.equalsIgnoreCase(value)) {
                         // Will be converted to gridLayout object below
                     }
                 }
-                case "grid-template-columns" -> gridAttrs.addProperty("templateColumns", value);
-                case "grid-template-rows" -> gridAttrs.addProperty("templateRows", value);
-                case "grid-auto-flow" -> gridAttrs.addProperty("autoFlow", value);
-                case "grid-auto-columns" -> gridAttrs.addProperty("autoColumns", value);
-                case "grid-auto-rows" -> gridAttrs.addProperty("autoRows", value);
-                case "grid-gap" -> gridAttrs.addProperty("gap", value);
-                case "grid-column-gap" -> gridAttrs.addProperty("columnGap", parseInt(value, 0));
-                case "grid-row-gap" -> gridAttrs.addProperty("rowGap", parseInt(value, 0));
-                case "grid-column" -> json.addProperty("grid-column", value);
-                case "grid-row" -> json.addProperty("grid-row", value);
-                case "grid-column-span" -> json.addProperty("grid-column-span", parseInt(value, 1));
-                case "grid-row-span" -> json.addProperty("grid-row-span", parseInt(value, 1));
-                case "justify-items" -> gridAttrs.addProperty("justifyItems", value);
+                case Constants.PROP_GRID_TEMPLATE_COLUMNS -> gridAttrs.addProperty("templateColumns", value);
+                case Constants.PROP_GRID_TEMPLATE_ROWS -> gridAttrs.addProperty("templateRows", value);
+                case Constants.PROP_GRID_AUTO_FLOW -> gridAttrs.addProperty("autoFlow", value);
+                case Constants.PROP_GRID_AUTO_COLUMNS -> gridAttrs.addProperty("autoColumns", value);
+                case Constants.PROP_GRID_AUTO_ROWS -> gridAttrs.addProperty("autoRows", value);
+                case Constants.PROP_GRID_GAP -> gridAttrs.addProperty("gap", value);
+                case Constants.PROP_GRID_COLUMN_GAP -> gridAttrs.addProperty("columnGap", parseInt(value, 0));
+                case Constants.PROP_GRID_ROW_GAP -> gridAttrs.addProperty("rowGap", parseInt(value, 0));
+                case Constants.PROP_GRID_COLUMN -> json.addProperty(Constants.PROP_GRID_COLUMN, value);
+                case Constants.PROP_GRID_ROW -> json.addProperty(Constants.PROP_GRID_ROW, value);
+                case Constants.PROP_GRID_COLUMN_SPAN -> json.addProperty(Constants.PROP_GRID_COLUMN_SPAN, parseInt(value, 1));
+                case Constants.PROP_GRID_ROW_SPAN -> json.addProperty(Constants.PROP_GRID_ROW_SPAN, parseInt(value, 1));
+                case Constants.PROP_JUSTIFY_ITEMS -> gridAttrs.addProperty("justifyItems", value);
 
                 default -> json.addProperty(name, value);
             }

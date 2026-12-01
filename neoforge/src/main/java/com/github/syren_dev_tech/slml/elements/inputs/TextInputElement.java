@@ -1,9 +1,12 @@
-package com.github.syren_dev_tech.slml.builder;
+package com.github.syren_dev_tech.slml.elements.inputs;
 
+import com.github.syren_dev_tech.slml.helpers.Constants;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.Font;
 import org.lwjgl.glfw.GLFW;
 import org.w3c.dom.Element;
+import com.github.syren_dev_tech.slml.builder.Dimension;
+import com.github.syren_dev_tech.slml.builder.DimensionParser;
 import com.github.syren_dev_tech.slml.builder.events.*;
 
 /**
@@ -32,8 +35,7 @@ public class TextInputElement extends InputElement {
     }
 
     /**
-     * Create a TextInputElement from an XML element.
-     * Expected XML attributes: x, y, width, height, placeholder (optional), maxLength (optional)
+     * Create a TextInputElement from an XML element. Expected XML attributes: x, y, width, height, placeholder (optional), maxLength (optional)
      */
     public static TextInputElement fromXml(Element xmlElement, Font font) {
         // Parse dimensions using DimensionParser to support percentages
@@ -45,7 +47,7 @@ public class TextInputElement extends InputElement {
 
         TextInputElement input = new TextInputElement(x, y, width, height, font);
 
-        String placeholder = xmlElement.getAttribute("placeholder");
+        String placeholder = xmlElement.getAttribute(Constants.PROP_PLACEHOLDER);
         if (!placeholder.isEmpty()) {
             input.placeholder = placeholder;
         }
@@ -135,8 +137,8 @@ public class TextInputElement extends InputElement {
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         // Draw background
         int bgColor = focused ? 0xFF4C4C4C : 0xFF3C3C3C;
-        if (renderStyle.hasFillColor()) {
-            bgColor = renderStyle.getFillColor();
+        if (renderStyle.hasBackgroundColor()) {
+            bgColor = renderStyle.getBackgroundColor();
         }
         graphics.fill(x, y, x + width, y + height, bgColor);
 

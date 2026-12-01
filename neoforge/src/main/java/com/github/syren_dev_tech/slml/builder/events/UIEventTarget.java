@@ -1,8 +1,7 @@
 package com.github.syren_dev_tech.slml.builder.events;
 
 /**
- * Interface for elements that can receive and handle events.
- * Following the EventTarget interface from web standards.
+ * Interface for elements that can receive and handle events. Following the EventTarget interface from web standards.
  */
 public interface UIEventTarget {
     /**

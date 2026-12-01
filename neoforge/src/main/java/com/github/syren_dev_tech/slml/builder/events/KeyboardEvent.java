@@ -1,8 +1,7 @@
 package com.github.syren_dev_tech.slml.builder.events;
 
 /**
- * Keyboard event (similar to JavaScript's KeyboardEvent).
- * Represents keyboard interactions: key press, key release, etc.
+ * Keyboard event (similar to JavaScript's KeyboardEvent). Represents keyboard interactions: key press, key release, etc.
  */
 public class KeyboardEvent extends Event {
     private final int keyCode;

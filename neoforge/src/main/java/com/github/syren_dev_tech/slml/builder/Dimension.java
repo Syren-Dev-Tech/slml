@@ -106,7 +106,14 @@ public class Dimension {
             return 0;
         }
         if (isPercentage) {
-            return Math.round((percentageValue / 100f) * parentValue);
+            int result = Math.round((percentageValue / 100f) * parentValue);
+            // DEBUG: Log percentage resolution
+            if (parentValue == 0 && percentageValue > 0) {
+                // This is a problem - percentage with 0 parent!
+                org.slf4j.LoggerFactory.getLogger("SLML:DimensionDebug")
+                    .warn("Dimension.resolve: {}% with parentValue=0! Result will be 0px", percentageValue);
+            }
+            return result;
         } else {
             return absoluteValue;
         }

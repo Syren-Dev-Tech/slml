@@ -1,6 +1,7 @@
 package com.github.syren_dev_tech.slml.builder.layout;
 
-import com.github.syren_dev_tech.slml.builder.UIElement;
+import com.github.syren_dev_tech.slml.elements.base.UIElement;
+import com.github.syren_dev_tech.slml.helpers.Constants;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -12,22 +13,27 @@ import java.util.*;
  * Features: - Explicit item placement via grid-column and grid-row - Auto-placement algorithm for items without explicit placement - Support for spanning items - Gap/gutter support between tracks - Alignment of items within grid cells
  */
 public class GridLayoutEngine {
+
     private static final Logger LOGGER = LoggerFactory.getLogger("SLML:GridLayoutEngine");
 
     private final GridTrackDefinition columnDefinition;
     private final GridTrackDefinition rowDefinition;
+
     private final int gapColumn;
     private final int gapRow;
-    private final String autoFlow; // "row" or "column"
-    private final String justifyItems; // "start" | "center" | "end" | "stretch"
-    private final String alignItems; // "start" | "center" | "end" | "stretch"
+
+    private final Constants.GridAutoFlowValue autoFlow;
+    private final Constants.JustifyItemsValue justifyItems;
+    private final Constants.AlignItemsValue alignItems;
 
     private int[] computedColumnSizes;
     private int[] computedRowSizes;
+
     private GridCell[][] grid;
 
     private static class GridCell {
         UIElement item;
+
         int columnStart;
         int columnEnd;
         int rowStart;
@@ -45,23 +51,25 @@ public class GridLayoutEngine {
         }
     }
 
-    public GridLayoutEngine(GridTrackDefinition columns, GridTrackDefinition rows, int gapColumn, int gapRow, String autoFlow, String justifyItems, String alignItems) {
+    public GridLayoutEngine(GridTrackDefinition columns, GridTrackDefinition rows, int gapColumn, int gapRow, Constants.GridAutoFlowValue autoFlow, Constants.JustifyItemsValue justifyItems, Constants.AlignItemsValue alignItems) {
         this.columnDefinition = columns;
         this.rowDefinition = rows;
+
         this.gapColumn = Math.max(0, gapColumn);
         this.gapRow = Math.max(0, gapRow);
-        this.autoFlow = autoFlow != null ? autoFlow : "row";
-        this.justifyItems = justifyItems != null ? justifyItems : "stretch";
-        this.alignItems = alignItems != null ? alignItems : "stretch";
+
+        this.autoFlow = autoFlow != null ? autoFlow : Constants.GridAutoFlowValue.ROW;
+        this.justifyItems = justifyItems != null ? justifyItems : Constants.JustifyItemsValue.FLEX_START;
+        this.alignItems = alignItems != null ? alignItems : Constants.AlignItemsValue.STRETCH;
     }
-    
+
     /**
      * Convenience constructor that accepts a GridLayoutConfig object.
+     *
      * @param config GridLayoutConfig with all layout parameters
      */
     public GridLayoutEngine(GridLayoutConfig config) {
-        this(config.columnDefinition, config.rowDefinition, config.gapColumn, config.gapRow,
-             config.autoFlow, config.justifyItems, config.alignItems);
+        this(config.columnDefinition, config.rowDefinition, config.gapColumn, config.gapRow, config.autoFlow, config.justifyItems, config.alignItems);
     }
 
     /**
@@ -160,7 +168,7 @@ public class GridLayoutEngine {
             // Find next available position
             boolean placed = false;
 
-            if ("row".equalsIgnoreCase(autoFlow)) {
+            if (autoFlow == Constants.GridAutoFlowValue.ROW) {
                 // Fill rows first
                 for (int r = autoRow; r < grid.length && !placed; r++) {
                     for (int c = autoCol; c < grid[0].length && !placed; c++) {
@@ -171,6 +179,7 @@ public class GridLayoutEngine {
                             placed = true;
                         }
                     }
+
                     autoCol = 0;
                 }
             } else {
@@ -268,12 +277,12 @@ public class GridLayoutEngine {
         int y = cellY;
 
         // Justify-items (horizontal alignment)
-        String itemJustify = item.getJustifySelf() != null ? item.getJustifySelf() : justifyItems;
-        x += switch (itemJustify.toLowerCase()) {
-            case "start" -> 0;
-            case "center" -> (cellWidth - itemWidth) / 2;
-            case "end" -> cellWidth - itemWidth;
-            case "stretch" -> {
+        Constants.JustifyItemsValue itemJustify = item.getJustifySelf() != null ? Constants.JustifyItemsValue.fromString(item.getJustifySelf().toString()) : justifyItems; // NOSONAR- Incorrect String type assumption
+        x += switch (itemJustify) {
+            case Constants.JustifyItemsValue.FLEX_START -> 0;
+            case Constants.JustifyItemsValue.CENTER -> (cellWidth - itemWidth) / 2;
+            case Constants.JustifyItemsValue.FLEX_END -> cellWidth - itemWidth;
+            case Constants.JustifyItemsValue.SPACE_BETWEEN, Constants.JustifyItemsValue.SPACE_EVENLY, Constants.JustifyItemsValue.SPACE_AROUND -> {
                 item.setWidth(cellWidth);
                 yield 0;
             }
@@ -281,12 +290,12 @@ public class GridLayoutEngine {
         };
 
         // Align-items (vertical alignment)
-        String itemAlign = item.getAlignSelf() != null ? item.getAlignSelf() : alignItems;
-        y += switch (itemAlign.toLowerCase()) {
-            case "start" -> 0;
-            case "center" -> (cellHeight - itemHeight) / 2;
-            case "end" -> cellHeight - itemHeight;
-            case "stretch" -> {
+        Constants.AlignItemsValue itemAlign = item.getAlignSelf() != null ? Constants.AlignItemsValue.fromString(item.getAlignSelf().toString()) : alignItems; // NOSONAR - Incorrect String type assumption
+        y += switch (itemAlign) {
+            case Constants.AlignItemsValue.FLEX_START -> 0;
+            case Constants.AlignItemsValue.CENTER -> (cellHeight - itemHeight) / 2;
+            case Constants.AlignItemsValue.FLEX_END -> cellHeight - itemHeight;
+            case Constants.AlignItemsValue.STRETCH -> {
                 item.setHeight(cellHeight);
                 yield 0;
             }
@@ -328,7 +337,11 @@ public class GridLayoutEngine {
     public static class GridLayoutResult {
         private static class ItemPosition {
             UIElement item;
-            int x, y, width, height;
+
+            int x;
+            int y;
+            int width;
+            int height;
 
             ItemPosition(UIElement item, int x, int y, int width, int height) {
                 this.item = item;

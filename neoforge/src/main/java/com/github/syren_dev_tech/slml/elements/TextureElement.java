@@ -1,5 +1,9 @@
-package com.github.syren_dev_tech.slml.builder;
+package com.github.syren_dev_tech.slml.elements;
 
+import com.github.syren_dev_tech.slml.builder.Dimension;
+import com.github.syren_dev_tech.slml.builder.DimensionParser;
+import com.github.syren_dev_tech.slml.elements.base.BaseUIElement;
+import com.github.syren_dev_tech.slml.helpers.Constants;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.inventory.InventoryMenu;
@@ -10,6 +14,7 @@ import org.w3c.dom.Element;
  */
 public class TextureElement extends BaseUIElement {
     private ResourceLocation textureLocation;
+
     private float scale;
     private int u; // Texture U coordinate
     private int v; // Texture V coordinate
@@ -43,11 +48,10 @@ public class TextureElement extends BaseUIElement {
     }
 
     /**
-     * Create a TextureElement from an XML element.
-     * Expected XML attributes: texture, x, y, width, height, scale (optional), u (optional), v (optional), texWidth (optional), texHeight (optional), isItem (optional), offsetY (optional)
+     * Create a TextureElement from an XML element. Expected XML attributes: texture, x, y, width, height, scale (optional), u (optional), v (optional), texWidth (optional), texHeight (optional), isItem (optional), offsetY (optional)
      */
     public static TextureElement fromXml(Element xmlElement) {
-        String textureStr = xmlElement.getAttribute("texture");
+        String textureStr = xmlElement.getAttribute(Constants.PROP_TEXTURE);
         if (textureStr.isEmpty()) {
             throw new IllegalArgumentException("TextureElement requires 'texture' attribute");
         }
@@ -63,7 +67,7 @@ public class TextureElement extends BaseUIElement {
         TextureElement element = new TextureElement(x, y, width, height, texture);
 
         // Parse optional attributes
-        String scaleStr = xmlElement.getAttribute("scale");
+        String scaleStr = xmlElement.getAttribute(Constants.PROP_SCALE);
         if (!scaleStr.isEmpty()) {
             try {
                 element.scale = Float.parseFloat(scaleStr);
@@ -72,7 +76,7 @@ public class TextureElement extends BaseUIElement {
             }
         }
 
-        String uStr = xmlElement.getAttribute("u");
+        String uStr = xmlElement.getAttribute(Constants.PROP_U);
         if (!uStr.isEmpty()) {
             try {
                 element.u = Integer.parseInt(uStr);
@@ -81,7 +85,7 @@ public class TextureElement extends BaseUIElement {
             }
         }
 
-        String vStr = xmlElement.getAttribute("v");
+        String vStr = xmlElement.getAttribute(Constants.PROP_V);
         if (!vStr.isEmpty()) {
             try {
                 element.v = Integer.parseInt(vStr);
@@ -90,7 +94,7 @@ public class TextureElement extends BaseUIElement {
             }
         }
 
-        String texWidthStr = xmlElement.getAttribute("texWidth");
+        String texWidthStr = xmlElement.getAttribute(Constants.PROP_TEX_WIDTH);
         if (!texWidthStr.isEmpty()) {
             try {
                 element.texWidth = Integer.parseInt(texWidthStr);
@@ -99,7 +103,7 @@ public class TextureElement extends BaseUIElement {
             }
         }
 
-        String texHeightStr = xmlElement.getAttribute("texHeight");
+        String texHeightStr = xmlElement.getAttribute(Constants.PROP_TEX_HEIGHT);
         if (!texHeightStr.isEmpty()) {
             try {
                 element.texHeight = Integer.parseInt(texHeightStr);
@@ -108,12 +112,12 @@ public class TextureElement extends BaseUIElement {
             }
         }
 
-        String isItemStr = xmlElement.getAttribute("isItem");
+        String isItemStr = xmlElement.getAttribute(Constants.PROP_IS_ITEM);
         if (!isItemStr.isEmpty()) {
             element.isItem = Boolean.parseBoolean(isItemStr);
         }
 
-        String offsetYStr = xmlElement.getAttribute("offsetY");
+        String offsetYStr = xmlElement.getAttribute(Constants.PROP_OFFSET_Y);
         if (!offsetYStr.isEmpty()) {
             try {
                 element.offsetY = Integer.parseInt(offsetYStr);

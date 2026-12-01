@@ -12,6 +12,10 @@ import java.util.regex.Pattern;
  * Supports: - "1" - Start at line 1 - "2 / 4" - From line 2 to line 4 (3 tracks wide/tall) - "span 2" - Span 2 tracks - "1 / span 3" - Start at line 1, span 3 tracks - "auto" - Auto-placement
  */
 public class GridPlacement {
+    private GridPlacement() {
+        /* This utility class should not be instantiated */
+    }
+
     private static final Logger LOGGER = LoggerFactory.getLogger("SLML:GridPlacement");
 
     public static class PlacementInfo {
@@ -133,7 +137,7 @@ public class GridPlacement {
         int index = placement.lineStart - 1;
 
         // Clamp to valid range
-        return Math.max(0, Math.min(index, trackCount - 1));
+        return Math.clamp(index, 0, trackCount - 1);
     }
 
     /**

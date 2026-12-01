@@ -1,7 +1,11 @@
-package com.github.syren_dev_tech.slml.builder;
+package com.github.syren_dev_tech.slml.elements.inputs;
 
 import net.minecraft.client.gui.Font;
+import com.github.syren_dev_tech.slml.builder.Dimension;
+import com.github.syren_dev_tech.slml.builder.RenderStyle;
+import com.github.syren_dev_tech.slml.builder.TextStyle;
 import com.github.syren_dev_tech.slml.builder.events.*;
+import com.github.syren_dev_tech.slml.elements.base.BaseUIElement;
 
 /**
  * Base class for input elements.
