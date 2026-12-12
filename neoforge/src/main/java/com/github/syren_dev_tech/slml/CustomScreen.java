@@ -136,6 +136,13 @@ public class CustomScreen extends Screen {
             LOGGER.debug("Applying placeholders to layout");
             applyPlaceholders();
 
+            // Mark layout dirty after applying placeholders
+            // This forces recalculation of dimensions when text content changes
+            if (uiBuilder.getRootContainer() != null) {
+                uiBuilder.getRootContainer().markLayoutDirty();
+                LOGGER.debug("Marked layout dirty after applying placeholders");
+            }
+
             // Verify the loaded layout
             if (LOGGER.isDebugEnabled()) {
                 LOGGER.debug("Running layout verification...");

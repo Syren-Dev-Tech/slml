@@ -1,6 +1,7 @@
 package com.github.syren_dev_tech.slml.elements;
 
 import com.github.syren_dev_tech.slml.builder.Dimension;
+import com.github.syren_dev_tech.slml.builder.DimensionParser;
 import com.github.syren_dev_tech.slml.elements.base.BaseUIElement;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -32,7 +33,14 @@ public class TextElement extends BaseUIElement {
 
     public static TextElement fromXml(Element xmlElement, Font font) {
         String text = xmlElement.getTextContent() != null ? xmlElement.getTextContent().trim() : "";
-        return new TextElement(0, 0, 100, 20, text, font);
+        
+        // Parse positioning and sizing from XML attributes
+        Dimension x = DimensionParser.parseDimensionFromXml(xmlElement, "x", 0);
+        Dimension y = DimensionParser.parseDimensionFromXml(xmlElement, "y", 0);
+        Dimension width = DimensionParser.parseDimensionFromXmlAutoDefault(xmlElement, "width");
+        Dimension height = DimensionParser.parseDimensionFromXmlAutoDefault(xmlElement, "height");
+        
+        return new TextElement(x, y, width, height, text, font);
     }
 
     @Override

@@ -62,7 +62,13 @@ public class LayoutCalculator {
         int resolvedX = resolvePosition(elementX, parentAvailableWidth);
         int resolvedY = resolvePosition(elementY, parentAvailableHeight);
 
-        // Step 4: Create the bounding box with margin and padding applied
+        // Step 4: Apply calculated dimensions back to element
+        element.setX(resolvedX);
+        element.setY(resolvedY);
+        element.setWidth(resolvedWidth);
+        element.setHeight(resolvedHeight);
+
+        // Step 5: Create the bounding box with margin and padding applied
         BoundingBox bbox = new BoundingBox(resolvedX, resolvedY, resolvedWidth, resolvedHeight, element.getPadding());
 
         // Step 5: Recursively calculate layout for children
