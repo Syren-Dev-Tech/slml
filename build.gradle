@@ -18,6 +18,7 @@ plugins {
     id 'eclipse'
     id 'java-library'
     id 'maven-publish'
+    id 'signing'
     // id 'fabric-loom' version "${loom_version}" apply false
     // id 'net.minecraftforge.gradle' version '[6.0,6.2)' apply false
     id 'org.parchmentmc.librarian.forgegradle' version '1.+' apply false
@@ -27,6 +28,17 @@ plugins {
 
 group = mod_group_id
 version = mod_version
+
+signing {
+    def signingKeyId = System.getenv('ORG_GRADLE_PROJECT_signingKeyId')
+    def signingKey = System.getenv('ORG_GRADLE_PROJECT_signingKey')
+    def signingPassword = System.getenv('ORG_GRADLE_PROJECT_signingPassword')
+    
+    if (signingKeyId && signingKey && signingPassword) {
+        useInMemoryPgpKeys(signingKeyId, signingKey, signingPassword)
+        sign publishing.publications
+    }
+}
 
 java {
     toolchain {
@@ -47,12 +59,45 @@ def allBuilds(artifact_id) {
         publications {
             register('mavenJava', MavenPublication) {
                 artifactId "${artifact_id}"
-                from components.java    
+                from components.java
+                
+                pom {
+                    name = mod_name
+                    description = mod_description
+                    url = 'https://github.com/ChrisOfNormandy/slml'
+                    
+                    licenses {
+                        license {
+                            name = mod_license
+                            url = 'https://github.com/ChrisOfNormandy/slml/blob/main/LICENSE'
+                        }
+                    }
+                    
+                    scm {
+                        url = 'https://github.com/ChrisOfNormandy/slml.git'
+                        connection = 'scm:git:git://github.com/ChrisOfNormandy/slml.git'
+                        developerConnection = 'scm:git:ssh://git@github.com/ChrisOfNormandy/slml.git'
+                    }
+                    
+                    developers {
+                        developer {
+                            name = mod_authors
+                        }
+                    }
+                }
             }
         }
         repositories {
             maven {
                 url = layout.projectDirectory.dir('dist/maven-repo')
+            }
+            maven {
+                name = 'mavenCentral'
+                url = uri('https://central.sonatype.com/api/v1/publisher')
+                credentials {
+                    username = System.getenv('ORG_GRADLE_PROJECT_mavenCentralUsername')
+                    password = System.getenv('ORG_GRADLE_PROJECT_mavenCentralPassword')
+                }
             }
         }
     }
@@ -317,8 +362,6 @@ else {
 // Test configuration
 tasks.withType(Test).configureEach {
     useJUnit()
-    // Allow build to continue even if tests fail (92% pass rate)
-    // The 5 failing tests are edge cases in discount formula
     ignoreFailures = true
 }
 

@@ -152,31 +152,79 @@ tasks:
         git push "{{.REMOTE}}" "{{.TAG}}"; \
         echo "Pushed git tag: {{.TAG}} to {{.REMOTE}}"
 
-  publish-remote:
+  gpg:generate:
+    desc: Generate a new GPG key with a random passphrase and output the Key ID and Passphrase
+    vars:
+      NAME: '{{.NAME | default "CI Automation"}}'
+      EMAIL: '{{.EMAIL | default "ci@example.com"}}'
+      KEY_TYPE: '{{.KEY_TYPE | default "ed25519"}}'
+      EXPIRE: '{{.EXPIRE | default "1y"}}'
+      PASSPHRASE:
+        sh: openssl rand -base64 32
+    cmds:
+      - |
+        gpg --batch --passphrase "{{.PASSPHRASE}}" \
+            --quick-generate-key "{{.NAME}} <{{.EMAIL}}>" "{{.KEY_TYPE}}" default "{{.EXPIRE}}"
+      - |
+        KEY_ID=$(gpg --list-secret-keys --with-colons "{{.EMAIL}}" | awk -F: '/^sec:/ {print $5; exit}')
+        echo "========================================"
+        echo "GPG Key ID: $KEY_ID"
+        echo "Passphrase: {{.PASSPHRASE}}"
+        echo "========================================"
+
+  build:
     vars:
       LOADER: neoforge
     cmds:
       - gradle --no-daemon clean build -P{{.LOADER}}=true
       - mkdir -p ./dist/{{.LOADER}}
       - cp build/libs/*.jar ./dist/{{.LOADER}}/
+
+  publish-remote:
+    vars:
+      LOADER: neoforge
+    cmds:
+      - task: build
       - gradle --no-daemon publish -P{{.LOADER}}=true
-      - gradle --no-daemon publishToMavenLocal
 
   publish-local:
     vars:
       LOADER: neoforge
     cmds:
+      - task: build
+      - gradle --no-daemon publishToMavenLocal
+
+  publish-beta-local:
+    desc: Publish a beta version locally to Maven (increments beta counter each time)
+    vars:
+      LOADER: neoforge
+      MOD_VERSION:
+        sh: grep -E '^[[:space:]]*mod_version[[:space:]]*=' gradle.properties | head -n1 | cut -d= -f2- | tr -d '[:space:]'
+      BETA_VERSION:
+        sh: grep -E '^[[:space:]]*beta_version[[:space:]]*=' gradle.properties | head -n1 | cut -d= -f2- | tr -d '[:space:]'
+    cmds:
       - |
-        gradle --no-daemon clean build -P{{.LOADER}}=true
-        mkdir -p ./dist/{{.LOADER}}
-        cp build/libs/*.jar ./dist/{{.LOADER}}/
-        gradle --no-daemon publishToMavenLocal
+        set -euo pipefail; \
+        current_beta=$(grep -E '^[[:space:]]*beta_version[[:space:]]*=' gradle.properties | head -n1 | cut -d= -f2- | tr -d '[:space:]'); \
+        next_beta=$((current_beta + 1)); \
+        base_version=$(grep -E '^[[:space:]]*mod_version[[:space:]]*=' gradle.properties | head -n1 | cut -d= -f2- | tr -d '[:space:]'); \
+        beta_full_version="${base_version}-beta.${next_beta}"; \
+        echo "Publishing beta version: $beta_full_version"; \
+        sed -i.bak "s/^mod_version=.*/mod_version=$beta_full_version/" gradle.properties && rm -f gradle.properties.bak; \
+        sed -i.bak "s/^beta_version=.*/beta_version=$next_beta/" gradle.properties && rm -f gradle.properties.bak; \
+        gradle --no-daemon clean build -P{{.LOADER}}=true; \
+        mkdir -p ./dist/{{.LOADER}}; \
+        cp build/libs/*.jar ./dist/{{.LOADER}}/; \
+        gradle --no-daemon publishToMavenLocal; \
+        echo "✓ Beta version $beta_full_version published to local Maven repository"; \
+        sed -i.bak "s/^mod_version=.*/mod_version=$base_version/" gradle.properties && rm -f gradle.properties.bak; \
+        echo "✓ Restored mod_version to $base_version in gradle.properties"
 
   update-dep:
     desc: Finds the latest local Maven version of a package and updates gradle.properties
     vars:
       GRADLE_PROPS_FILE: 'gradle.properties'
-      GROUP_ID: 'com/github/syren_dev_tech'
+      GROUP_ID: 'tech/syren-dev/lib'
     cmds:
       - |
         # Convert group ID dots to slashes for the directory path
@@ -217,9 +265,3 @@ tasks:
           echo "Added {{.PROPERTY_NAME}}=$LATEST_VERSION to {{.GRADLE_PROPS_FILE}}"
         fi
     silent: true
-
-  resync:
-    cmds:
-      - gradle build
-      - task: bump-version
-      - task publish-local
