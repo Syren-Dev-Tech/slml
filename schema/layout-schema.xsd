@@ -216,6 +216,15 @@
             <xs:attribute name="height" type="slml:dimensionType" use="optional" />
             <!-- Display Type -->
             <xs:attribute name="display" type="slml:displayType" use="optional" default="flex" />
+            <xs:attribute name="overflow" use="optional" default="visible">
+                <xs:simpleType>
+                    <xs:restriction base="xs:string">
+                        <xs:enumeration value="visible" />
+                        <xs:enumeration value="auto" />
+                        <xs:enumeration value="scroll" />
+                    </xs:restriction>
+                </xs:simpleType>
+            </xs:attribute>
             <!-- Flex Layout Attributes (Main Axis) -->
             <xs:attribute name="flex" type="slml:flexDirectionType" use="optional" />
             <xs:attribute name="justify-content" type="slml:justifyContentType" use="optional" />
@@ -262,6 +271,8 @@
             <xs:attribute name="grid-row" type="slml:gridPlacementType" use="optional" />
             <xs:attribute name="grid-column-span" type="xs:nonNegativeInteger" use="optional" />
             <xs:attribute name="grid-row-span" type="xs:nonNegativeInteger" use="optional" />
+            <!-- Style Attributes -->
+            <xs:attribute name="style" type="xs:string" use="optional" />
         </xs:complexType>
     </xs:element>
 
@@ -332,6 +343,9 @@
             <xs:attribute name="width" type="slml:dimensionType" use="optional" />
             <xs:attribute name="height" type="slml:dimensionType" use="optional" />
             <!-- Button-specific Attributes -->
+            <xs:attribute name="role" type="xs:string" use="optional">
+                <xs:annotation><xs:documentation>Use role="close" to bind this button to CustomScreen.onClose after layout initialization.</xs:documentation></xs:annotation>
+            </xs:attribute>
             <xs:attribute name="label" type="slml:placeholderType" use="optional" />
             <xs:attribute name="vanilla" type="xs:boolean" use="optional" default="false" />
             <xs:attribute name="active" type="xs:boolean" use="optional" default="true" />
@@ -375,6 +389,8 @@
                     <xs:attribute name="width" type="slml:dimensionType" use="optional" />
                     <xs:attribute name="height" type="slml:dimensionType" use="optional" />
                     <!-- Item-specific Attributes -->
+                    <xs:attribute name="item" type="slml:placeholderType" use="optional" />
+                    <xs:attribute name="scale" type="xs:decimal" use="optional" default="1.0" />
                     <xs:attribute name="showCount" type="xs:boolean" use="optional" default="false" />
                     <xs:attribute name="count" type="xs:positiveInteger" use="optional" default="1" />
                     <xs:attribute name="stackSize" type="xs:positiveInteger" use="optional" default="1" />
