@@ -68,10 +68,34 @@ New to SLML? Start with our **[Getting Started Guide](docs/GETTING_STARTED.md)**
 
 The guide walks you through creating a fully functional trading window UI with dynamic content loaded from JSON data.
 
-## Next Steps
+## Using SLML from GitHub Packages
 
-1. Read the [Getting Started Guide](docs/GETTING_STARTED.md)
-2. Review the [Common Layout Properties](docs/COMMON_LAYOUT_PROPERTIES.md) for available styling options
-3. Explore specific [XML Elements](docs/XML_ELEMENT_PART.md) based on your needs
-4. Check out the [Datasource Documentation](docs/XML_ELEMENT_DATASOURCE.md) for data-driven UIs
-5. Build your own layouts!
+SLML artifacts are published to **GitHub Packages**.
+
+### 1) Add the GitHub Packages repository
+
+```gradle
+repositories {
+    maven {
+        url = uri("https://maven.pkg.github.com/syren-dev-tech/slml")
+        credentials {
+            username = project.findProperty("gpr.user") ?: System.getenv("GITHUB_ACTOR")
+            password = project.findProperty("gpr.key") ?: System.getenv("GITHUB_TOKEN")
+        }
+    }
+}
+```
+
+### 2) Add the dependency
+
+For NeoForge builds:
+
+```gradle
+dependencies {
+    implementation "tech.syren-dev.lib:slml_neoforge:1.0.0"
+}
+```
+
+If you publish Forge or Fabric variants, the artifact IDs are:
+- `slml_forge`
+- `slml_fabric`

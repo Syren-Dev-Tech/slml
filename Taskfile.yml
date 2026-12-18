@@ -152,27 +152,8 @@ tasks:
         git push "{{.REMOTE}}" "{{.TAG}}"; \
         echo "Pushed git tag: {{.TAG}} to {{.REMOTE}}"
 
-  gpg:generate:
-    desc: Generate a new GPG key with a random passphrase and output the Key ID and Passphrase
-    vars:
-      NAME: '{{.NAME | default "CI Automation"}}'
-      EMAIL: '{{.EMAIL | default "ci@example.com"}}'
-      KEY_TYPE: '{{.KEY_TYPE | default "ed25519"}}'
-      EXPIRE: '{{.EXPIRE | default "1y"}}'
-      PASSPHRASE:
-        sh: openssl rand -base64 32
-    cmds:
-      - |
-        gpg --batch --passphrase "{{.PASSPHRASE}}" \
-            --quick-generate-key "{{.NAME}} <{{.EMAIL}}>" "{{.KEY_TYPE}}" default "{{.EXPIRE}}"
-      - |
-        KEY_ID=$(gpg --list-secret-keys --with-colons "{{.EMAIL}}" | awk -F: '/^sec:/ {print $5; exit}')
-        echo "========================================"
-        echo "GPG Key ID: $KEY_ID"
-        echo "Passphrase: {{.PASSPHRASE}}"
-        echo "========================================"
-
   build:
+    desc: Build artifacts for a loader and copy jars to dist/
     vars:
       LOADER: neoforge
     cmds:
@@ -180,21 +161,29 @@ tasks:
       - mkdir -p ./dist/{{.LOADER}}
       - cp build/libs/*.jar ./dist/{{.LOADER}}/
 
-  publish-remote:
+  publish:local:
+    desc: Build and publish artifacts to local Maven (~/.m2)
     vars:
       LOADER: neoforge
+    cmds:
+      - task: build
+      - gradle --no-daemon publishToMavenLocal -P{{.LOADER}}=true
+
+  publish:github:
+    desc: Build and publish artifacts to GitHub Packages
+    dotenv: ['.env']
+    vars:
+      LOADER: neoforge
+    preconditions:
+      - sh: '[ -n "$GITHUB_ACTOR" ] || [ -n "$ORG_GRADLE_PROJECT_gprUser" ]'
+        msg: 'Set GITHUB_ACTOR or ORG_GRADLE_PROJECT_gprUser'
+      - sh: '[ -n "$GITHUB_TOKEN" ] || [ -n "$ORG_GRADLE_PROJECT_gprKey" ]'
+        msg: 'Set GITHUB_TOKEN or ORG_GRADLE_PROJECT_gprKey'
     cmds:
       - task: build
       - gradle --no-daemon publish -P{{.LOADER}}=true
 
-  publish-local:
-    vars:
-      LOADER: neoforge
-    cmds:
-      - task: build
-      - gradle --no-daemon publishToMavenLocal
-
-  publish-beta-local:
+  publish:beta:
     desc: Publish a beta version locally to Maven (increments beta counter each time)
     vars:
       LOADER: neoforge
