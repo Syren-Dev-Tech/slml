@@ -4,10 +4,14 @@ import tech.syren_dev.lib.slml.builder.Dimension;
 import tech.syren_dev.lib.slml.elements.base.BaseUIElement;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.TagParser;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.CustomData;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.w3c.dom.Element;
@@ -26,6 +30,7 @@ public class ItemElement extends BaseUIElement {
     private float scale = DEFAULT_SCALE;
     private String itemId;
     private int displayCount = 1;
+    private String itemNbt;
 
     public ItemElement(int x, int y, int width, int height) {
         super(x, y, width, height);
@@ -42,6 +47,7 @@ public class ItemElement extends BaseUIElement {
         ItemElement item = new ItemElement(dims[0], dims[1], dims[2].isAuto() ? Dimension.parse(size) : dims[2], dims[3].isAuto() ? Dimension.parse(size) : dims[3]);
         item.scale = scale;
         item.itemId = xmlElement.hasAttribute("item") ? xmlElement.getAttribute("item") : xmlElement.getTextContent().trim();
+        item.itemNbt = xmlElement.hasAttribute("itemNbt") ? xmlElement.getAttribute("itemNbt") : xmlElement.getAttribute("item-nbt");
         String count = xmlElement.hasAttribute("stackSize") ? xmlElement.getAttribute("stackSize") : xmlElement.getAttribute("count");
         if (!count.isEmpty()) item.displayCount = Integer.parseInt(count);
         item.showCount = xmlElement.hasAttribute("showCount") ? Boolean.parseBoolean(xmlElement.getAttribute("showCount")) : xmlElement.hasAttribute("stackSize");
@@ -64,7 +70,17 @@ public class ItemElement extends BaseUIElement {
         renderBackgroundAndBorder(graphics);
         if (itemStack == null && itemId != null && !itemId.isBlank()) {
             ResourceLocation id = ResourceLocation.tryParse(itemId);
-            if (id != null) itemStack = new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(id));
+            if (id != null) {
+                itemStack = new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(id));
+                if (itemNbt != null && !itemNbt.isBlank()) {
+                    try {
+                        CompoundTag tag = TagParser.parseTag(itemNbt);
+                        itemStack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
+                    } catch (Exception e) {
+                        LOGGER.warn("Failed to parse itemNbt for item {}: {}", itemId, itemNbt);
+                    }
+                }
+            }
         }
         if (itemStack == null || itemStack.isEmpty()) return;
         graphics.pose().pushPose();
