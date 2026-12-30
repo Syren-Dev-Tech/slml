@@ -212,6 +212,63 @@ public class XMLLayoutParser {
     }
 
     /**
+     * Load a layout reference as a DOM element, preferring runtime-synced registry content.
+     * Supports: namespace:path and legacy file-name references.
+     */
+    public Element loadLayoutElement(String layoutRef) {
+        if (layoutRef == null || layoutRef.trim().isEmpty()) {
+            return null;
+        }
+
+        String ref = layoutRef.trim();
+        String resourcePath;
+        net.minecraft.resources.ResourceLocation runtimeLayoutId;
+
+        if (ref.contains(":")) {
+            String[] parts = ref.split(":", 2);
+            String namespace = parts[0].trim();
+            String path = parts[1].trim();
+
+            if (namespace.isEmpty() || path.isEmpty()) {
+                LOGGER.error("Invalid layout reference format: {}. Expected 'namespace:path'", ref);
+                return null;
+            }
+
+            if (!path.endsWith(".xml")) {
+                path += ".xml";
+            }
+
+            resourcePath = "data/" + namespace + "/" + path;
+            runtimeLayoutId = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(namespace, path.substring(0, path.length() - 4));
+        } else {
+            String fileName = ref;
+            if (!fileName.endsWith(".xml")) {
+                fileName += ".xml";
+            }
+
+            resourcePath = "data/slml/ui/" + fileName;
+            runtimeLayoutId = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("slml", "ui/" + fileName.substring(0, fileName.length() - 4));
+        }
+
+        String runtimeXml = RuntimeLayoutRegistry.get(runtimeLayoutId).orElse(null);
+        if (runtimeXml != null && !runtimeXml.isBlank()) {
+            LOGGER.debug("Loaded layout '{}' from RuntimeLayoutRegistry", runtimeLayoutId);
+            return parseXmlStringToElement(runtimeXml);
+        }
+
+        try (InputStream inputStream = RESOURCE_LOADER.getResourceAsStream(resourcePath)) {
+            if (inputStream != null) {
+                return parseXmlStreamToElement(inputStream);
+            }
+        } catch (Exception e) {
+            LOGGER.error("Failed to load layout element: {}", resourcePath, e);
+        }
+
+        LOGGER.warn("Layout file not found: {}", resourcePath);
+        return null;
+    }
+
+    /**
      * Parse a single XML element into JsonObject format. Handles special tags like <layout>, <datasource>, and <repeated>.
      */
     private JsonObject parseElement(Element element) throws SAXException {
@@ -833,6 +890,8 @@ public class XMLLayoutParser {
 
         String ref = layoutRef.trim();
         String resourcePath;
+        String cacheKey;
+        net.minecraft.resources.ResourceLocation runtimeLayoutId;
 
         // Check if using new namespace:path format
         if (ref.contains(":")) {
@@ -845,11 +904,11 @@ public class XMLLayoutParser {
                 return null;
             }
 
-            // Construct resource path from namespace:path
             if (!path.endsWith(".xml")) {
                 path += ".xml";
             }
             resourcePath = "data/" + namespace + "/" + path;
+            runtimeLayoutId = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(namespace, path.substring(0, path.length() - 4));
         } else {
             // LEGACY: Simple filename, resolve to default slml/ui path
             String fileName = ref;
@@ -857,29 +916,37 @@ public class XMLLayoutParser {
                 fileName += ".xml";
             }
             resourcePath = "data/slml/ui/" + fileName;
+            runtimeLayoutId = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("slml", "ui/" + fileName.substring(0, fileName.length() - 4));
         }
 
-        // Check cache first - return cached layout with placeholder applied
-        if (LAYOUT_CACHE.containsKey(resourcePath)) {
-            JsonObject cachedLayout = LAYOUT_CACHE.get(resourcePath);
-            // Apply this parser's placeholders to the cached layout
-            return applyPlaceholdersToJson(cachedLayout);
+        cacheKey = resourcePath + "|rev=" + RuntimeLayoutRegistry.revision() + "|" + new java.util.TreeMap<>(this.placeholders).toString();
+
+        if (LAYOUT_CACHE.containsKey(cacheKey)) {
+            JsonObject cachedLayout = LAYOUT_CACHE.get(cacheKey);
+            return GSON.fromJson(cachedLayout.toString(), JsonObject.class);
         }
 
         try {
+            XMLLayoutParser childParser = new XMLLayoutParser();
+            childParser.placeholders.putAll(this.placeholders);
+            childParser.datasourcePaths.putAll(this.datasourcePaths);
+            childParser.loadedDatasources.putAll(this.loadedDatasources);
+
+            String runtimeXml = RuntimeLayoutRegistry.get(runtimeLayoutId).orElse(null);
+            if (runtimeXml != null && !runtimeXml.isBlank()) {
+                JsonObject layoutJson = childParser.parseXmlString(runtimeXml);
+                if (layoutJson != null) {
+                    LAYOUT_CACHE.put(cacheKey, layoutJson);
+                    return GSON.fromJson(layoutJson.toString(), JsonObject.class);
+                }
+            }
+
             try (InputStream inputStream = RESOURCE_LOADER.getResourceAsStream(resourcePath)) {
                 if (inputStream != null) {
-                    // Create a child parser that inherits placeholders and datasources from parent
-                    XMLLayoutParser childParser = new XMLLayoutParser();
-                    childParser.placeholders.putAll(this.placeholders);
-                    childParser.datasourcePaths.putAll(this.datasourcePaths);
-                    childParser.loadedDatasources.putAll(this.loadedDatasources);
-
                     JsonObject layoutJson = childParser.parseXmlStream(inputStream);
                     if (layoutJson != null) {
-                        // Cache the parsed layout for future use
-                        LAYOUT_CACHE.put(resourcePath, layoutJson);
-                        return layoutJson;
+                        LAYOUT_CACHE.put(cacheKey, layoutJson);
+                        return GSON.fromJson(layoutJson.toString(), JsonObject.class);
                     }
                 }
             }

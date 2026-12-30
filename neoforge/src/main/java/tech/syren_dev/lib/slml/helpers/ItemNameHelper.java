@@ -1,10 +1,14 @@
 package tech.syren_dev.lib.slml.helpers;
 
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.TagParser;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.item.component.CustomData;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -23,14 +27,27 @@ public class ItemNameHelper {
      * @return The translated item name, or a humanized version of the ID if translation fails
      */
     public static String getTranslatedItemName(String itemId) {
+        return getTranslatedItemName(itemId, null);
+    }
+
+    /**
+     * Get the translated display name of an item, optionally applying NBT before resolving the name.
+     * This supports items whose hover name depends on custom data.
+     *
+     * @param itemId The item resource location as a string (e.g., "minecraft:wheat")
+     * @param itemNbt Optional NBT string to apply as CUSTOM_DATA
+     * @return The translated item name, or a humanized version of the ID if translation fails
+     */
+    public static String getTranslatedItemName(String itemId, String itemNbt) {
         try {
             ResourceLocation itemLocation = ResourceLocation.parse(itemId);
             Item item = BuiltInRegistries.ITEM.get(itemLocation);
 
             if (item != null && item != Items.AIR) {
                 ItemStack stack = new ItemStack(item);
-                String displayName = stack.getHoverName().getString();
+                applyItemNbt(stack, itemId, itemNbt);
 
+                String displayName = stack.getHoverName().getString();
                 if (displayName != null && !displayName.isEmpty()) {
                     return displayName;
                 }
@@ -40,6 +57,18 @@ public class ItemNameHelper {
         }
 
         return humanizeItemId(itemId);
+    }
+
+    private static void applyItemNbt(ItemStack stack, String itemId, String itemNbt) {
+        if (itemNbt == null || itemNbt.isBlank()) {
+            return;
+        }
+        try {
+            CompoundTag tag = TagParser.parseTag(itemNbt);
+            stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
+        } catch (Exception e) {
+            LOGGER.warn("Failed to parse itemNbt for item {}: {}", itemId, itemNbt);
+        }
     }
 
     /**

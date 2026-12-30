@@ -1,81 +1,81 @@
 name: Build and Publish to GitHub Packages
 
 on:
-  push:
-    tags:
-      - 'v*'
+    push:
+        tags:
+            - "v*"
 
 permissions:
-  contents: read
-  packages: write
+    contents: read
+    packages: write
 
 # Variables
 # Set Java version
 env:
-  JAVA_VERSION: '21'
-  GRADLE_VERSION: '8.8'
+    JAVA_VERSION: "21"
+    GRADLE_VERSION: "8.8"
 
 jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
+    build:
+        runs-on: ubuntu-latest
+        steps:
+            - name: Checkout code
+              uses: actions/checkout@v4
 
-      - name: Set up JDK
-        uses: actions/setup-java@v4
-        with:
-          distribution: 'temurin'
-          java-version: ${{ env.JAVA_VERSION }}
-          cache: 'gradle'
+            - name: Set up JDK
+              uses: actions/setup-java@v4
+              with:
+                  distribution: "temurin"
+                  java-version: ${{ env.JAVA_VERSION }}
+                  cache: "gradle"
 
-      - name: Install SDKMAN and Gradle
-        run: |
-          curl -s "https://get.sdkman.io" | bash
-          source "$HOME/.sdkman/bin/sdkman-init.sh"
-          sdk install gradle ${{ env.GRADLE_VERSION }}
+            - name: Install SDKMAN and Gradle
+              run: |
+                  curl -s "https://get.sdkman.io" | bash
+                  source "$HOME/.sdkman/bin/sdkman-init.sh"
+                  sdk install gradle ${{ env.GRADLE_VERSION }}
 
-      - name: Install Task
-        uses: go-task/setup-task@v2
-        with:
-          repo-token: ${{ secrets.GITHUB_TOKEN }}
+            - name: Install Task
+              uses: go-task/setup-task@v2
+              with:
+                  repo-token: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Run build task
-        run: task build
+            - name: Run build task
+              run: task build
 
-      - name: Upload build artifacts
-        uses: actions/upload-artifact@v4
-        with:
-          name: build-artifacts
-          path: dist/**/*.jar
+            - name: Upload build artifacts
+              uses: actions/upload-artifact@v4
+              with:
+                  name: build-artifacts
+                  path: dist/**/*.jar
 
-  publish:
-    runs-on: ubuntu-latest
-    needs: build
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
+    publish:
+        runs-on: ubuntu-latest
+        needs: build
+        steps:
+            - name: Checkout code
+              uses: actions/checkout@v4
 
-      - name: Set up JDK
-        uses: actions/setup-java@v4
-        with:
-          distribution: 'temurin'
-          java-version: ${{ env.JAVA_VERSION }}
-          cache: 'gradle'
+            - name: Set up JDK
+              uses: actions/setup-java@v4
+              with:
+                  distribution: "temurin"
+                  java-version: ${{ env.JAVA_VERSION }}
+                  cache: "gradle"
 
-      - name: Install SDKMAN and Gradle
-        run: |
-          curl -s "https://get.sdkman.io" | bash
-          source "$HOME/.sdkman/bin/sdkman-init.sh"
-          sdk install gradle ${{ env.GRADLE_VERSION }}
+            - name: Install SDKMAN and Gradle
+              run: |
+                  curl -s "https://get.sdkman.io" | bash
+                  source "$HOME/.sdkman/bin/sdkman-init.sh"
+                  sdk install gradle ${{ env.GRADLE_VERSION }}
 
-      - name: Install Task
-        uses: go-task/setup-task@v2
-        with:
-          repo-token: ${{ secrets.GITHUB_TOKEN }}
+            - name: Install Task
+              uses: go-task/setup-task@v2
+              with:
+                  repo-token: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Publish to GitHub Packages
-        run: task publish:github
-        env:
-          GITHUB_ACTOR: ${{ github.actor }}
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+            - name: Publish to GitHub Packages
+              run: task mod:publish:github
+              env:
+                  GITHUB_ACTOR: ${{ github.actor }}
+                  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

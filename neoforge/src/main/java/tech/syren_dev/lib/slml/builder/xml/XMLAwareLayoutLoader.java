@@ -45,6 +45,11 @@ public class XMLAwareLayoutLoader {
      */
     public org.w3c.dom.Element loadLayoutAsElement(ResourceLocation resourceLocation) {
         try {
+            var runtimeXml = RuntimeLayoutRegistry.get(resourceLocation).orElse(null);
+            if (runtimeXml != null && !runtimeXml.isBlank()) {
+                return xmlParser.parseXmlStringToElement(runtimeXml);
+            }
+
             ClassLoader loader = XMLAwareLayoutLoader.class.getClassLoader();
             String resourcePath = String.format("data/%s/%s.xml", resourceLocation.getNamespace(), resourceLocation.getPath());
 

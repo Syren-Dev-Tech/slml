@@ -239,7 +239,7 @@ public class UIBuilder {
         if (element instanceof TextElement text) {
             String currentText = text.getText();
             for (java.util.Map.Entry<String, String> entry : context.getPlaceholders().entrySet()) {
-                currentText = currentText.replace("{" + entry.getKey() + "}", entry.getValue());
+                currentText = currentText.replace("{{" + entry.getKey() + "}}", entry.getValue());
             }
             text.setText(currentText);
         } else if (element instanceof ContainerBase container) {

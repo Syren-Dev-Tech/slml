@@ -30,3 +30,5 @@ latest
 logs
 local-docs
 .env
+.task
+Taskfile.dev.yml

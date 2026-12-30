@@ -265,16 +265,23 @@ public class CustomScreen extends Screen {
                 button.setLabel(newLabel);
             }
         } else if (element instanceof ItemNameElement itemName) {
-            String originalText = itemName.getDisplayText();
-            String newText = originalText;
+            String originalItemId = itemName.getItemId();
+            String newItemId = originalItemId;
+            String originalItemNbt = itemName.getItemNbt();
+            String newItemNbt = originalItemNbt;
 
             for (Map.Entry<String, String> placeholder : placeholders.entrySet()) {
                 String search = "{{" + placeholder.getKey() + "}}";
-                newText = newText.replace(search, placeholder.getValue() != null ? placeholder.getValue() : "");
+                String replacement = placeholder.getValue() != null ? placeholder.getValue() : "";
+                newItemId = newItemId.replace(search, replacement);
+                newItemNbt = newItemNbt.replace(search, replacement);
             }
 
-            if (!newText.equals(originalText)) {
-                itemName.setDisplayText(newText);
+            if (!newItemId.equals(originalItemId)) {
+                itemName.setItemId(newItemId);
+            }
+            if (!newItemNbt.equals(originalItemNbt)) {
+                itemName.setItemNbt(newItemNbt);
             }
         } else if (element instanceof ContainerBase container) {
             RenderStyle style = container.getRenderStyle();

@@ -1,12 +1,11 @@
 package tech.syren_dev.lib.slml.elements.items;
 
 import tech.syren_dev.lib.slml.builder.Dimension;
+import tech.syren_dev.lib.slml.builder.DimensionParser;
 import tech.syren_dev.lib.slml.elements.base.BaseUIElement;
+import tech.syren_dev.lib.slml.helpers.ItemNameHelper;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.network.chat.Component;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.w3c.dom.Element;
 
 /**
@@ -14,11 +13,12 @@ import org.w3c.dom.Element;
  * Minimal implementation during refactoring.
  */
 public class ItemNameElement extends BaseUIElement {
-    private static final Logger LOGGER = LoggerFactory.getLogger("SLML:ItemNameElement");
     private String itemId = "";
+    private String itemNbt = "";
     private String displayText = "";
     private final Font font;
     private int textColor = 0xFFFFFF;
+    private boolean explicitDisplayText = false;
 
     public ItemNameElement(int x, int y, int width, int height, Font font) {
         super(x, y, width, height);
@@ -31,9 +31,12 @@ public class ItemNameElement extends BaseUIElement {
     }
 
     public static ItemNameElement fromXml(Element xmlElement, Font font) {
-        String itemId = xmlElement.getAttribute("item");
-        ItemNameElement element = new ItemNameElement(0, 0, 100, 20, font);
+        String itemId = xmlElement.hasAttribute("item") ? xmlElement.getAttribute("item") : xmlElement.getTextContent().trim();
+        var dims = DimensionParser.parseAllDimensionsFromXmlWithAutoDefaults(xmlElement, 0, 0);
+        ItemNameElement element = new ItemNameElement(dims[0], dims[1], dims[2], dims[3], font);
         element.itemId = itemId;
+        element.itemNbt = xmlElement.getAttribute(xmlElement.hasAttribute("itemNbt") ? "itemNbt" : "item-nbt");
+        element.refreshDisplayTextFromItem();
         return element;
     }
 
@@ -55,7 +58,7 @@ public class ItemNameElement extends BaseUIElement {
         if (font == null || displayText.isEmpty()) {
             return;
         }
-        
+
         graphics.pose().pushPose();
         try {
             graphics.drawString(font, displayText, this.getX(), this.getY(), textColor);
@@ -66,7 +69,22 @@ public class ItemNameElement extends BaseUIElement {
 
     public void setItemId(String itemId) {
         this.itemId = itemId;
+        refreshDisplayTextFromItem();
         markLayoutDirty();
+    }
+
+    public void setItemNbt(String itemNbt) {
+        this.itemNbt = itemNbt;
+        refreshDisplayTextFromItem();
+        markLayoutDirty();
+    }
+
+    public String getItemId() {
+        return itemId;
+    }
+
+    public String getItemNbt() {
+        return itemNbt;
     }
 
     /**
@@ -76,6 +94,7 @@ public class ItemNameElement extends BaseUIElement {
      */
     public void setDisplayText(String text) {
         this.displayText = text;
+        this.explicitDisplayText = true;
         markLayoutDirty();
     }
 
@@ -86,6 +105,17 @@ public class ItemNameElement extends BaseUIElement {
      */
     public String getDisplayText() {
         return displayText;
+    }
+
+    private void refreshDisplayTextFromItem() {
+        if (explicitDisplayText) {
+            return;
+        }
+        if (itemId == null || itemId.isBlank()) {
+            displayText = "";
+            return;
+        }
+        displayText = ItemNameHelper.getTranslatedItemName(itemId, itemNbt);
     }
 
     /**

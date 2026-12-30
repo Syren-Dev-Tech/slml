@@ -748,39 +748,14 @@ public class ContainerBase extends BaseUIElement {
         try {
             LOGGER.debug("Loading layout element: {}", layoutRef);
 
-            // Convert reference to resource location format
-            // "vwam:ui/trade_item" -> split and process
-            String[] parts = layoutRef.split(":");
-            if (parts.length != 2) {
-                LOGGER.warn("Invalid layout reference format (expected 'namespace:path'): {}", layoutRef);
-                return null;
-            }
-
-            String namespace = parts[0];
-            String path = parts[1];
-
-            // Try to load the layout XML file
-            ClassLoader loader = ContainerBase.class.getClassLoader();
-            String resourcePath = String.format("data/%s/%s.xml", namespace, path);
-
-            java.io.InputStream inputStream = loader.getResourceAsStream(resourcePath);
-            if (inputStream == null) {
-                LOGGER.warn("Layout file not found at: {}", resourcePath);
-                return null;
-            }
-
-            // Parse the XML file to Element
-            org.w3c.dom.Element layoutElem = xmlParser.parseXmlStreamToElement(inputStream);
-            inputStream.close();
-
+            org.w3c.dom.Element layoutElem = xmlParser.loadLayoutElement(layoutRef);
             if (layoutElem == null) {
-                LOGGER.warn("Failed to parse layout XML from: {}", resourcePath);
+                LOGGER.warn("Failed to resolve layout XML for reference: {}", layoutRef);
                 return null;
             }
 
-            // Create the UI element from the parsed layout
             UIElement element = UIElementFactory.createElementFromXml(layoutElem, font);
-            LOGGER.debug("Loaded layout element from: {}", resourcePath);
+            LOGGER.debug("Loaded layout element from reference: {}", layoutRef);
             return element;
         } catch (Exception e) {
             LOGGER.error("Error loading layout element '{}': {}", layoutRef, e.getMessage());
@@ -810,7 +785,7 @@ public class ContainerBase extends BaseUIElement {
 
             substituteXmlAttributePlaceholders(layoutElem, stringPlaceholders);
 
-            return createAndProcessElement(layoutElem, font, stringPlaceholders, resourcePath);
+            return createAndProcessElement(layoutElem, font, stringPlaceholders, layoutRef);
         } catch (Exception e) {
             LOGGER.error("Error loading repeated layout '{}': {}", layoutRef, e.getMessage());
             return null;
@@ -818,31 +793,15 @@ public class ContainerBase extends BaseUIElement {
     }
 
     private static String parseLayoutReference(String layoutRef) {
-        String[] parts = layoutRef.split(":");
-        if (parts.length != 2) {
-            LOGGER.warn("Invalid layout reference format (expected 'namespace:path'): {}", layoutRef);
-            return null;
-        }
-        return String.format("data/%s/%s.xml", parts[0], parts[1]);
+        return layoutRef;
     }
 
-    private static org.w3c.dom.Element loadLayoutXml(String resourcePath, XMLLayoutParser xmlParser) throws java.io.IOException {
-        ClassLoader loader = ContainerBase.class.getClassLoader();
-        java.io.InputStream inputStream = loader.getResourceAsStream(resourcePath);
-
-        if (inputStream == null) {
-            LOGGER.warn("Layout file not found at: {}", resourcePath);
-            return null;
-        }
-
-        org.w3c.dom.Element layoutElem = xmlParser.parseXmlStreamToElement(inputStream);
-        inputStream.close();
-
+    private static org.w3c.dom.Element loadLayoutXml(String layoutRef, XMLLayoutParser xmlParser) {
+        org.w3c.dom.Element layoutElem = xmlParser.loadLayoutElement(layoutRef);
         if (layoutElem == null) {
-            LOGGER.warn("Failed to parse layout XML from: {}", resourcePath);
+            LOGGER.warn("Failed to resolve layout XML for reference: {}", layoutRef);
             return null;
         }
-
         return layoutElem;
     }
 
