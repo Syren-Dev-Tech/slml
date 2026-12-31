@@ -166,7 +166,7 @@ public class TextInputElement extends InputElement {
         int y = this.getY();
         int width = this.getWidth();
         int height = this.getHeight();
-        
+
         int bgColor = focused ? 0xFF4C4C4C : 0xFF3C3C3C;
         if (renderStyle.hasBackgroundColor()) {
             bgColor = renderStyle.getBackgroundColor();

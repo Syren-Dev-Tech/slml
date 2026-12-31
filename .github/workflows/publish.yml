@@ -45,3 +45,24 @@ jobs:
               env:
                   GITHUB_ACTOR: ${{ github.actor }}
                   GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+            - name: Create or update GitHub release for tag
+              env:
+                  GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+              shell: bash
+              run: |
+                  set -euo pipefail
+                  shopt -s nullglob
+                  tag="${GITHUB_REF_NAME}"
+                  files=( $ARTIFACT_GLOB )
+
+                  if [[ ${#files[@]} -eq 0 ]]; then
+                      echo "No artifacts found for glob: $ARTIFACT_GLOB" >&2
+                      exit 1
+                  fi
+
+                  if gh release view "$tag" > /dev/null 2>&1; then
+                      gh release upload "$tag" "${files[@]}" --clobber
+                  else
+                      gh release create "$tag" "${files[@]}" --generate-notes --title "$tag"
+                  fi

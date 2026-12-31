@@ -66,8 +66,8 @@ public class PercentageResolutionTest {
     public void testCascadingPercentageWidth() {
         String xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
             "<part xmlns=\"https://syren-dev-tech.com/slml\" id=\"root\" " +
-            "width=\"100%\" height=\"100%\" flex=\"column\">\n" +
-            "  <part id=\"container\" width=\"100%\" flex=\"column\">\n" +
+            "width=\"100%\" height=\"100%\" flex-direction=\"column\">\n" +
+            "  <part id=\"container\" width=\"100%\" flex-direction=\"column\">\n" +
             "    <part id=\"child\" width=\"50%\" height=\"50\" />\n" +
             "  </part>\n" +
             "</part>";
@@ -93,7 +93,7 @@ public class PercentageResolutionTest {
     public void testContainerAutoSizeWidthFromChildren() {
         String xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
             "<part xmlns=\"https://syren-dev-tech.com/slml\" id=\"container\" " +
-            "flex=\"row\" height=\"50\">\n" +
+            "flex-direction=\"row\" height=\"50\">\n" +
             "  <part id=\"child1\" width=\"100\" height=\"50\" />\n" +
             "  <part id=\"child2\" width=\"100\" height=\"50\" />\n" +
             "</part>";
@@ -120,7 +120,7 @@ public class PercentageResolutionTest {
     public void testContainerAutoSizeHeightFromChildren() {
         String xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
             "<part xmlns=\"https://syren-dev-tech.com/slml\" id=\"container\" " +
-            "flex=\"column\" width=\"300\">\n" +
+            "flex-direction=\"column\" width=\"300\">\n" +
             "  <part id=\"child1\" width=\"300\" height=\"50\" />\n" +
             "  <part id=\"child2\" width=\"300\" height=\"50\" />\n" +
             "</part>";
@@ -150,7 +150,7 @@ public class PercentageResolutionTest {
     public void testMixedPercentageAndFixed() {
         String xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
             "<part xmlns=\"https://syren-dev-tech.com/slml\" id=\"container\" " +
-            "flex=\"row\" width=\"300\" height=\"50\">\n" +
+            "flex-direction=\"row\" width=\"300\" height=\"50\">\n" +
             "  <part id=\"child1\" width=\"50%\" height=\"50\" />\n" +
             "  <part id=\"child2\" width=\"50\" height=\"50\" />\n" +
             "  <part id=\"child3\" width=\"25%\" height=\"50\" />\n" +
@@ -189,8 +189,8 @@ public class PercentageResolutionTest {
     public void testNestedContainersWithPercentages() {
         String xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
             "<part xmlns=\"https://syren-dev-tech.com/slml\" id=\"root\" " +
-            "width=\"100%\" height=\"100%\" flex=\"column\">\n" +
-            "  <part id=\"containerA\" width=\"100%\" flex=\"column\">\n" +
+            "width=\"100%\" height=\"100%\" flex-direction=\"column\">\n" +
+            "  <part id=\"containerA\" width=\"100%\" flex-direction=\"column\">\n" +
             "    <part id=\"child1\" width=\"100%\" height=\"50\" />\n" +
             "    <part id=\"child2\" width=\"100%\" height=\"50\" />\n" +
             "  </part>\n" +
@@ -236,12 +236,12 @@ public class PercentageResolutionTest {
     public void testVwamMcStructure() {
         String xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
             "<part xmlns=\"https://syren-dev-tech.com/slml\" id=\"villager_trade_screen\" " +
-            "width=\"100%\" height=\"100%\" flex=\"column\">\n" +
+            "width=\"100%\" height=\"100%\" flex-direction=\"column\">\n" +
             "  <part id=\"header\" width=\"100%\" height=\"16\" />\n" +
             "  <part id=\"emeralds_info\" width=\"100%\" height=\"15\" />\n" +
-            "  <part id=\"trades_container\" width=\"100%\" flex=\"column\" flex-grow=\"1\">\n" +
+            "  <part id=\"trades_container\" width=\"100%\" flex-direction=\"column\" flex-grow=\"1\">\n" +
             "    <text id=\"trades_title\" width=\"100%\" height=\"16\">Title</text>\n" +
-            "    <part id=\"list_wrapper\" width=\"100%\" flex=\"row\">\n" +
+            "    <part id=\"list_wrapper\" width=\"100%\" flex-direction=\"row\">\n" +
             "    </part>\n" +
             "  </part>\n" +
             "  <part id=\"footer\" width=\"100%\" height=\"38\" />\n" +
@@ -297,7 +297,7 @@ public class PercentageResolutionTest {
     public void testWidthDoesNotExceedParent() {
         String xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
             "<part xmlns=\"https://syren-dev-tech.com/slml\" id=\"container\" " +
-            "flex=\"row\" width=\"300\" height=\"100\">\n" +
+            "flex-direction=\"row\" width=\"300\" height=\"100\">\n" +
             "  <part id=\"child1\" width=\"60%\" height=\"100\" />\n" +
             "  <part id=\"child2\" width=\"60%\" height=\"100\" />\n" +
             "</part>";
@@ -325,7 +325,7 @@ public class PercentageResolutionTest {
     public void testPixelsAndPercentagesMixed() {
         String xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
             "<part xmlns=\"https://syren-dev-tech.com/slml\" id=\"container\" " +
-            "flex=\"row\" width=\"400\" height=\"50\">\n" +
+            "flex-direction=\"row\" width=\"400\" height=\"50\">\n" +
             "  <part id=\"child1\" width=\"100\" height=\"50\" />\n" +
             "  <part id=\"child2\" width=\"50%\" height=\"50\" />\n" +
             "</part>";

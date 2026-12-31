@@ -8,8 +8,7 @@ import org.slf4j.LoggerFactory;
 import org.w3c.dom.Element;
 
 /**
- * A part/section element that acts as a container.
- * Minimal implementation during refactoring.
+ * A part/section element that acts as a container. Minimal implementation during refactoring.
  */
 public class PartElement extends ContainerBase {
     private static final Logger LOGGER = LoggerFactory.getLogger("SLML:PartElement");

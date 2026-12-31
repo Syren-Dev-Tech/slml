@@ -51,7 +51,7 @@ public class FlexboxSpecComplianceTest {
     public void testFlexRowJustifyFlexStart() {
         String xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
             "<part xmlns=\"https://syren-dev-tech.com/slml\" id=\"container\" " +
-            "flex=\"row\" justify-content=\"flex-start\" " +
+            "flex-direction=\"row\" justify-content=\"flex-start\" " +
             "width=\"300\" height=\"50\" x=\"0\" y=\"0\">\n" +
             "  <part id=\"item1\" width=\"50\" height=\"20\"/>\n" +
             "  <part id=\"item2\" width=\"50\" height=\"20\"/>\n" +
@@ -81,7 +81,7 @@ public class FlexboxSpecComplianceTest {
     public void testFlexRowJustifyFlexEnd() {
         String xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
             "<part xmlns=\"https://syren-dev-tech.com/slml\" id=\"container\" " +
-            "flex=\"row\" justify-content=\"flex-end\" " +
+            "flex-direction=\"row\" justify-content=\"flex-end\" " +
             "width=\"300\" height=\"50\" x=\"0\" y=\"0\">\n" +
             "  <part id=\"item1\" width=\"50\" height=\"20\"/>\n" +
             "  <part id=\"item2\" width=\"50\" height=\"20\"/>\n" +
@@ -112,7 +112,7 @@ public class FlexboxSpecComplianceTest {
     public void testFlexRowJustifyCenter() {
         String xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
             "<part xmlns=\"https://syren-dev-tech.com/slml\" id=\"container\" " +
-            "flex=\"row\" justify-content=\"center\" " +
+            "flex-direction=\"row\" justify-content=\"center\" " +
             "width=\"300\" height=\"50\" x=\"0\" y=\"0\">\n" +
             "  <part id=\"item1\" width=\"50\" height=\"20\"/>\n" +
             "  <part id=\"item2\" width=\"50\" height=\"20\"/>\n" +
@@ -143,7 +143,7 @@ public class FlexboxSpecComplianceTest {
     public void testFlexRowJustifySpaceBetween() {
         String xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
             "<part xmlns=\"https://syren-dev-tech.com/slml\" id=\"container\" " +
-            "flex=\"row\" justify-content=\"space-between\" " +
+            "flex-direction=\"row\" justify-content=\"space-between\" " +
             "width=\"300\" height=\"50\" x=\"0\" y=\"0\">\n" +
             "  <part id=\"item1\" width=\"50\" height=\"20\"/>\n" +
             "  <part id=\"item2\" width=\"50\" height=\"20\"/>\n" +
@@ -174,7 +174,7 @@ public class FlexboxSpecComplianceTest {
     public void testFlexRowJustifySpaceAround() {
         String xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
             "<part xmlns=\"https://syren-dev-tech.com/slml\" id=\"container\" " +
-            "flex=\"row\" justify-content=\"space-around\" " +
+            "flex-direction=\"row\" justify-content=\"space-around\" " +
             "width=\"300\" height=\"50\" x=\"0\" y=\"0\">\n" +
             "  <part id=\"item1\" width=\"50\" height=\"20\"/>\n" +
             "  <part id=\"item2\" width=\"50\" height=\"20\"/>\n" +
@@ -204,7 +204,7 @@ public class FlexboxSpecComplianceTest {
     public void testFlexRowJustifySpaceEvenly() {
         String xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
             "<part xmlns=\"https://syren-dev-tech.com/slml\" id=\"container\" " +
-            "flex=\"row\" justify-content=\"space-evenly\" " +
+            "flex-direction=\"row\" justify-content=\"space-evenly\" " +
             "width=\"300\" height=\"50\" x=\"0\" y=\"0\">\n" +
             "  <part id=\"item1\" width=\"50\" height=\"20\"/>\n" +
             "  <part id=\"item2\" width=\"50\" height=\"20\"/>\n" +
@@ -236,7 +236,7 @@ public class FlexboxSpecComplianceTest {
     public void testFlexRowAlignItemsFlexStart() {
         String xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
             "<part xmlns=\"https://syren-dev-tech.com/slml\" id=\"container\" " +
-            "flex=\"row\" align-items=\"flex-start\" " +
+            "flex-direction=\"row\" align-items=\"flex-start\" " +
             "width=\"300\" height=\"50\" x=\"0\" y=\"0\">\n" +
             "  <part id=\"item1\" width=\"50\" height=\"20\"/>\n" +
             "  <part id=\"item2\" width=\"50\" height=\"20\"/>\n" +
@@ -266,7 +266,7 @@ public class FlexboxSpecComplianceTest {
     public void testFlexRowAlignItemsFlexEnd() {
         String xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
             "<part xmlns=\"https://syren-dev-tech.com/slml\" id=\"container\" " +
-            "flex=\"row\" align-items=\"flex-end\" " +
+            "flex-direction=\"row\" align-items=\"flex-end\" " +
             "width=\"300\" height=\"50\" x=\"0\" y=\"0\">\n" +
             "  <part id=\"item1\" width=\"50\" height=\"20\"/>\n" +
             "  <part id=\"item2\" width=\"50\" height=\"20\"/>\n" +
@@ -295,7 +295,7 @@ public class FlexboxSpecComplianceTest {
     public void testFlexRowAlignItemsCenter() {
         String xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
             "<part xmlns=\"https://syren-dev-tech.com/slml\" id=\"container\" " +
-            "flex=\"row\" align-items=\"center\" " +
+            "flex-direction=\"row\" align-items=\"center\" " +
             "width=\"300\" height=\"50\" x=\"0\" y=\"0\">\n" +
             "  <part id=\"item1\" width=\"50\" height=\"20\"/>\n" +
             "  <part id=\"item2\" width=\"50\" height=\"20\"/>\n" +
@@ -324,7 +324,7 @@ public class FlexboxSpecComplianceTest {
     public void testFlexRowAlignItemsStretch() {
         String xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
             "<part xmlns=\"https://syren-dev-tech.com/slml\" id=\"container\" " +
-            "flex=\"row\" align-items=\"stretch\" " +
+            "flex-direction=\"row\" align-items=\"stretch\" " +
             "width=\"300\" height=\"50\" x=\"0\" y=\"0\">\n" +
             "  <part id=\"item1\" width=\"50\"/>\n" +
             "  <part id=\"item2\" width=\"50\"/>\n" +
@@ -344,7 +344,7 @@ public class FlexboxSpecComplianceTest {
     // ═══════════════════════════════════════════════════════════════════════
     
     /**
-     * CSS Rule: flex=column, justify-content: flex-start
+     * CSS Rule: flex-direction=column, justify-content: flex-start
      * Expected: Items positioned at start of main axis (top for column)
      * Container: 300x200
      * Children: 3 items @ 100x30 each = 90px used, 110px remaining
@@ -359,7 +359,7 @@ public class FlexboxSpecComplianceTest {
     public void testFlexColumnJustifyFlexStart() {
         String xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
             "<part xmlns=\"https://syren-dev-tech.com/slml\" id=\"container\" " +
-            "flex=\"column\" justify-content=\"flex-start\" " +
+            "flex-direction=\"column\" justify-content=\"flex-start\" " +
             "width=\"300\" height=\"200\" x=\"0\" y=\"0\">\n" +
             "  <part id=\"item1\" width=\"100\" height=\"30\"/>\n" +
             "  <part id=\"item2\" width=\"100\" height=\"30\"/>\n" +
@@ -375,7 +375,7 @@ public class FlexboxSpecComplianceTest {
     }
     
     /**
-     * CSS Rule: flex=column, justify-content: flex-end
+     * CSS Rule: flex-direction=column, justify-content: flex-end
      * Expected: Items positioned at end of main axis (bottom for column)
      * Container: 300x200
      * Children: 3 items @ 100x30 each = 90px used, 110px remaining
@@ -390,7 +390,7 @@ public class FlexboxSpecComplianceTest {
     public void testFlexColumnJustifyFlexEnd() {
         String xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
             "<part xmlns=\"https://syren-dev-tech.com/slml\" id=\"container\" " +
-            "flex=\"column\" justify-content=\"flex-end\" " +
+            "flex-direction=\"column\" justify-content=\"flex-end\" " +
             "width=\"300\" height=\"200\" x=\"0\" y=\"0\">\n" +
             "  <part id=\"item1\" width=\"100\" height=\"30\"/>\n" +
             "  <part id=\"item2\" width=\"100\" height=\"30\"/>\n" +
@@ -407,7 +407,7 @@ public class FlexboxSpecComplianceTest {
     }
     
     /**
-     * CSS Rule: flex=column, justify-content: center
+     * CSS Rule: flex-direction=column, justify-content: center
      * Expected: Items centered on main axis
      * Container: 300x200
      * Children: 3 items @ 100x30 each = 90px used, 110px remaining
@@ -424,7 +424,7 @@ public class FlexboxSpecComplianceTest {
     public void testFlexColumnJustifyCenter() {
         String xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
             "<part xmlns=\"https://syren-dev-tech.com/slml\" id=\"container\" " +
-            "flex=\"column\" justify-content=\"center\" " +
+            "flex-direction=\"column\" justify-content=\"center\" " +
             "width=\"300\" height=\"200\" x=\"0\" y=\"0\">\n" +
             "  <part id=\"item1\" width=\"100\" height=\"30\"/>\n" +
             "  <part id=\"item2\" width=\"100\" height=\"30\"/>\n" +
@@ -441,7 +441,7 @@ public class FlexboxSpecComplianceTest {
     }
     
     /**
-     * CSS Rule: flex=column, justify-content: space-between
+     * CSS Rule: flex-direction=column, justify-content: space-between
      * Expected: First item at start, last at end, equal space between
      * Container: 300x200
      * Children: 3 items @ 100x30 each
@@ -458,7 +458,7 @@ public class FlexboxSpecComplianceTest {
     public void testFlexColumnJustifySpaceBetween() {
         String xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
             "<part xmlns=\"https://syren-dev-tech.com/slml\" id=\"container\" " +
-            "flex=\"column\" justify-content=\"space-between\" " +
+            "flex-direction=\"column\" justify-content=\"space-between\" " +
             "width=\"300\" height=\"200\" x=\"0\" y=\"0\">\n" +
             "  <part id=\"item1\" width=\"100\" height=\"30\"/>\n" +
             "  <part id=\"item2\" width=\"100\" height=\"30\"/>\n" +
@@ -478,7 +478,7 @@ public class FlexboxSpecComplianceTest {
     // ═══════════════════════════════════════════════════════════════════════
     
     /**
-     * CSS Rule: flex=column, align-items: flex-start
+     * CSS Rule: flex-direction=column, align-items: flex-start
      * Expected: Items aligned at start of cross axis (left for column)
      * Container: 300x200
      * Children: auto width items (stretch to max)
@@ -492,7 +492,7 @@ public class FlexboxSpecComplianceTest {
     public void testFlexColumnAlignItemsFlexStart() {
         String xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
             "<part xmlns=\"https://syren-dev-tech.com/slml\" id=\"container\" " +
-            "flex=\"column\" align-items=\"flex-start\" " +
+            "flex-direction=\"column\" align-items=\"flex-start\" " +
             "width=\"300\" height=\"200\" x=\"0\" y=\"0\">\n" +
             "  <part id=\"item1\" width=\"100\" height=\"30\"/>\n" +
             "  <part id=\"item2\" width=\"100\" height=\"30\"/>\n" +
@@ -508,7 +508,7 @@ public class FlexboxSpecComplianceTest {
     }
     
     /**
-     * CSS Rule: flex=column, align-items: flex-end
+     * CSS Rule: flex-direction=column, align-items: flex-end
      * Expected: Items aligned at end of cross axis (right for column)
      * Container: 300x200
      * Children: 100px wide items
@@ -523,7 +523,7 @@ public class FlexboxSpecComplianceTest {
     public void testFlexColumnAlignItemsFlexEnd() {
         String xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
             "<part xmlns=\"https://syren-dev-tech.com/slml\" id=\"container\" " +
-            "flex=\"column\" align-items=\"flex-end\" " +
+            "flex-direction=\"column\" align-items=\"flex-end\" " +
             "width=\"300\" height=\"200\" x=\"0\" y=\"0\">\n" +
             "  <part id=\"item1\" width=\"100\" height=\"30\"/>\n" +
             "  <part id=\"item2\" width=\"100\" height=\"30\"/>\n" +
@@ -539,7 +539,7 @@ public class FlexboxSpecComplianceTest {
     }
     
     /**
-     * CSS Rule: flex=column, align-items: center
+     * CSS Rule: flex-direction=column, align-items: center
      * Expected: Items centered on cross axis
      * Container: 300x200
      * Children: 100px wide items
@@ -554,7 +554,7 @@ public class FlexboxSpecComplianceTest {
     public void testFlexColumnAlignItemsCenter() {
         String xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
             "<part xmlns=\"https://syren-dev-tech.com/slml\" id=\"container\" " +
-            "flex=\"column\" align-items=\"center\" " +
+            "flex-direction=\"column\" align-items=\"center\" " +
             "width=\"300\" height=\"200\" x=\"0\" y=\"0\">\n" +
             "  <part id=\"item1\" width=\"100\" height=\"30\"/>\n" +
             "  <part id=\"item2\" width=\"100\" height=\"30\"/>\n" +
@@ -570,7 +570,7 @@ public class FlexboxSpecComplianceTest {
     }
     
     /**
-     * CSS Rule: flex=column, align-items: stretch
+     * CSS Rule: flex-direction=column, align-items: stretch
      * Expected: Items stretched to fill cross axis
      * Container: 300x200
      * Children: auto width items
@@ -585,7 +585,7 @@ public class FlexboxSpecComplianceTest {
     public void testFlexColumnAlignItemsStretch() {
         String xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
             "<part xmlns=\"https://syren-dev-tech.com/slml\" id=\"container\" " +
-            "flex=\"column\" align-items=\"stretch\" " +
+            "flex-direction=\"column\" align-items=\"stretch\" " +
             "width=\"300\" height=\"200\" x=\"0\" y=\"0\">\n" +
             "  <part id=\"item1\" height=\"30\"/>\n" +
             "  <part id=\"item2\" height=\"30\"/>\n" +
@@ -619,7 +619,7 @@ public class FlexboxSpecComplianceTest {
     public void testFlexRowWithGap() {
         String xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
             "<part xmlns=\"https://syren-dev-tech.com/slml\" id=\"container\" " +
-            "flex=\"row\" gap=\"10\" " +
+            "flex-direction=\"row\" gap=\"10\" " +
             "width=\"300\" height=\"50\" x=\"0\" y=\"0\">\n" +
             "  <part id=\"item1\" width=\"50\" height=\"20\"/>\n" +
             "  <part id=\"item2\" width=\"50\" height=\"20\"/>\n" +
@@ -653,7 +653,7 @@ public class FlexboxSpecComplianceTest {
     public void testFlexColumnWithGap() {
         String xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
             "<part xmlns=\"https://syren-dev-tech.com/slml\" id=\"container\" " +
-            "flex=\"column\" gap=\"5\" " +
+            "flex-direction=\"column\" gap=\"5\" " +
             "width=\"300\" height=\"200\" x=\"0\" y=\"0\">\n" +
             "  <part id=\"item1\" width=\"100\" height=\"30\"/>\n" +
             "  <part id=\"item2\" width=\"100\" height=\"30\"/>\n" +

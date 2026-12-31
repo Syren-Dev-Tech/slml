@@ -96,7 +96,7 @@ public class GridPlacement {
                 span = Math.max(1, end - start);
             }
 
-            LOGGER.debug("Parsed grid placement '{}': start={}, span={}", placement, start, span);
+            LOGGER.trace("Parsed grid placement '{}': start={}, span={}", placement, start, span);
             return new PlacementInfo(start, span, false);
         }
 
@@ -106,14 +106,14 @@ public class GridPlacement {
 
         if (spanMatcher.find()) {
             int span = Integer.parseInt(spanMatcher.group(1));
-            LOGGER.debug("Parsed grid placement '{}': auto-start, span={}", placement, span);
+            LOGGER.trace("Parsed grid placement '{}': auto-start, span={}", placement, span);
             return new PlacementInfo(-1, span, true);
         }
 
         // Check for plain number
         try {
             int lineStart = Integer.parseInt(trimmed);
-            LOGGER.debug("Parsed grid placement '{}': start={}, span=1", placement, lineStart);
+            LOGGER.trace("Parsed grid placement '{}': start={}, span=1", placement, lineStart);
             return new PlacementInfo(lineStart, 1, false);
         } catch (NumberFormatException e) {
             LOGGER.warn("Could not parse grid placement '{}', treating as auto", placement);

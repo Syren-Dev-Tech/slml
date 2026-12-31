@@ -21,6 +21,9 @@ public class Constants {
         TEXTURE("texture"),
         /** An item element for displaying items. */
         ITEM("item"),
+        SLOT("slot"),
+        PROGRESS("progress"),
+        SHAPE("shape"),
         /** An item name element for displaying item names. */
         ITEM_NAME("item-name"),
         /** A text input element for user text entry. */
@@ -98,11 +101,11 @@ public class Constants {
     public static final String PROP_DISPLAY = "display";
 
     // Flexbox Properties
-    public static final String PROP_FLEX = "flex";
     public static final String PROP_FLEX_GROW = "flex-grow";
     public static final String PROP_FLEX_GROW_INTERNAL = "flexGrow";
     public static final String PROP_FLEX_SHRINK = "flex-shrink";
     public static final String PROP_FLEX_BASIS = "flex-basis";
+    public static final String PROP_FLEX = "flex";
     public static final String PROP_FLEX_DIRECTION = "flex-direction";
     public static final String PROP_FLEX_DIRECTION_INTERNAL = "direction";
     public static final String PROP_FLEX_WRAP = "flex-wrap";
@@ -112,7 +115,6 @@ public class Constants {
     public static final String PROP_JUSTIFY_SELF = "justify-self";
     public static final String PROP_JUSTIFY_ITEMS = "justify-items";
     public static final String PROP_JUSTIFY_ITEMS_INTERNAL = "justifyItems";
-    public static final String PROP_ALIGN = "align";
     public static final String PROP_ALIGN_ITEMS = "align-items";
     public static final String PROP_ALIGN_ITEMS_INTERNAL = "alignItems";
     public static final String PROP_ALIGN_CONTENT = "align-content";
@@ -209,7 +211,6 @@ public class Constants {
     public static final String PROP_CACHE = "cache";
     public static final String PROP_PATH = "path";
     public static final String PROP_PROPERTY = "property";
-    public static final String PROP_DICT = "dict";
 
     // Accessibility/Semantic Properties
     public static final String PROP_ROLE = "role";
@@ -272,7 +273,7 @@ public class Constants {
     }
 
     /**
-     * Flex direction values for the 'flex-direction' or 'flex' property. Determines the main axis direction: row or column.
+     * Flex direction values for the 'flex-direction' property. Determines the main axis direction: row or column.
      */
     public enum FlexDirectionValue {
         /** Row direction. */
@@ -442,7 +443,7 @@ public class Constants {
     }
 
     /**
-     * Align items values for the 'align-items' or 'align' property. Determines alignment along the cross axis in flex containers.
+     * Align items values for the 'align-items' property. Determines alignment along the cross axis in flex containers.
      */
     public enum AlignItemsValue {
         /** Align items to the start of the cross axis. */
@@ -709,6 +710,9 @@ public class Constants {
     public enum StyleValue {
         /** Background color style. */
         BACKGROUND_COLOR("backgroundColor"),
+        FILL_COLOR("fillColor"),
+        SHAPE("shape"),
+        DIRECTION("direction"),
         /** Border color style. */
         BORDER_COLOR("borderColor"),
         /** Border weight style. */

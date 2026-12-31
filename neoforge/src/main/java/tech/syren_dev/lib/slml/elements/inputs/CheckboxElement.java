@@ -121,7 +121,7 @@ public class CheckboxElement extends InputElement {
         // Draw checkbox background
         int x = this.getX();
         int y = this.getY();
-        
+
         int boxColor = checked ? 0xFF4CAF50 : 0xFF3C3C3C;
         if (renderStyle.hasBackgroundColor()) {
             boxColor = renderStyle.getBackgroundColor();

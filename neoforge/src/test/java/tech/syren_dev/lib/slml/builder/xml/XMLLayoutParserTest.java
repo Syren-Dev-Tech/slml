@@ -6,10 +6,6 @@ import org.junit.Before;
 import org.junit.Test;
 
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
 
 import static org.junit.Assert.*;
 
@@ -48,26 +44,38 @@ public class XMLLayoutParserTest {
     public void testParseFlexRow() {
         String xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
             "<part xmlns=\"https://syren-dev-tech.com/slml\" id=\"flexrow\" " +
-            "flex=\"row\" justify-content=\"space-between\" align-items=\"center\" " +
+            "flex-direction=\"row\" justify-content=\"space-between\" align-items=\"center\" " +
             "width=\"300\" height=\"40\"/>";
         
         JsonObject layout = parser.parseXmlString(xml);
         
-        assertNotNull("Should parse flex layout", layout);
-        // Flex layout should be parsed (actual structure verified in integration tests)
+        JsonObject flex = layout.getAsJsonObject("flexLayout");
+        assertEquals("row", flex.get("direction").getAsString());
+        assertEquals("space-between", flex.get("justify").getAsString());
+        assertEquals("center", flex.get("alignItems").getAsString());
     }
     
     @Test
     public void testParseFlexColumn() {
         String xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
             "<part xmlns=\"https://syren-dev-tech.com/slml\" id=\"flexcol\" " +
-            "flex=\"column\" align-items=\"center\" gap=\"10\" " +
+            "flex-direction=\"column\" align-items=\"center\" gap=\"10\" " +
             "width=\"150\" height=\"200\"/>";
         
         JsonObject layout = parser.parseXmlString(xml);
         
-        assertTrue("Should have flexLayout", layout.has("flexLayout"));
-        // Flex layout structure verified in integration tests
+        JsonObject flex = layout.getAsJsonObject("flexLayout");
+        assertEquals("column", flex.get("direction").getAsString());
+        assertEquals(10, flex.get("gap").getAsInt());
+    }
+
+    @Test
+    public void flexShorthandAloneAndExplicitDirectionPrecedence() {
+        JsonObject row = parser.parseXmlString("<part flex='row'/>");
+        assertEquals("row", row.getAsJsonObject("flexLayout").get("direction").getAsString());
+        assertFalse(row.has("flex"));
+        JsonObject column = parser.parseXmlString("<part flex-direction='column' flex='row'/>");
+        assertEquals("column", column.getAsJsonObject("flexLayout").get("direction").getAsString());
     }
     
     
@@ -169,11 +177,11 @@ public class XMLLayoutParserTest {
     public void testParseFullScreenLayout() {
         String xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
             "<part xmlns=\"https://syren-dev-tech.com/slml\" id=\"fullscreen\" " +
-            "flex=\"column\" width=\"" + SCREEN_WIDTH + "\" height=\"" + SCREEN_HEIGHT + "\">\n" +
-            "  <part id=\"header\" flex=\"row\" justify-content=\"space-between\" " +
+            "flex-direction=\"column\" width=\"" + SCREEN_WIDTH + "\" height=\"" + SCREEN_HEIGHT + "\">\n" +
+            "  <part id=\"header\" flex-direction=\"row\" justify-content=\"space-between\" " +
             "width=\"" + SCREEN_WIDTH + "\" height=\"40\"/>\n" +
-            "  <part id=\"content\" flex=\"column\" flex-grow=\"1\" width=\"" + SCREEN_WIDTH + "\"/>\n" +
-            "  <part id=\"footer\" flex=\"row\" justify-content=\"flex-end\" " +
+            "  <part id=\"content\" flex-direction=\"column\" flex-grow=\"1\" width=\"" + SCREEN_WIDTH + "\"/>\n" +
+            "  <part id=\"footer\" flex-direction=\"row\" justify-content=\"flex-end\" " +
             "width=\"" + SCREEN_WIDTH + "\" height=\"30\"/>\n" +
             "</part>";
         
@@ -204,9 +212,9 @@ public class XMLLayoutParserTest {
     public void testParseNestedLayout() {
         String xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
             "<part xmlns=\"https://syren-dev-tech.com/slml\" id=\"main\" " +
-            "flex=\"column\" width=\"300\" height=\"200\">\n" +
-            "  <part id=\"section1\" flex=\"row\" width=\"300\" height=\"50\"/>\n" +
-            "  <part id=\"section2\" flex=\"column\" flex-grow=\"1\" width=\"300\"/>\n" +
+            "flex-direction=\"column\" width=\"300\" height=\"200\">\n" +
+            "  <part id=\"section1\" flex-direction=\"row\" width=\"300\" height=\"50\"/>\n" +
+            "  <part id=\"section2\" flex-direction=\"column\" flex-grow=\"1\" width=\"300\"/>\n" +
             "</part>";
         
         JsonObject layout = parser.parseXmlString(xml);
@@ -227,11 +235,9 @@ public class XMLLayoutParserTest {
     
     @Test
     public void testLoadLayoutFromFile() throws IOException {
-        Path testXmlPath = Paths.get("neoforge/src/test/resources/test_layout.xml");
-        
-        if (Files.exists(testXmlPath)) {
-            String xmlContent = Files.readString(testXmlPath, StandardCharsets.UTF_8);
-            JsonObject layout = parser.parseXmlString(xmlContent);
+        try (var stream = getClass().getResourceAsStream("/test_layout.xml")) {
+            assertNotNull("Missing test_layout.xml fixture", stream);
+            JsonObject layout = parser.parseXmlStream(stream);
             
             assertNotNull("Should load and parse test layout file", layout);
             assertEquals("Should create container", "container", layout.get("type").getAsString());
@@ -245,14 +251,14 @@ public class XMLLayoutParserTest {
     public void testParseLayoutElement() {
         String xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
             "<part xmlns=\"https://syren-dev-tech.com/slml\" id=\"container\" width=\"200\" height=\"100\">\n" +
-            "  <layout>header_component</layout>\n" +
+            "  <layout>slml:ui/header_component</layout>\n" +
             "</part>";
         
         JsonObject layout = parser.parseXmlString(xml);
         
-        assertNotNull("Should parse layout element", layout);
-        // Layout element content is parsed as a reference to external file
-        // Actual file loading would happen at runtime - test verifies parsing doesn't error
+        var header = layout.getAsJsonArray("children").get(0).getAsJsonObject();
+        assertEquals("header_component", header.get("id").getAsString());
+        assertEquals("header_close_btn", header.getAsJsonArray("children").get(1).getAsJsonObject().get("id").getAsString());
     }
     
     @Test
@@ -261,65 +267,57 @@ public class XMLLayoutParserTest {
             "<part xmlns=\"https://syren-dev-tech.com/slml\" id=\"list\" width=\"300\" height=\"200\">\n" +
             "  <datasource id=\"items\" path=\"test:data/items.json\" format=\"json-array\" cache=\"true\"/>\n" +
             "  <repeated datasource=\"items\">\n" +
-            "    <layout>item_row</layout>\n" +
+            "    <layout>slml:ui/item_row</layout>\n" +
             "  </repeated>\n" +
             "</part>";
         
         JsonObject layout = parser.parseXmlString(xml);
         
-        assertNotNull("Should parse repeated element", layout);
-        // Datasource must be declared before repeated element
-    }
-    
-    @Test
-    public void testParseRepeatedWithLegacyDict() {
-        String xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
-            "<part xmlns=\"https://syren-dev-tech.com/slml\" id=\"list\" width=\"300\" height=\"200\">\n" +
-            "  <repeated dict=\"{{available_items}}\">\n" +
-            "    <layout>item_template</layout>\n" +
-            "  </repeated>\n" +
-            "</part>";
-        
-        // Set placeholder for legacy dict attribute
-        parser.setPlaceholder("available_items", "[{\"name\":\"item1\"},{\"name\":\"item2\"}]");
-        
-        JsonObject layout = parser.parseXmlString(xml);
-        
-        assertNotNull("Should parse legacy repeated with dict", layout);
+        var rows = layout.getAsJsonArray("children");
+        assertEquals(3, rows.size());
+        String[] names = {"Diamond Sword", "Iron Helmet", "Gold Ring"};
+        for (int i = 0; i < names.length; i++) {
+            var row = rows.get(i).getAsJsonObject();
+            assertEquals("item_row", row.get("id").getAsString());
+            assertEquals(names[i], row.getAsJsonArray("children").get(0).getAsJsonObject().get("text").getAsString());
+        }
     }
     
     @Test
     public void testParseComplexWithMultipleLayouts() {
         String xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
             "<part xmlns=\"https://syren-dev-tech.com/slml\" id=\"main\" " +
-            "flex=\"column\" width=\"430\" height=\"240\">\n" +
-            "  <layout>header</layout>\n" +
-            "  <part id=\"content\" flex=\"column\" flex-grow=\"1\" width=\"430\">\n" +
-            "    <datasource id=\"trades\" path=\"test:data/trades.json\"/>\n" +
+            "flex-direction=\"column\" width=\"430\" height=\"240\">\n" +
+            "  <layout>slml:ui/header_component</layout>\n" +
+            "  <part id=\"content\" flex-direction=\"column\" flex-grow=\"1\" width=\"430\">\n" +
+            "    <datasource id=\"trades\" path=\"test:data/items.json\"/>\n" +
             "    <repeated datasource=\"trades\">\n" +
-            "      <layout>trade_card</layout>\n" +
+            "      <layout>slml:ui/item_row</layout>\n" +
             "    </repeated>\n" +
             "  </part>\n" +
-            "  <layout>footer</layout>\n" +
+            "  <part id=\"footer\"/>\n" +
             "</part>";
         
         JsonObject layout = parser.parseXmlString(xml);
         
-        assertNotNull("Should parse complex layout", layout);
-        assertTrue("Should have children", layout.has("children"));
-        assertEquals("Root should be flex column", "column", 
-            layout.has("flexLayout") ? layout.getAsJsonObject("flexLayout").get("direction").getAsString() : "no-flex");
+        var children = layout.getAsJsonArray("children");
+        assertEquals(3, children.size());
+        assertEquals("header_component", children.get(0).getAsJsonObject().get("id").getAsString());
+        assertEquals(3, children.get(1).getAsJsonObject().getAsJsonArray("children").size());
+        assertEquals("footer", children.get(2).getAsJsonObject().get("id").getAsString());
+        assertEquals("column", layout.getAsJsonObject("flexLayout").get("direction").getAsString());
     }
     
     @Test
     public void testParseNestedLayoutsInContainer() {
+        parser.setPlaceholder("name", "Iron Helmet");
         String xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
             "<part xmlns=\"https://syren-dev-tech.com/slml\" id=\"outer\" width=\"300\" height=\"200\">\n" +
             "  <part id=\"inner1\" width=\"150\" height=\"100\">\n" +
-            "    <layout>inner_component_1</layout>\n" +
+            "    <layout>slml:ui/header_component</layout>\n" +
             "  </part>\n" +
             "  <part id=\"inner2\" width=\"150\" height=\"100\">\n" +
-            "    <layout>inner_component_2</layout>\n" +
+            "    <layout>slml:ui/item_template</layout>\n" +
             "  </part>\n" +
             "</part>";
         
@@ -328,6 +326,10 @@ public class XMLLayoutParserTest {
         assertTrue("Should have children", layout.has("children"));
         JsonArray children = layout.getAsJsonArray("children");
         assertEquals("Should have 2 children", 2, children.size());
+        var first = children.get(0).getAsJsonObject().getAsJsonArray("children");
+        var second = children.get(1).getAsJsonObject().getAsJsonArray("children");
+        assertEquals("header_component", first.get(0).getAsJsonObject().get("id").getAsString());
+        assertEquals("item_template", second.get(0).getAsJsonObject().get("id").getAsString());
     }
     
     @Test
@@ -403,19 +405,19 @@ public class XMLLayoutParserTest {
     public void testParseComplexWithAllElements() {
         String xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
             "<part xmlns=\"https://syren-dev-tech.com/slml\" id=\"root\" " +
-            "flex=\"column\" width=\"430\" height=\"240\">\n" +
+            "flex-direction=\"column\" width=\"430\" height=\"240\">\n" +
             "  <datasource id=\"items\" path=\"test:data/items.json\"/>\n" +
-            "  <part id=\"header\" flex=\"row\" justify-content=\"space-between\" height=\"40\">\n" +
+            "  <part id=\"header\" flex-direction=\"row\" justify-content=\"space-between\" height=\"40\">\n" +
             "    <text>Title</text>\n" +
             "    <button id=\"close_btn\">X</button>\n" +
             "  </part>\n" +
             "  <part id=\"content\" display=\"grid\" " +
             "grid-template-columns=\"1fr 2fr 1fr\" flex-grow=\"1\">\n" +
             "    <repeated datasource=\"items\">\n" +
-            "      <layout>item_card</layout>\n" +
+            "      <layout>slml:ui/item_row</layout>\n" +
             "    </repeated>\n" +
             "  </part>\n" +
-            "  <part id=\"footer\" flex=\"row\" justify-content=\"flex-end\" gap=\"10\" height=\"30\">\n" +
+            "  <part id=\"footer\" flex-direction=\"row\" justify-content=\"flex-end\" gap=\"10\" height=\"30\">\n" +
             "    <button id=\"cancel\">Cancel</button>\n" +
             "    <button id=\"ok\">OK</button>\n" +
             "  </part>\n" +
@@ -428,7 +430,9 @@ public class XMLLayoutParserTest {
         assertEquals("Root width", 430, layout.get("width").getAsInt());
         assertEquals("Root height", 240, layout.get("height").getAsInt());
         assertTrue("Should have flexLayout", layout.has("flexLayout"));
-        assertTrue("Should have children", layout.has("children"));
+        var grid = layout.getAsJsonArray("children").get(1).getAsJsonObject();
+        assertTrue(grid.has("gridLayout"));
+        assertEquals(3, grid.getAsJsonArray("children").size());
     }
     
     @Test
@@ -513,10 +517,8 @@ public class XMLLayoutParserTest {
         JsonObject layout = parser.parseXmlString(xml);
         
         assertNotNull("Should parse without errors", layout);
-        // Verify that the datasource was loaded using the placeholder value
-        // This would load from test:data/items.json
-        // Actual file doesn't exist in this test, so datasource should be null
-        // But the placeholder replacement should have happened
+        assertEquals(3, parser.getDatasource("trades").size());
+        assertEquals("Diamond Sword", parser.getDatasource("trades").get(0).getAsJsonObject().get("name").getAsString());
     }
     
     @Test

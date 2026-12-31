@@ -47,7 +47,7 @@ public class TextPlacementTest {
     public void testTextInFlexRowSpaceBetween() {
         String xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
             "<part xmlns=\"https://syren-dev-tech.com/slml\" id=\"container\" " +
-            "flex=\"row\" justify-content=\"space-between\" align-items=\"center\" " +
+            "flex-direction=\"row\" justify-content=\"space-between\" align-items=\"center\" " +
             "width=\"300\" height=\"50\" x=\"0\" y=\"0\">\n" +
             "  <text id=\"text1\" width=\"100\" height=\"20\">Start</text>\n" +
             "  <text id=\"text2\" width=\"100\" height=\"20\">End</text>\n" +
@@ -88,7 +88,7 @@ public class TextPlacementTest {
     public void testTextInFlexRowCenter() {
         String xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
             "<part xmlns=\"https://syren-dev-tech.com/slml\" id=\"container\" " +
-            "flex=\"row\" justify-content=\"center\" align-items=\"center\" " +
+            "flex-direction=\"row\" justify-content=\"center\" align-items=\"center\" " +
             "width=\"300\" height=\"50\" x=\"0\" y=\"0\">\n" +
             "  <text id=\"text1\" width=\"60\" height=\"20\">One</text>\n" +
             "  <text id=\"text2\" width=\"60\" height=\"20\">Two</text>\n" +
@@ -123,7 +123,7 @@ public class TextPlacementTest {
     public void testTextInFlexRowFlexStart() {
         String xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
             "<part xmlns=\"https://syren-dev-tech.com/slml\" id=\"container\" " +
-            "flex=\"row\" justify-content=\"flex-start\" align-items=\"center\" " +
+            "flex-direction=\"row\" justify-content=\"flex-start\" align-items=\"center\" " +
             "width=\"300\" height=\"50\" x=\"0\" y=\"0\">\n" +
             "  <text id=\"text1\" width=\"80\" height=\"20\">Left</text>\n" +
             "  <text id=\"text2\" width=\"80\" height=\"20\">Start</text>\n" +
@@ -149,7 +149,7 @@ public class TextPlacementTest {
      * Container: 200x100
      * 3 text elements, each 100px wide, 20px tall
      * 
-     * With flex="column" and align-items="center":
+     * With flex-direction="column" and align-items="center":
      * - Container width: 200px
      * - Text width: 100px
      * - Center offset: (200 - 100) / 2 = 50px
@@ -160,7 +160,7 @@ public class TextPlacementTest {
     public void testTextInFlexColumnCenter() {
         String xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
             "<part xmlns=\"https://syren-dev-tech.com/slml\" id=\"container\" " +
-            "flex=\"column\" align-items=\"center\" " +
+            "flex-direction=\"column\" align-items=\"center\" " +
             "width=\"200\" height=\"100\" x=\"0\" y=\"0\">\n" +
             "  <text id=\"text1\" width=\"100\" height=\"20\">Line 1</text>\n" +
             "  <text id=\"text2\" width=\"100\" height=\"20\">Line 2</text>\n" +
@@ -196,7 +196,7 @@ public class TextPlacementTest {
     public void testTextInFlexColumnStretch() {
         String xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
             "<part xmlns=\"https://syren-dev-tech.com/slml\" id=\"container\" " +
-            "flex=\"column\" align-items=\"stretch\" " +
+            "flex-direction=\"column\" align-items=\"stretch\" " +
             "width=\"300\" height=\"100\" x=\"0\" y=\"0\">\n" +
             "  <text id=\"text1\" height=\"20\">Stretched</text>\n" +
             "  <text id=\"text2\" height=\"20\">Full Width</text>\n" +
@@ -225,7 +225,7 @@ public class TextPlacementTest {
     public void testTextInFlexColumnSpaceBetween() {
         String xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
             "<part xmlns=\"https://syren-dev-tech.com/slml\" id=\"container\" " +
-            "flex=\"column\" justify-content=\"space-between\" " +
+            "flex-direction=\"column\" justify-content=\"space-between\" " +
             "width=\"200\" height=\"100\" x=\"0\" y=\"0\">\n" +
             "  <text id=\"text1\" width=\"100\" height=\"20\">Top</text>\n" +
             "  <text id=\"text2\" width=\"100\" height=\"20\">Middle</text>\n" +
@@ -319,7 +319,7 @@ public class TextPlacementTest {
     public void testTextWithStyling() {
         String xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
             "<part xmlns=\"https://syren-dev-tech.com/slml\" id=\"container\" " +
-            "flex=\"row\" width=\"300\" height=\"50\" x=\"0\" y=\"0\">\n" +
+            "flex-direction=\"row\" width=\"300\" height=\"50\" x=\"0\" y=\"0\">\n" +
             "  <text id=\"text1\" width=\"100\" height=\"20\" style=\"color:#FFFFFF;fontSize:14;fontWeight:bold\">Styled</text>\n" +
             "</part>";
         
@@ -341,7 +341,7 @@ public class TextPlacementTest {
     public void testTextMeasurementsInFlexRow() {
         String xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
             "<part xmlns=\"https://syren-dev-tech.com/slml\" id=\"container\" " +
-            "flex=\"row\" justify-content=\"space-between\" " +
+            "flex-direction=\"row\" justify-content=\"space-between\" " +
             "width=\"400\" height=\"100\" x=\"0\" y=\"0\">\n" +
             "  <text id=\"text1\" width=\"80\" height=\"40\">Box A</text>\n" +
             "  <text id=\"text2\" width=\"80\" height=\"40\">Box B</text>\n" +
@@ -367,7 +367,7 @@ public class TextPlacementTest {
     public void testTextMeasurementsInFlexColumn() {
         String xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
             "<part xmlns=\"https://syren-dev-tech.com/slml\" id=\"container\" " +
-            "flex=\"column\" width=\"200\" height=\"100\" x=\"0\" y=\"0\">\n" +
+            "flex-direction=\"column\" width=\"200\" height=\"100\" x=\"0\" y=\"0\">\n" +
             "  <text id=\"text1\" width=\"150\" height=\"30\">First</text>\n" +
             "  <text id=\"text2\" width=\"150\" height=\"30\">Second</text>\n" +
             "</part>";
@@ -394,7 +394,7 @@ public class TextPlacementTest {
     public void testTextWithGapInFlexRow() {
         String xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
             "<part xmlns=\"https://syren-dev-tech.com/slml\" id=\"container\" " +
-            "flex=\"row\" gap=\"10\" " +
+            "flex-direction=\"row\" gap=\"10\" " +
             "width=\"300\" height=\"50\" x=\"0\" y=\"0\">\n" +
             "  <text id=\"text1\" width=\"60\" height=\"20\">One</text>\n" +
             "  <text id=\"text2\" width=\"60\" height=\"20\">Two</text>\n" +

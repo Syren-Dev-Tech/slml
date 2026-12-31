@@ -24,8 +24,7 @@ import java.util.Map;
 import java.util.function.Function;
 
 /**
- * A custom Minecraft screen that uses SLML for layout and rendering.
- * It supports XML layouts, placeholder substitution, and custom event callbacks.
+ * A custom Minecraft screen that uses SLML for layout and rendering. It supports XML layouts, placeholder substitution, and custom event callbacks.
  */
 public class CustomScreen extends Screen {
     private static final Logger LOGGER = LoggerFactory.getLogger("SLML:CustomScreen");
@@ -39,14 +38,15 @@ public class CustomScreen extends Screen {
 
     private Function<Minecraft, Boolean> doOnClosure;
     private Function<UIBuilder, Boolean> doOnInit;
+    private boolean doDebugging = false;
 
     /**
      * Creates a new CustomScreen.
      *
-     * @param player         The player who owns this screen.
-     * @param namespace      The namespace for the layout resource.
-     * @param layout         The path to the layout XML file (relative to namespace:ui/).
-     * @param isPauseScreen  Whether the screen should pause the game.
+     * @param player The player who owns this screen.
+     * @param namespace The namespace for the layout resource.
+     * @param layout The path to the layout XML file (relative to namespace:ui/).
+     * @param isPauseScreen Whether the screen should pause the game.
      */
     public CustomScreen(Player player, String namespace, String layout, Boolean isPauseScreen) {
         super(Component.empty());
@@ -60,12 +60,16 @@ public class CustomScreen extends Screen {
     /**
      * Creates a new CustomScreen without pausing the game.
      *
-     * @param player   The player who owns this screen.
+     * @param player The player who owns this screen.
      * @param namespace The namespace for the layout resource.
-     * @param layout    The path to the layout XML file (relative to namespace:ui/).
+     * @param layout The path to the layout XML file (relative to namespace:ui/).
      */
     public CustomScreen(Player player, String namespace, String layout) {
         this(player, namespace, layout, false);
+    }
+
+    public void enableDebugging() {
+        this.doDebugging = true;
     }
 
     /**
@@ -78,8 +82,7 @@ public class CustomScreen extends Screen {
     }
 
     /**
-     * Sets a callback to be executed during screen initialization.
-     * This is called before the layout is loaded, allowing for dynamic datasource injection.
+     * Sets a callback to be executed during screen initialization. This is called before the layout is loaded, allowing for dynamic datasource injection.
      *
      * @param callback A function that takes the UIBuilder and returns true if initialization was successful.
      */
@@ -90,7 +93,7 @@ public class CustomScreen extends Screen {
     /**
      * Defines a placeholder value to be substituted in the layout.
      *
-     * @param key   The placeholder key (e.g., "userName").
+     * @param key The placeholder key (e.g., "userName").
      * @param value The value to substitute (e.g., "John Doe").
      */
     public void definePlaceholder(String key, String value) {
@@ -135,7 +138,7 @@ public class CustomScreen extends Screen {
 
             this.uiBuilder = new UIBuilder(this.font, xmlLoader.getXmlParser());
 
-            if (LOGGER.isDebugEnabled()) {
+            if (LOGGER.isDebugEnabled() && this.doDebugging) {
                 uiBuilder.getDebugger().enable();
                 uiBuilder.getDebugger().enableBoundsRendering();
             }
@@ -157,7 +160,7 @@ public class CustomScreen extends Screen {
                 uiBuilder.getRootContainer().markLayoutDirty();
             }
 
-            if (LOGGER.isDebugEnabled()) {
+            if (LOGGER.isDebugEnabled() && this.doDebugging) {
                 uiBuilder.getDebugger().verifyLayoutConsistency();
                 uiBuilder.getDebugger().logHierarchy();
             }
@@ -240,7 +243,6 @@ public class CustomScreen extends Screen {
 
     private void applyPlaceholdersRecursive(UIElement element) {
         if (element instanceof TextElement text) {
-            String elementId = element instanceof BaseUIElement ? ((BaseUIElement)element).getId() : "(unnamed)";
             String originalText = text.getText();
             String newText = originalText;
 
@@ -320,7 +322,7 @@ public class CustomScreen extends Screen {
 
     @Override
     public void onClose() {
-        LOGGER.debug("Closing screen");
+        LOGGER.trace("Closing screen");
 
         if (this.minecraft != null && this.minecraft.getConnection() != null && this.doOnClosure != null) {
             this.doOnClosure.apply(this.minecraft);

@@ -9,8 +9,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import org.w3c.dom.Element;
 
 /**
- * An element for rendering item names.
- * Minimal implementation during refactoring.
+ * An element for rendering item names. Minimal implementation during refactoring.
  */
 public class ItemNameElement extends BaseUIElement {
     private String itemId = "";

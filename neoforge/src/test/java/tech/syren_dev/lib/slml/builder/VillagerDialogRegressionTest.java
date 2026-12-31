@@ -7,16 +7,40 @@ import tech.syren_dev.lib.slml.elements.TextElement;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.ResourceLocation;
 import org.junit.Test;
+import java.io.File;
+import javax.xml.XMLConstants;
+import javax.xml.transform.stream.StreamSource;
+import javax.xml.validation.SchemaFactory;
 import static org.junit.Assert.*;
 import static org.mockito.Mockito.*;
 
 public class VillagerDialogRegressionTest {
+    // Unmodified VWAM data pack input, not a translation to the preferred attribute spelling.
+    private static final String DIALOG = "/data/slml/regression/villager_interaction_dialog.xml";
+
+    @Test
+    public void vwamDialogValidatesAgainstPublishedSchema() throws Exception {
+        try (var stream = getClass().getResourceAsStream(DIALOG)) {
+            assertNotNull(stream);
+            SchemaFactory.newInstance(XMLConstants.W3C_XML_SCHEMA_NS_URI)
+                    .newSchema(new File("schema/layout-schema.xsd"))
+                    .newValidator().validate(new StreamSource(stream));
+        }
+    }
+
     @Test
     public void vwamDialogMeasuresBeforeRenderingAndDrawsClickableVanillaButtons() throws Exception {
-        UIBuilder builder = new UIBuilder(null);
-        try (var stream = getClass().getResourceAsStream("/data/slml/regression/villager_interaction_dialog.xml")) {
+        XMLLayoutParser parser = new XMLLayoutParser();
+        parser.setPlaceholder("villager_name", "Villager");
+        parser.setPlaceholder("profession", "Farmer");
+        parser.setPlaceholder("profession_level", "Novice");
+        parser.setPlaceholder("greeting_text", "Welcome!");
+        parser.setPlaceholder("trade_disabled", false);
+        parser.setPlaceholder("services_disabled", true);
+        UIBuilder builder = new UIBuilder(null, parser);
+        try (var stream = getClass().getResourceAsStream(DIALOG)) {
             assertNotNull(stream);
-            assertTrue(builder.loadFromXml(new XMLLayoutParser().parseXmlStreamToElement(stream), 427, 240, 1));
+            assertTrue(builder.loadFromXml(parser.parseXmlStreamToElement(stream), 427, 240, 1));
         }
         var dialog = builder.getElementById("dialog_container");
         assertEquals(128, dialog.getX());
@@ -27,7 +51,10 @@ public class VillagerDialogRegressionTest {
         assertEquals(10, builder.getElementById("message").getHeight());
         TextElement title = (TextElement) builder.getElementById("villager_name_text");
         assertEquals(0xFFFFD700, title.getRenderStyle().getTextColor().intValue());
-        title.setText("Villager");
+        assertEquals("Villager", title.getText());
+        assertEquals(17, builder.getElementById("profession_text").getY());
+        assertEquals(44, builder.getElementById("message").getY());
+        assertEquals(62, builder.getElementById("button_container").getY());
         ButtonElement trade = (ButtonElement) builder.getElementById("trade_button");
         assertEquals(20, trade.getHeight());
         assertEquals(155, trade.getWidth());
@@ -37,9 +64,12 @@ public class VillagerDialogRegressionTest {
         trade.setOnClickCallback(clicked);
         GuiGraphics graphics = mock(GuiGraphics.class, withSettings().mockMaker("mock-maker-subclass"));
         builder.render(graphics, 0, 0, 0);
-        int x = dialog.getX() + builder.getElementById("button_container").getX() + trade.getX();
-        int y = dialog.getY() + builder.getElementById("button_container").getY() + trade.getY();
+        // Screen coordinates, independent of the layout engine's computed offsets.
+        int x = 136, y = 107;
         verify(graphics).blitSprite(ResourceLocation.withDefaultNamespace("widget/button"), x, y, 155, 20);
+        verify(graphics).blitSprite(ResourceLocation.withDefaultNamespace("widget/button_disabled"), x, y + 26, 155, 20);
+        verify(graphics).blitSprite(ResourceLocation.withDefaultNamespace("widget/button"), x, y + 52, 155, 20);
+        assertFalse(builder.onMouseEvent(new MouseEvent("click", x + 5, y + 31, 0)));
         assertTrue(builder.onMouseEvent(new MouseEvent("click", x + 5, y + 5, 0)));
         verify(clicked).run();
         builder.render(graphics, 0, 0, 0);

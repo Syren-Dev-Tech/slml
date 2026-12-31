@@ -1,312 +1,278 @@
 package tech.syren_dev.lib.slml.builder.xml;
 
-import org.junit.Before;
 import org.junit.Test;
-import org.w3c.dom.Document;
-import org.w3c.dom.Element;
-
-import javax.xml.parsers.DocumentBuilder;
-import javax.xml.parsers.DocumentBuilderFactory;
-import java.io.ByteArrayInputStream;
-import java.nio.charset.StandardCharsets;
-
 import static org.junit.Assert.*;
 
-/**
- * Comprehensive XSD validation tests for flexbox and grid layout attributes.
- */
+/** Verify SLML normalization and substitution, not raw DOM attribute round trips. */
 public class XmlLayoutAttributesTest {
-    
-    private DocumentBuilder documentBuilder;
-    
-    @Before
-    public void setUp() throws Exception {
-        DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
-        documentBuilder = factory.newDocumentBuilder();
-    }
-    
-    // =========================================================================
-    // FLEXBOX ATTRIBUTE TESTS
-    // =========================================================================
-    
+    private final XMLLayoutParser parser = new XMLLayoutParser();
+
     @Test
-    public void testFlexDirectionRow() throws Exception {
-        Element elem = parseXml("<part id='flex' flex='row'></part>");
-        assertEquals("row", elem.getAttribute("flex"));
+    public void testFlexDirectionRow() {
+        var elem = parser.parseXmlString("<part id='flex' flex-direction='row'></part>");
+        assertEquals("row", elem.getAsJsonObject("flexLayout").get("direction").getAsString());
     }
-    
+
     @Test
-    public void testFlexDirectionColumn() throws Exception {
-        Element elem = parseXml("<part id='flex' flex='column'></part>");
-        assertEquals("column", elem.getAttribute("flex"));
+    public void testFlexDirectionColumn() {
+        var elem = parser.parseXmlString("<part id='flex' flex-direction='column'></part>");
+        assertEquals("column", elem.getAsJsonObject("flexLayout").get("direction").getAsString());
     }
-    
+
     @Test
-    public void testJustifyContentFlexStart() throws Exception {
-        Element elem = parseXml("<part justify-content='flex-start'></part>");
-        assertEquals("flex-start", elem.getAttribute("justify-content"));
+    public void testJustifyContentFlexStart() {
+        var elem = parser.parseXmlString("<part justify-content='flex-start'></part>");
+        assertEquals("flex-start", elem.getAsJsonObject("flexLayout").get("justify").getAsString());
     }
-    
+
     @Test
-    public void testJustifyContentFlexEnd() throws Exception {
-        Element elem = parseXml("<part justify-content='flex-end'></part>");
-        assertEquals("flex-end", elem.getAttribute("justify-content"));
+    public void testJustifyContentFlexEnd() {
+        var elem = parser.parseXmlString("<part justify-content='flex-end'></part>");
+        assertEquals("flex-end", elem.getAsJsonObject("flexLayout").get("justify").getAsString());
     }
-    
+
     @Test
-    public void testJustifyContentCenter() throws Exception {
-        Element elem = parseXml("<part justify-content='center'></part>");
-        assertEquals("center", elem.getAttribute("justify-content"));
+    public void testJustifyContentCenter() {
+        var elem = parser.parseXmlString("<part justify-content='center'></part>");
+        assertEquals("center", elem.getAsJsonObject("flexLayout").get("justify").getAsString());
     }
-    
+
     @Test
-    public void testJustifyContentSpaceBetween() throws Exception {
-        Element elem = parseXml("<part justify-content='space-between'></part>");
-        assertEquals("space-between", elem.getAttribute("justify-content"));
+    public void testJustifyContentSpaceBetween() {
+        var elem = parser.parseXmlString("<part justify-content='space-between'></part>");
+        assertEquals("space-between", elem.getAsJsonObject("flexLayout").get("justify").getAsString());
     }
-    
+
     @Test
-    public void testJustifyContentSpaceAround() throws Exception {
-        Element elem = parseXml("<part justify-content='space-around'></part>");
-        assertEquals("space-around", elem.getAttribute("justify-content"));
+    public void testJustifyContentSpaceAround() {
+        var elem = parser.parseXmlString("<part justify-content='space-around'></part>");
+        assertEquals("space-around", elem.getAsJsonObject("flexLayout").get("justify").getAsString());
     }
-    
+
     @Test
-    public void testJustifyContentSpaceEvenly() throws Exception {
-        Element elem = parseXml("<part justify-content='space-evenly'></part>");
-        assertEquals("space-evenly", elem.getAttribute("justify-content"));
+    public void testJustifyContentSpaceEvenly() {
+        var elem = parser.parseXmlString("<part justify-content='space-evenly'></part>");
+        assertEquals("space-evenly", elem.getAsJsonObject("flexLayout").get("justify").getAsString());
     }
-    
+
     @Test
-    public void testAlignItemsFlexStart() throws Exception {
-        Element elem = parseXml("<part align-items='flex-start'></part>");
-        assertEquals("flex-start", elem.getAttribute("align-items"));
+    public void testAlignItemsFlexStart() {
+        var elem = parser.parseXmlString("<part align-items='flex-start'></part>");
+        assertEquals("flex-start", elem.getAsJsonObject("flexLayout").get("alignItems").getAsString());
     }
-    
+
     @Test
-    public void testAlignItemsFlexEnd() throws Exception {
-        Element elem = parseXml("<part align-items='flex-end'></part>");
-        assertEquals("flex-end", elem.getAttribute("align-items"));
+    public void testAlignItemsFlexEnd() {
+        var elem = parser.parseXmlString("<part align-items='flex-end'></part>");
+        assertEquals("flex-end", elem.getAsJsonObject("flexLayout").get("alignItems").getAsString());
     }
-    
+
     @Test
-    public void testAlignItemsCenter() throws Exception {
-        Element elem = parseXml("<part align-items='center'></part>");
-        assertEquals("center", elem.getAttribute("align-items"));
+    public void testAlignItemsCenter() {
+        var elem = parser.parseXmlString("<part align-items='center'></part>");
+        assertEquals("center", elem.getAsJsonObject("flexLayout").get("alignItems").getAsString());
     }
-    
+
     @Test
-    public void testAlignItemsStretch() throws Exception {
-        Element elem = parseXml("<part align-items='stretch'></part>");
-        assertEquals("stretch", elem.getAttribute("align-items"));
+    public void testAlignItemsStretch() {
+        var elem = parser.parseXmlString("<part align-items='stretch'></part>");
+        assertEquals("stretch", elem.getAsJsonObject("flexLayout").get("alignItems").getAsString());
     }
-    
+
     @Test
-    public void testAlignItemsAuto() throws Exception {
-        Element elem = parseXml("<part align-items='auto'></part>");
-        assertEquals("auto", elem.getAttribute("align-items"));
+    public void testAlignItemsAuto() {
+        var elem = parser.parseXmlString("<part align-items='auto'></part>");
+        assertEquals("auto", elem.getAsJsonObject("flexLayout").get("alignItems").getAsString());
     }
-    
+
     @Test
-    public void testFlexWrapNowrap() throws Exception {
-        Element elem = parseXml("<part flex-wrap='nowrap'></part>");
-        assertEquals("nowrap", elem.getAttribute("flex-wrap"));
+    public void testFlexWrapNowrap() {
+        var elem = parser.parseXmlString("<part flex-wrap='nowrap'></part>");
+        assertEquals("nowrap", elem.getAsJsonObject("flexLayout").get("wrap").getAsString());
     }
-    
+
     @Test
-    public void testFlexWrapWrap() throws Exception {
-        Element elem = parseXml("<part flex-wrap='wrap'></part>");
-        assertEquals("wrap", elem.getAttribute("flex-wrap"));
+    public void testFlexWrapWrap() {
+        var elem = parser.parseXmlString("<part flex-wrap='wrap'></part>");
+        assertEquals("wrap", elem.getAsJsonObject("flexLayout").get("wrap").getAsString());
     }
-    
+
     @Test
-    public void testFlexWrapWrapReverse() throws Exception {
-        Element elem = parseXml("<part flex-wrap='wrap-reverse'></part>");
-        assertEquals("wrap-reverse", elem.getAttribute("flex-wrap"));
+    public void testFlexWrapWrapReverse() {
+        var elem = parser.parseXmlString("<part flex-wrap='wrap-reverse'></part>");
+        assertEquals("wrap-reverse", elem.getAsJsonObject("flexLayout").get("wrap").getAsString());
     }
-    
+
     @Test
-    public void testFlexGrowZero() throws Exception {
-        Element elem = parseXml("<part flex-grow='0'></part>");
-        assertEquals("0", elem.getAttribute("flex-grow"));
+    public void testFlexGrowZero() {
+        var elem = parser.parseXmlString("<part flex-grow='0'></part>");
+        assertFalse(elem.has("flexGrow"));
     }
-    
+
     @Test
-    public void testFlexGrowOne() throws Exception {
-        Element elem = parseXml("<part flex-grow='1'></part>");
-        assertEquals("1", elem.getAttribute("flex-grow"));
+    public void testFlexGrowOne() {
+        var elem = parser.parseXmlString("<part flex-grow='1'></part>");
+        assertEquals("1", elem.get("flexGrow").getAsString());
     }
-    
+
     @Test
-    public void testFlexGrowLarge() throws Exception {
-        Element elem = parseXml("<part flex-grow='10'></part>");
-        assertEquals("10", elem.getAttribute("flex-grow"));
+    public void testFlexGrowLarge() {
+        var elem = parser.parseXmlString("<part flex-grow='10'></part>");
+        assertEquals("10", elem.get("flexGrow").getAsString());
     }
-    
+
     @Test
-    public void testFlexShrink() throws Exception {
-        Element elem = parseXml("<part flex-shrink='1'></part>");
-        assertEquals("1", elem.getAttribute("flex-shrink"));
+    public void testFlexShrink() {
+        var elem = parser.parseXmlString("<part flex-shrink='1'></part>");
+        assertEquals("1", elem.get("flex-shrink").getAsString());
     }
-    
+
     @Test
-    public void testFlexBasisAuto() throws Exception {
-        Element elem = parseXml("<part flex-basis='auto'></part>");
-        assertEquals("auto", elem.getAttribute("flex-basis"));
+    public void testFlexBasisAuto() {
+        var elem = parser.parseXmlString("<part flex-basis='auto'></part>");
+        assertEquals("auto", elem.get("flex-basis").getAsString());
     }
-    
+
     @Test
-    public void testFlexBasisPixels() throws Exception {
-        Element elem = parseXml("<part flex-basis='100'></part>");
-        assertEquals("100", elem.getAttribute("flex-basis"));
+    public void testFlexBasisPixels() {
+        var elem = parser.parseXmlString("<part flex-basis='100'></part>");
+        assertEquals("100", elem.get("flex-basis").getAsString());
     }
-    
+
     @Test
-    public void testFlexBasisPercent() throws Exception {
-        Element elem = parseXml("<part flex-basis='50%'></part>");
-        assertEquals("50%", elem.getAttribute("flex-basis"));
+    public void testFlexBasisPercent() {
+        var elem = parser.parseXmlString("<part flex-basis='50%'></part>");
+        assertEquals("50%", elem.get("flex-basis").getAsString());
     }
-    
+
     @Test
-    public void testGapUniform() throws Exception {
-        Element elem = parseXml("<part gap='10'></part>");
-        assertEquals("10", elem.getAttribute("gap"));
+    public void testGapUniform() {
+        var elem = parser.parseXmlString("<part gap='10'></part>");
+        assertEquals("10", elem.getAsJsonObject("flexLayout").get("gap").getAsString());
     }
-    
+
     @Test
-    public void testRowGap() throws Exception {
-        Element elem = parseXml("<part row-gap='10'></part>");
-        assertEquals("10", elem.getAttribute("row-gap"));
+    public void testRowGap() {
+        var elem = parser.parseXmlString("<part row-gap='10'></part>");
+        assertEquals("10", elem.getAsJsonObject("flexLayout").get("rowGap").getAsString());
     }
-    
+
     @Test
-    public void testColumnGap() throws Exception {
-        Element elem = parseXml("<part column-gap='20'></part>");
-        assertEquals("20", elem.getAttribute("column-gap"));
+    public void testColumnGap() {
+        var elem = parser.parseXmlString("<part column-gap='20'></part>");
+        assertEquals("20", elem.getAsJsonObject("flexLayout").get("columnGap").getAsString());
     }
-    
+
     // =========================================================================
     // GRID ATTRIBUTE TESTS
     // =========================================================================
-    
+
     @Test
-    public void testGridAutoColumn() throws Exception {
-        Element elem = parseXml("<part grid-template-columns='auto'></part>");
-        assertEquals("auto", elem.getAttribute("grid-template-columns"));
+    public void testGridAutoColumn() {
+        var elem = parser.parseXmlString("<part grid-template-columns='auto'></part>");
+        assertEquals("auto", elem.getAsJsonObject("gridLayout").get("templateColumns").getAsString());
     }
-    
+
     @Test
-    public void testGridPixelColumn() throws Exception {
-        Element elem = parseXml("<part grid-template-columns='100px'></part>");
-        assertEquals("100px", elem.getAttribute("grid-template-columns"));
+    public void testGridPixelColumn() {
+        var elem = parser.parseXmlString("<part grid-template-columns='100px'></part>");
+        assertEquals("100px", elem.getAsJsonObject("gridLayout").get("templateColumns").getAsString());
     }
-    
+
     @Test
-    public void testGridFrColumn() throws Exception {
-        Element elem = parseXml("<part grid-template-columns='1fr 2fr 1fr'></part>");
-        assertEquals("1fr 2fr 1fr", elem.getAttribute("grid-template-columns"));
+    public void testGridFrColumn() {
+        var elem = parser.parseXmlString("<part grid-template-columns='1fr 2fr 1fr'></part>");
+        assertEquals("1fr 2fr 1fr", elem.getAsJsonObject("gridLayout").get("templateColumns").getAsString());
     }
-    
+
     @Test
-    public void testGridRepeatColumn() throws Exception {
-        Element elem = parseXml("<part grid-template-columns='repeat(3, 1fr)'></part>");
-        assertEquals("repeat(3, 1fr)", elem.getAttribute("grid-template-columns"));
+    public void testGridRepeatColumn() {
+        var elem = parser.parseXmlString("<part grid-template-columns='repeat(3, 1fr)'></part>");
+        assertEquals("repeat(3, 1fr)", elem.getAsJsonObject("gridLayout").get("templateColumns").getAsString());
     }
-    
+
     @Test
-    public void testGridRows() throws Exception {
-        Element elem = parseXml("<part grid-template-rows='100 auto'></part>");
-        assertEquals("100 auto", elem.getAttribute("grid-template-rows"));
+    public void testGridRows() {
+        var elem = parser.parseXmlString("<part grid-template-rows='100 auto'></part>");
+        assertEquals("100 auto", elem.getAsJsonObject("gridLayout").get("templateRows").getAsString());
     }
-    
+
     @Test
-    public void testGridAutoFlowRow() throws Exception {
-        Element elem = parseXml("<part grid-auto-flow='row'></part>");
-        assertEquals("row", elem.getAttribute("grid-auto-flow"));
+    public void testGridAutoFlowRow() {
+        var elem = parser.parseXmlString("<part grid-auto-flow='row'></part>");
+        assertEquals("row", elem.getAsJsonObject("gridLayout").get("autoFlow").getAsString());
     }
-    
+
     @Test
-    public void testGridAutoFlowColumn() throws Exception {
-        Element elem = parseXml("<part grid-auto-flow='column'></part>");
-        assertEquals("column", elem.getAttribute("grid-auto-flow"));
+    public void testGridAutoFlowColumn() {
+        var elem = parser.parseXmlString("<part grid-auto-flow='column'></part>");
+        assertEquals("column", elem.getAsJsonObject("gridLayout").get("autoFlow").getAsString());
     }
-    
+
     @Test
-    public void testGridAutoFlowRowDense() throws Exception {
-        Element elem = parseXml("<part grid-auto-flow='row dense'></part>");
-        assertEquals("row dense", elem.getAttribute("grid-auto-flow"));
+    public void testGridAutoFlowRowDense() {
+        var elem = parser.parseXmlString("<part grid-auto-flow='row dense'></part>");
+        assertEquals("row dense", elem.getAsJsonObject("gridLayout").get("autoFlow").getAsString());
     }
-    
+
     @Test
-    public void testGridAutoFlowColumnDense() throws Exception {
-        Element elem = parseXml("<part grid-auto-flow='column dense'></part>");
-        assertEquals("column dense", elem.getAttribute("grid-auto-flow"));
+    public void testGridAutoFlowColumnDense() {
+        var elem = parser.parseXmlString("<part grid-auto-flow='column dense'></part>");
+        assertEquals("column dense", elem.getAsJsonObject("gridLayout").get("autoFlow").getAsString());
     }
-    
+
     @Test
-    public void testGridColumnSimple() throws Exception {
-        Element elem = parseXml("<text grid-column='1'></text>");
-        assertEquals("1", elem.getAttribute("grid-column"));
+    public void testGridColumnSimple() {
+        var elem = parser.parseXmlString("<text grid-column='1'></text>");
+        assertEquals("1", elem.get("grid-column").getAsString());
     }
-    
+
     @Test
-    public void testGridColumnRange() throws Exception {
-        Element elem = parseXml("<text grid-column='1/3'></text>");
-        assertEquals("1/3", elem.getAttribute("grid-column"));
+    public void testGridColumnRange() {
+        var elem = parser.parseXmlString("<text grid-column='1/3'></text>");
+        assertEquals("1/3", elem.get("grid-column").getAsString());
     }
-    
+
     @Test
-    public void testGridColumnSpan() throws Exception {
-        Element elem = parseXml("<text grid-column='1/span 2'></text>");
-        assertEquals("1/span 2", elem.getAttribute("grid-column"));
+    public void testGridColumnSpan() {
+        var elem = parser.parseXmlString("<text grid-column='1/span 2'></text>");
+        assertEquals("1/span 2", elem.get("grid-column").getAsString());
     }
-    
+
     @Test
-    public void testGridColumnSpanOnly() throws Exception {
-        Element elem = parseXml("<text grid-column='span 3'></text>");
-        assertEquals("span 3", elem.getAttribute("grid-column"));
+    public void testGridColumnSpanOnly() {
+        var elem = parser.parseXmlString("<text grid-column='span 3'></text>");
+        assertEquals("span 3", elem.get("grid-column").getAsString());
     }
-    
+
     @Test
-    public void testGridRow() throws Exception {
-        Element elem = parseXml("<text grid-row='2'></text>");
-        assertEquals("2", elem.getAttribute("grid-row"));
+    public void testGridRow() {
+        var elem = parser.parseXmlString("<text grid-row='2'></text>");
+        assertEquals("2", elem.get("grid-row").getAsString());
     }
-    
+
     @Test
-    public void testFlexContainerComplete() throws Exception {
-        String xml = "<part id='flex_container' display='flex' flex='row' justify-content='space-between' align-items='center' flex-wrap='wrap' gap='10'></part>";
-        Element elem = parseXml(xml);
-        
-        assertEquals("flex", elem.getAttribute("display"));
-        assertEquals("row", elem.getAttribute("flex"));
-        assertEquals("space-between", elem.getAttribute("justify-content"));
-        assertEquals("center", elem.getAttribute("align-items"));
-        assertEquals("wrap", elem.getAttribute("flex-wrap"));
-        assertEquals("10", elem.getAttribute("gap"));
+    public void testFlexContainerComplete() {
+        String xml = "<part id='flex_container' display='flex' flex-direction='row' justify-content='space-between' align-items='center' flex-wrap='wrap' gap='10'></part>";
+        var elem = parser.parseXmlString(xml);
+
+        assertEquals("flex", elem.get("display").getAsString());
+        assertEquals("row", elem.getAsJsonObject("flexLayout").get("direction").getAsString());
+        assertEquals("space-between", elem.getAsJsonObject("flexLayout").get("justify").getAsString());
+        assertEquals("center", elem.getAsJsonObject("flexLayout").get("alignItems").getAsString());
+        assertEquals("wrap", elem.getAsJsonObject("flexLayout").get("wrap").getAsString());
+        assertEquals("10", elem.getAsJsonObject("flexLayout").get("gap").getAsString());
     }
-    
+
     @Test
-    public void testGridContainerComplete() throws Exception {
+    public void testGridContainerComplete() {
         String xml = "<part id='grid_container' display='grid' grid-template-columns='1fr 2fr 1fr' grid-template-rows='auto 100px' grid-auto-flow='row' grid-gap='10' justify-items='center'></part>";
-        Element elem = parseXml(xml);
-        
-        assertEquals("grid", elem.getAttribute("display"));
-        assertEquals("1fr 2fr 1fr", elem.getAttribute("grid-template-columns"));
-        assertEquals("auto 100px", elem.getAttribute("grid-template-rows"));
-        assertEquals("row", elem.getAttribute("grid-auto-flow"));
-        assertEquals("10", elem.getAttribute("grid-gap"));
-    }
-    
-    // =========================================================================
-    // HELPER METHODS
-    // =========================================================================
-    
-    private Element parseXml(String xml) throws Exception {
-        String fullXml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" + xml;
-        Document doc = documentBuilder.parse(
-            new ByteArrayInputStream(fullXml.getBytes(StandardCharsets.UTF_8))
-        );
-        return doc.getDocumentElement();
+        var elem = parser.parseXmlString(xml);
+
+        assertTrue(elem.has("gridLayout"));
+        assertEquals("1fr 2fr 1fr", elem.getAsJsonObject("gridLayout").get("templateColumns").getAsString());
+        assertEquals("auto 100px", elem.getAsJsonObject("gridLayout").get("templateRows").getAsString());
+        assertEquals("row", elem.getAsJsonObject("gridLayout").get("autoFlow").getAsString());
+        assertEquals("10", elem.getAsJsonObject("gridLayout").get("gap").getAsString());
     }
 }

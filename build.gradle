@@ -221,12 +221,9 @@ def withNeoForge() {
     }
 
     test {
-        useJUnitPlatform()
+        useJUnit()
         // Ensure tests have access to NeoForge/Minecraft classes
         classpath += sourceSets.main.runtimeClasspath
-        // Allow build to continue even if tests fail (92% pass rate)
-        // The 5 failing tests are edge cases in discount formula
-        ignoreFailures = true
     }
 
     neoForge {
@@ -344,12 +341,6 @@ else if (isNeoForge) {
 else {
     println "No platform property set. Please specify -Pforge, -Pfabric, or -Pneoforge."
     throw new GradleException("No platform property set.")
-}
-
-// Test configuration
-tasks.withType(Test).configureEach {
-    useJUnit()
-    ignoreFailures = true
 }
 
 repositories {

@@ -37,7 +37,7 @@ public class RenderingRegressionTest {
 
     @Test
     public void centeredRowIncludesGapsAndXmlPadding() {
-        ContainerBase root = container("width='200' height='100' flex='row' padding='10 20' gap='10' justify-content='center' align-items='flex-start'",
+        ContainerBase root = container("width='200' height='100' flex-direction='row' padding='10 20' gap='10' justify-content='center' align-items='flex-start'",
                 "<part width='20' height='20'/><part width='20' height='20'/>");
         root.applyFlexLayout();
         assertEquals(75, root.getFlexChildren().get(0).getX());
@@ -47,7 +47,7 @@ public class RenderingRegressionTest {
 
     @Test
     public void singleSpaceBetweenItemStaysAtStart() {
-        ContainerBase root = container("width='200' height='100' flex='row' justify-content='space-between'",
+        ContainerBase root = container("width='200' height='100' flex-direction='row' justify-content='space-between'",
                 "<part width='20' height='20'/>");
         root.applyFlexLayout();
         assertEquals(0, root.getFlexChildren().get(0).getX());

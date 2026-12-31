@@ -40,7 +40,7 @@ public class ContainerBase extends BaseUIElement {
     private int maxScrollY;
     private int contentHeight;
     private static final int SCROLL_SPEED = 10;
-    
+
     // Computed dimensions for flex layout (resolved from Dimension objects)
     // These are the actual int pixel values used by the flex layout system
     private int computedWidth = 0;
@@ -49,8 +49,7 @@ public class ContainerBase extends BaseUIElement {
     private int computedY = 0;
 
     /**
-     * Resolve and cache computed dimensions from Dimension objects.
-     * Call this whenever dimensions might have changed.
+     * Resolve and cache computed dimensions from Dimension objects. Call this whenever dimensions might have changed.
      */
     public void updateComputedDimensions() {
         // Store current dimensions as computed values
@@ -68,8 +67,7 @@ public class ContainerBase extends BaseUIElement {
     }
 
     /**
-     * Get the computed width for flex layout use.
-     * This is the actual width after auto-sizing calculations.
+     * Get the computed width for flex layout use. This is the actual width after auto-sizing calculations.
      */
     @Override
     public int getWidth() {
@@ -86,8 +84,7 @@ public class ContainerBase extends BaseUIElement {
     }
 
     /**
-     * Get the computed height for flex layout use.
-     * This is the actual height after auto-sizing calculations.
+     * Get the computed height for flex layout use. This is the actual height after auto-sizing calculations.
      */
     public int getComputedHeight() {
         return getHeight();
@@ -181,8 +178,11 @@ public class ContainerBase extends BaseUIElement {
      * Create a ContainerElement from an XML element. Expected XML child elements: flexLayout, gridLayout, flexChildren
      */
     public static ContainerBase fromXml(Element xmlElement, Font font) {
+        if (xmlElement == xmlElement.getOwnerDocument().getDocumentElement()) {
+            tech.syren_dev.lib.slml.builder.xml.StyleSheet.apply(xmlElement);
+        }
         ContainerBase container = createContainerWithDimensions(xmlElement);
-        LOGGER.debug("Creating container: x={} y={} w={} h={}", container.x, container.y, container.width, container.height);
+        LOGGER.trace("Creating container: x={} y={} w={} h={}", container.x, container.y, container.width, container.height);
 
         container.scrollable = "auto".equals(xmlElement.getAttribute("overflow")) || "scroll".equals(xmlElement.getAttribute("overflow"));
         parseContainerId(xmlElement, container);
@@ -208,7 +208,7 @@ public class ContainerBase extends BaseUIElement {
         String id = xmlElement.getAttribute(Constants.PROP_ID);
         if (!id.isEmpty()) {
             container.setId(id);
-            LOGGER.debug("Container ID set: {}", id);
+            LOGGER.trace("Container ID set: {}", id);
         }
     }
 
@@ -223,7 +223,7 @@ public class ContainerBase extends BaseUIElement {
             try {
                 int flexGrow = Integer.parseInt(flexGrowStr);
                 container.setFlexGrow(flexGrow);
-                LOGGER.debug(logMsg, flexGrow);
+                LOGGER.trace(logMsg, flexGrow);
             } catch (NumberFormatException e) {
                 LOGGER.warn("Failed to parse {}: {}", attrName, flexGrowStr);
             }
@@ -235,7 +235,7 @@ public class ContainerBase extends BaseUIElement {
         if (!styleStr.isEmpty()) {
             RenderStyle style = RenderStyle.fromString(styleStr);
             container.setRenderStyle(style);
-            LOGGER.debug("Container renderStyle parsed");
+            LOGGER.trace("Container renderStyle parsed");
         }
     }
 
@@ -243,7 +243,7 @@ public class ContainerBase extends BaseUIElement {
         Element flexLayoutElem = getFirstChildElementByName(xmlElement, "flexLayout");
         if (flexLayoutElem != null) {
             container.flexLayout = parseFlexLayoutFromXml(flexLayoutElem);
-            LOGGER.debug("Container flexLayout loaded: direction={}, gap={}", container.flexLayout.direction, container.flexLayout.gap);
+            LOGGER.trace("Container flexLayout loaded: direction={}, gap={}", container.flexLayout.direction, container.flexLayout.gap);
         } else {
             parseFlexLayoutAttributes(xmlElement, container);
         }
@@ -264,26 +264,17 @@ public class ContainerBase extends BaseUIElement {
     }
 
     private static void parseFlexDirection(Element xmlElement, ContainerBase container) {
-        String flexDir = xmlElement.getAttribute(Constants.PROP_FLEX_DIRECTION);
-        if (flexDir.isEmpty()) {
-            flexDir = xmlElement.getAttribute(Constants.PROP_FLEX);
-        }
+        String flexDir = XMLLayoutParser.flexDirection(xmlElement);
         container.flexLayout.direction = Constants.FlexDirectionValue.fromString(flexDir);
     }
 
     private static void parseJustifyContent(Element xmlElement, ContainerBase container) {
         String justify = xmlElement.getAttribute(Constants.PROP_JUSTIFY_CONTENT);
-        if (justify.isEmpty()) {
-            justify = xmlElement.getAttribute("justify");
-        }
         container.flexLayout.justify = Constants.JustifyContentValue.fromString(justify);
     }
 
     private static void parseAlignItems(Element xmlElement, ContainerBase container) {
         String alignItems = xmlElement.getAttribute(Constants.PROP_ALIGN_ITEMS);
-        if (alignItems.isEmpty()) {
-            alignItems = xmlElement.getAttribute(Constants.PROP_ALIGN);
-        }
         container.flexLayout.alignItems = Constants.AlignItemsValue.fromString(alignItems);
     }
 
@@ -311,7 +302,7 @@ public class ContainerBase extends BaseUIElement {
                 int gapValue = Integer.parseInt(gapStr);
                 setGapField(container.flexLayout, fieldName, gapValue);
                 if (logMsg != null) {
-                    LOGGER.debug(logMsg, gapValue);
+                    LOGGER.trace(logMsg, gapValue);
                 }
             } catch (NumberFormatException e) {
                 LOGGER.warn("Failed to parse {}: {}", attrName, gapStr);
@@ -373,9 +364,7 @@ public class ContainerBase extends BaseUIElement {
                     container.flexLayout.paddingBottom = Integer.parseInt(parts[2]);
                     container.flexLayout.paddingLeft = Integer.parseInt(parts[3]);
                 }
-                LOGGER.debug("Container padding from style: top={}, right={}, bottom={}, left={}", 
-                    container.flexLayout.paddingTop, container.flexLayout.paddingRight, 
-                    container.flexLayout.paddingBottom, container.flexLayout.paddingLeft);
+                LOGGER.trace("Container padding from style: top={}, right={}, bottom={}, left={}", container.flexLayout.paddingTop, container.flexLayout.paddingRight, container.flexLayout.paddingBottom, container.flexLayout.paddingLeft);
             } catch (NumberFormatException e) {
                 LOGGER.warn("Failed to parse padding value from style: {}", paddingValue);
             }
@@ -386,13 +375,13 @@ public class ContainerBase extends BaseUIElement {
         Element gridLayoutElem = getFirstChildElementByName(xmlElement, "gridLayout");
         if (gridLayoutElem != null) {
             container.gridLayout = GridLayoutConfig.fromXml(gridLayoutElem);
-            LOGGER.debug("Container gridLayout loaded: columns={}, rows={}", container.gridLayout.getTemplateColumns(), container.gridLayout.getTemplateRows());
+            LOGGER.trace("Container gridLayout loaded: columns={}, rows={}", container.gridLayout.getTemplateColumns(), container.gridLayout.getTemplateRows());
         }
     }
 
     private static void loadContainerChildren(Element xmlElement, Font font, ContainerBase container) {
         NodeList childNodes = xmlElement.getChildNodes();
-        LOGGER.debug("Found {} child nodes", childNodes.getLength());
+        LOGGER.trace("Found {} child nodes", childNodes.getLength());
 
         int childCount = 0;
         for (int i = 0; i < childNodes.getLength(); i++) {
@@ -403,7 +392,7 @@ public class ContainerBase extends BaseUIElement {
             }
         }
 
-        LOGGER.debug("Successfully loaded {} child elements", childCount);
+        LOGGER.trace("Successfully loaded {} child elements", childCount);
     }
 
     private static boolean processContainerChild(Element childElem, Font font, ContainerBase container) {
@@ -411,13 +400,13 @@ public class ContainerBase extends BaseUIElement {
         Constants.ElementTag tag = Constants.ElementTag.fromString(tagName);
 
         if (Constants.ElementTag.isStructural(tag)) {
-            LOGGER.debug("Skipping special element: {}", tagName);
+            LOGGER.trace("Skipping special element: {}", tagName);
             return false;
         }
 
         UIElement child = UIElementFactory.createElementFromXml(childElem, font);
         if (child == null) {
-            LOGGER.debug("Skipped non-renderable element: {} (this is normal for templates)", childElem.getTagName());
+            LOGGER.trace("Skipped non-renderable element: {} (this is normal for templates)", childElem.getTagName());
             return false;
         }
 
@@ -456,7 +445,12 @@ public class ContainerBase extends BaseUIElement {
      * @return The parsed container element
      */
     public static ContainerBase fromXml(Element xmlElement, Font font, XMLLayoutParser xmlParser) {
-        // Load base container first
+        // Resolve values before typed attributes and label measurements are parsed.
+        if (xmlParser != null && !xmlParser.getPlaceholders().isEmpty()) {
+            xmlElement = (Element) xmlElement.cloneNode(true);
+            tech.syren_dev.lib.slml.builder.xml.StyleSheet.apply(xmlElement);
+            substituteXmlAttributePlaceholders(xmlElement, convertPlaceholdersToStrings(xmlParser));
+        }
         ContainerBase container = fromXml(xmlElement, font);
 
         if (container == null) {
@@ -470,7 +464,7 @@ public class ContainerBase extends BaseUIElement {
                 processRepeatedElementsRecursive(xmlElement, font, xmlParser, container);
                 // CRITICAL: After adding repeated children, mark all containers as dirty to recalculate flex layout
                 markAllContainersDirty(container);
-                LOGGER.debug("Marked all containers dirty after processing repeated elements");
+                LOGGER.trace("Marked all containers dirty after processing repeated elements");
             } catch (Exception e) {
                 LOGGER.error("Error processing special elements (<repeated>/<layout>): {}", e.getMessage());
             }
@@ -480,13 +474,12 @@ public class ContainerBase extends BaseUIElement {
     }
 
     /**
-     * Recursively mark all containers as layout-dirty to force flex layout recalculation.
-     * This is needed after adding repeated elements so parent containers can recalculate with the new children.
+     * Recursively mark all containers as layout-dirty to force flex layout recalculation. This is needed after adding repeated elements so parent containers can recalculate with the new children.
      */
     private static void markAllContainersDirty(BaseUIElement element) {
         if (element instanceof ContainerBase container) {
             int childCount = container.getFlexChildren().size();
-            LOGGER.debug("Marking container '{}' as dirty (has {} children)", container.getId() != null ? container.getId() : "unnamed", childCount);
+            LOGGER.trace("Marking container '{}' as dirty (has {} children)", container.getId() != null ? container.getId() : "unnamed", childCount);
             container.markLayoutDirty("processRepeatedElements");
             for (UIElement child : container.getFlexChildren()) {
                 if (child instanceof BaseUIElement baseChild) {
@@ -517,12 +510,12 @@ public class ContainerBase extends BaseUIElement {
 
         switch (tag) {
             case Constants.ElementTag.REPEATED: {
-                LOGGER.info("Processing <repeated> element");
+                LOGGER.debug("Processing <repeated> element");
                 processRepeatedElement(childElem, font, xmlParser, container);
                 break;
             }
             case Constants.ElementTag.LAYOUT: {
-                LOGGER.info("Processing <layout> element");
+                LOGGER.debug("Processing <layout> element");
                 processLayoutElement(childElem, font, xmlParser, container);
                 break;
             }
@@ -546,7 +539,7 @@ public class ContainerBase extends BaseUIElement {
 
         ContainerBase childContainer = findChildContainerById(container, childId);
         if (childContainer != null) {
-            LOGGER.info("Recursing into child container '{}' to process its <repeated> elements", childId);
+            LOGGER.debug("Recursing into child container '{}' to process its <repeated> elements", childId);
             processRepeatedElementsRecursive(childElem, font, xmlParser, childContainer);
         }
     }
@@ -580,7 +573,7 @@ public class ContainerBase extends BaseUIElement {
             return;
         }
 
-        LOGGER.info("Expanding <repeated> with datasource '{}' containing {} items", datasourceId, datasource.size());
+        LOGGER.debug("Expanding <repeated> with datasource '{}' containing {} items", datasourceId, datasource.size());
         expandRepeatedItems(repeatedElem, font, xmlParser, container, datasource);
     }
 
@@ -592,7 +585,7 @@ public class ContainerBase extends BaseUIElement {
             LOGGER.warn("<repeated> element has no datasource attribute");
             return false;
         }
-        LOGGER.info("Processing <repeated> element with datasource='{}'", datasourceId);
+        LOGGER.debug("Processing <repeated> element with datasource='{}'", datasourceId);
         return true;
     }
 
@@ -607,7 +600,7 @@ public class ContainerBase extends BaseUIElement {
         }
 
         if (datasource.size() == 0) {
-            LOGGER.info("Datasource '{}' is empty, no items to repeat", datasourceId);
+            LOGGER.debug("Datasource '{}' is empty, no items to repeat", datasourceId);
             return false;
         }
 
@@ -675,7 +668,7 @@ public class ContainerBase extends BaseUIElement {
         UIElement layoutElement = loadLayoutForRepeatedItem(layoutRef, font, xmlParser, itemElement);
         if (layoutElement != null) {
             addRepeatedChildToContainer(container, layoutElement, childElem);
-            LOGGER.debug("Added repeated item from layout '{}' (item {})", layoutRef, itemIdx);
+            LOGGER.trace("Added repeated item from layout '{}' (item {})", layoutRef, itemIdx);
         }
     }
 
@@ -705,7 +698,7 @@ public class ContainerBase extends BaseUIElement {
                 com.google.gson.JsonElement value = itemObj.get(key);
                 if (value != null && value.isJsonPrimitive()) {
                     String strValue = value.getAsString();
-                    LOGGER.debug("  Item placeholder: {} = {}", key, strValue);
+                    LOGGER.trace("  Item placeholder: {} = {}", key, strValue);
                 }
             }
         }
@@ -730,14 +723,14 @@ public class ContainerBase extends BaseUIElement {
             return;
         }
 
-        LOGGER.debug("Processing single <layout> element: {}", layoutRef);
+        LOGGER.trace("Processing single <layout> element: {}", layoutRef);
         UIElement layoutElement = loadLayoutElement(layoutRef, font, xmlParser);
         if (layoutElement != null) {
             // Allow flex/grid layout to auto-position this child if no x/y specified
             boolean autoX = container.flexLayout != null && layoutElem.getAttribute("x").isEmpty();
             boolean autoY = container.flexLayout != null && layoutElem.getAttribute("y").isEmpty();
             container.addChild(layoutElement, autoX, autoY);
-            LOGGER.debug("Added layout element from '{}'", layoutRef);
+            LOGGER.trace("Added layout element from '{}'", layoutRef);
         }
     }
 
@@ -746,7 +739,7 @@ public class ContainerBase extends BaseUIElement {
      */
     private static UIElement loadLayoutElement(String layoutRef, Font font, XMLLayoutParser xmlParser) {
         try {
-            LOGGER.debug("Loading layout element: {}", layoutRef);
+            LOGGER.trace("Loading layout element: {}", layoutRef);
 
             org.w3c.dom.Element layoutElem = xmlParser.loadLayoutElement(layoutRef);
             if (layoutElem == null) {
@@ -754,8 +747,9 @@ public class ContainerBase extends BaseUIElement {
                 return null;
             }
 
+            substituteXmlAttributePlaceholders(layoutElem, convertPlaceholdersToStrings(xmlParser));
             UIElement element = UIElementFactory.createElementFromXml(layoutElem, font);
-            LOGGER.debug("Loaded layout element from reference: {}", layoutRef);
+            LOGGER.trace("Loaded layout element from reference: {}", layoutRef);
             return element;
         } catch (Exception e) {
             LOGGER.error("Error loading layout element '{}': {}", layoutRef, e.getMessage());
@@ -764,11 +758,11 @@ public class ContainerBase extends BaseUIElement {
     }
 
     /**
-     * Load a layout file and create UIElements from it, applying datasource item placeholders. Supports both namespace:path format and legacy format.
+     * Load a layout file and create UIElements from it, applying datasource item placeholders.
      */
     private static UIElement loadLayoutForRepeatedItem(String layoutRef, Font font, XMLLayoutParser xmlParser, com.google.gson.JsonElement itemElement) {
         try {
-            LOGGER.debug("Loading layout '{}' for repeated item", layoutRef);
+            LOGGER.trace("Loading layout '{}' for repeated item", layoutRef);
 
             String resourcePath = parseLayoutReference(layoutRef);
             if (resourcePath == null) {
@@ -822,7 +816,7 @@ public class ContainerBase extends BaseUIElement {
             if (value != null && value.isJsonPrimitive()) {
                 String strValue = value.getAsString();
                 itemParser.setPlaceholder(key, strValue);
-                LOGGER.debug("Placeholder for item: {} = {}", key, strValue);
+                LOGGER.trace("Placeholder for item: {} = {}", key, strValue);
             }
         }
     }
@@ -837,24 +831,24 @@ public class ContainerBase extends BaseUIElement {
             }
         }
 
-        LOGGER.info("Before placeholder substitution in XML");
-        LOGGER.info("  Placeholders available: {}", stringPlaceholders.keySet());
+        LOGGER.debug("Before placeholder substitution in XML");
+        LOGGER.debug("  Placeholders available: {}", stringPlaceholders.keySet());
 
         return stringPlaceholders;
     }
 
     private static UIElement createAndProcessElement(org.w3c.dom.Element layoutElem, Font font, java.util.Map<String, String> stringPlaceholders, String resourcePath) {
-        LOGGER.info("After placeholder substitution in XML");
-        LOGGER.info("Creating UI element from parsed layout");
+        LOGGER.debug("After placeholder substitution in XML");
+        LOGGER.debug("Creating UI element from parsed layout");
 
         UIElement element = UIElementFactory.createElementFromXml(layoutElem, font);
-        LOGGER.info("  Result: {}", element != null ? element.getClass().getSimpleName() : "null");
+        LOGGER.debug("  Result: {}", element != null ? element.getClass().getSimpleName() : "null");
 
         if (element != null) {
             applyPlaceholdersToElement(element, stringPlaceholders);
         }
 
-        LOGGER.debug("Loaded repeated layout element from: {}", resourcePath);
+        LOGGER.trace("Loaded repeated layout element from: {}", resourcePath);
         return element;
     }
 
@@ -862,8 +856,9 @@ public class ContainerBase extends BaseUIElement {
      * Recursively substitute placeholders in XML element attributes. Replaces {{key}} patterns in attribute values with actual values.
      */
     private static void substituteXmlAttributePlaceholders(Element elem, java.util.Map<String, String> placeholders) {
-        LOGGER.info("substituteXmlAttributePlaceholders: processing element {}", elem.getTagName());
-        LOGGER.info("  Available placeholders: {}", placeholders.keySet());
+        // Rows are resolved later with their own values overriding screen defaults.
+        if (placeholders.isEmpty() || "repeated".equals(elem.getTagName()))
+            return;
 
         // Replace placeholders in all attributes of this element
         org.w3c.dom.NamedNodeMap attrs = elem.getAttributes();
@@ -872,23 +867,17 @@ public class ContainerBase extends BaseUIElement {
             String value = attr.getValue();
             String substituted = value;
 
-            LOGGER.info("  Attribute {}: original value='{}'", attr.getName(), value);
-
             // Replace all {{key}} patterns with their values
             for (java.util.Map.Entry<String, String> entry : placeholders.entrySet()) {
                 String pattern = "{{" + entry.getKey() + "}}";
                 if (value.contains(pattern)) {
                     substituted = substituted.replace(pattern, entry.getValue());
-                    LOGGER.info("    Found pattern {} -> replacing with {}", pattern, entry.getValue());
                 }
             }
 
             // If value changed, update the attribute
             if (!substituted.equals(value)) {
                 attr.setValue(substituted);
-                LOGGER.info("    UPDATED: {} -> {}", value, substituted);
-            } else {
-                LOGGER.info("    No substitution needed");
             }
         }
 
@@ -899,7 +888,8 @@ public class ContainerBase extends BaseUIElement {
                 substituteXmlAttributePlaceholders(childElem, placeholders);
             } else if (children.item(i).getNodeType() == org.w3c.dom.Node.TEXT_NODE || children.item(i).getNodeType() == org.w3c.dom.Node.CDATA_SECTION_NODE) {
                 String text = children.item(i).getNodeValue();
-                for (var entry : placeholders.entrySet()) text = text.replace("{{" + entry.getKey() + "}}", entry.getValue());
+                for (var entry : placeholders.entrySet())
+                    text = text.replace("{{" + entry.getKey() + "}}", entry.getValue());
                 children.item(i).setNodeValue(text);
             }
         }
@@ -913,9 +903,10 @@ public class ContainerBase extends BaseUIElement {
             String text = textElem.getText();
             if (text != null) {
                 // Apply the row's values, independently of the screen's placeholders.
-                for (var entry : placeholders.entrySet()) text = text.replace("{{" + entry.getKey() + "}}", entry.getValue());
+                for (var entry : placeholders.entrySet())
+                    text = text.replace("{{" + entry.getKey() + "}}", entry.getValue());
                 textElem.setText(text);
-                LOGGER.debug("Text element: {}", text);
+                LOGGER.trace("Text element: {}", text);
             }
         } else if (element instanceof ContainerBase containerElem && containerElem.flexChildren != null) {
             for (UIElement child : containerElem.flexChildren) {
@@ -1069,10 +1060,9 @@ public class ContainerBase extends BaseUIElement {
 
         int computedWidth = shouldAutoSizeWidth ? computeWidth(isRow) : currentWidth;
         int computedHeight = shouldAutoSizeHeight ? computeHeight(isRow) : currentHeight;
-        
+
         if (containerId.contains("trade")) {
-            LOGGER.debug("  [TRADE AUTOSIZE] Container [{}]: isRow={} width: {} -> {} (shouldAutoSize={}), height: {} -> {} (shouldAutoSize={})", 
-                containerId, isRow, currentWidth, computedWidth, shouldAutoSizeWidth, currentHeight, computedHeight, shouldAutoSizeHeight);
+            LOGGER.trace("  [TRADE AUTOSIZE] Container [{}]: isRow={} width: {} -> {} (shouldAutoSize={}), height: {} -> {} (shouldAutoSize={})", containerId, isRow, currentWidth, computedWidth, shouldAutoSizeWidth, currentHeight, computedHeight, shouldAutoSizeHeight);
         }
 
         LOGGER.trace("autoSizeContainer [{}]: computed {}x{}", containerId, computedWidth, computedHeight);
@@ -1167,16 +1157,14 @@ public class ContainerBase extends BaseUIElement {
     private int computeHeightForRow(int baseHeight) {
         String containerId = getId() != null ? getId() : "(unnamed)";
         if (containerId.contains("trade")) {
-            LOGGER.debug("  [TRADE HEIGHT] Container [{}]: computeHeightForRow starting with baseHeight={}, isRowWrapEnabled={}, getComputedWidth={}", 
-                containerId, baseHeight, isRowWrapEnabled(), getComputedWidth());
+            LOGGER.trace("  [TRADE HEIGHT] Container [{}]: computeHeightForRow starting with baseHeight={}, isRowWrapEnabled={}, getComputedWidth={}", containerId, baseHeight, isRowWrapEnabled(), getComputedWidth());
         }
-        
+
         if (isRowWrapEnabled() && getComputedWidth() > 0) {
             int wrappedHeight = computeWrappedRowContentHeight();
             int totalHeight = baseHeight + wrappedHeight;
             if (containerId.contains("trade")) {
-                LOGGER.debug("  [TRADE HEIGHT] Container [{}]: using wrapped height calculation: base={} + wrapped={} = {}", 
-                    containerId, baseHeight, wrappedHeight, totalHeight);
+                LOGGER.trace("  [TRADE HEIGHT] Container [{}]: using wrapped height calculation: base={} + wrapped={} = {}", containerId, baseHeight, wrappedHeight, totalHeight);
             }
             return totalHeight;
         }
@@ -1197,7 +1185,7 @@ public class ContainerBase extends BaseUIElement {
             }
         }
         if (containerId.contains("trade")) {
-            LOGGER.debug("  [TRADE HEIGHT] Container [{}]: using non-wrapped height: {}", containerId, maxHeight);
+            LOGGER.trace("  [TRADE HEIGHT] Container [{}]: using non-wrapped height: {}", containerId, maxHeight);
         }
         return maxHeight;
     }
@@ -1207,7 +1195,7 @@ public class ContainerBase extends BaseUIElement {
         int innerWidth = Math.max(0, getComputedWidth() - flexLayout.paddingLeft - flexLayout.paddingRight);
         if (innerWidth <= 0) {
             if (containerId.contains("trade")) {
-                LOGGER.debug("  [TRADE WRAP] Container [{}]: innerWidth <= 0 ({}), returning 0", containerId, innerWidth);
+                LOGGER.trace("  [TRADE WRAP] Container [{}]: innerWidth <= 0 ({}), returning 0", containerId, innerWidth);
             }
             return 0;
         }
@@ -1228,11 +1216,9 @@ public class ContainerBase extends BaseUIElement {
             int childHeight = getChildHeightForLayout(child);
             int childOuterWidth = Math.max(0, childWidth) + margin.getLeft() + margin.getRight();
             int childOuterHeight = Math.max(0, childHeight) + margin.getTop() + margin.getBottom();
-            
+
             if (containerId.contains("trade")) {
-                LOGGER.debug("  [TRADE WRAP] Container [{}]: child [{}] width={} height={} (outer: {}x{})", 
-                    containerId, child instanceof BaseUIElement ? ((BaseUIElement)child).getId() : "?", 
-                    childWidth, childHeight, childOuterWidth, childOuterHeight);
+                LOGGER.trace("  [TRADE WRAP] Container [{}]: child [{}] width={} height={} (outer: {}x{})", containerId, child instanceof BaseUIElement ? ((BaseUIElement) child).getId() : "?", childWidth, childHeight, childOuterWidth, childOuterHeight);
             }
 
             boolean lineHasItems = lineWidth > 0;
@@ -1261,10 +1247,9 @@ public class ContainerBase extends BaseUIElement {
         if (lineCount > 1) {
             totalContentHeight += getCrossAxisGap() * (lineCount - 1);
         }
-        
+
         if (containerId.contains("trade")) {
-            LOGGER.debug("  [TRADE WRAP] Container [{}]: computed wrapped height {} (lines={}, innerWidth={})", 
-                containerId, totalContentHeight, lineCount, innerWidth);
+            LOGGER.trace("  [TRADE WRAP] Container [{}]: computed wrapped height {} (lines={}, innerWidth={})", containerId, totalContentHeight, lineCount, innerWidth);
         }
 
         return totalContentHeight;
@@ -1314,7 +1299,7 @@ public class ContainerBase extends BaseUIElement {
 
             // Skip flex-grow children - they expand to fill space
             if (child instanceof BaseUIElement baseElement && baseElement.getFlexGrow() > 0) {
-                LOGGER.debug("Skipping flex-grow child [{}] in height calculation", baseElement.getId());
+                LOGGER.trace("Skipping flex-grow child [{}] in height calculation", baseElement.getId());
                 continue;
             }
 
@@ -1371,10 +1356,10 @@ public class ContainerBase extends BaseUIElement {
                 computedHeight = Math.max(computedHeight, renderStyle.getMinHeight());
             }
         }
-        
+
         int currentComputedWidth = getComputedWidth();
         int currentComputedHeight = getComputedHeight();
-        
+
         if (computedWidth != currentComputedWidth || computedHeight != currentComputedHeight) {
             // CRITICAL: Update ONLY the computed values, NOT the original Dimension objects
             // The original Dimensions must stay as "auto" so that subsequent render calls
@@ -1502,14 +1487,32 @@ public class ContainerBase extends BaseUIElement {
         }
 
         // Resolve percentages before measuring wrapped content, not during positioning.
+        boolean hasWrappedLabels = false;
+        boolean hasGrowingLabel = false;
         for (UIElement child : flexChildren) {
             Dimension[] declared = declaredSizes.get(child);
             if (declared != null && child instanceof BaseUIElement base) {
                 Dimension w = declared[0].isPercentage() ? Dimension.parse(declared[0].resolve(Math.max(0, getWidth() - getPadding().getLeft() - getPadding().getRight()))) : base.getWidthDimension();
                 Dimension h = declared[1].isPercentage() ? Dimension.parse(declared[1].resolve(Math.max(0, getHeight() - getPadding().getTop() - getPadding().getBottom()))) : base.getHeightDimension();
-                if (declared[0].isPercentage() || declared[1].isPercentage()) base.setSize(w, h);
+                if (declared[0].isPercentage() || declared[1].isPercentage())
+                    base.setSize(w, h);
             }
-            ensureChildDimensionsComputed(child);
+            if (child instanceof LabelElement label && label.wrapsText()) {
+                hasWrappedLabels = true;
+                hasGrowingLabel |= label.getFlexGrow() > 0;
+                int limit = availableLabelWidth() - label.getMargin().getHorizontal();
+                var flags = childFlowFlags.get(child);
+                if (flags != null && !flags.autoX)
+                    limit -= Math.max(0, label.getX());
+                label.measureWithin(limit, declared == null ? label.getWidthDimension() : declared[0]);
+            } else {
+                ensureChildDimensionsComputed(child);
+            }
+        }
+        boolean isRow = flexLayout.direction == Constants.FlexDirectionValue.ROW;
+        List<UIElement> participatingChildren = collectParticipatingChildren(isRow);
+        if (hasWrappedLabels && isRow && !isRowWrapEnabled()) {
+            fitRowLabels(participatingChildren);
         }
         autoSizeContainer();
 
@@ -1518,9 +1521,6 @@ public class ContainerBase extends BaseUIElement {
         int innerWidth = Math.max(0, getComputedWidth() - flexLayout.paddingLeft - flexLayout.paddingRight);
         int innerHeight = Math.max(0, getComputedHeight() - flexLayout.paddingTop - flexLayout.paddingBottom);
 
-        boolean isRow = flexLayout.direction == Constants.FlexDirectionValue.ROW;
-
-        List<UIElement> participatingChildren = collectParticipatingChildren(isRow);
         if (participatingChildren.isEmpty()) {
             return;
         }
@@ -1535,10 +1535,18 @@ public class ContainerBase extends BaseUIElement {
         }
 
         distributeMainAxisSpace(participatingChildren, isRow, isRow ? innerWidth : innerHeight);
+        if (hasGrowingLabel && isRow) {
+            for (UIElement child : participatingChildren) {
+                if (child instanceof LabelElement label && label.wrapsText() && label.getFlexGrow() > 0) {
+                    label.measureLabelHeight();
+                }
+            }
+            autoSizeContainer();
+            innerHeight = Math.max(0, getComputedHeight() - flexLayout.paddingTop - flexLayout.paddingBottom);
+        }
         int totalChildSize = calculateTotalChildSize(participatingChildren, isRow);
         int numChildren = participatingChildren.size();
-        int availableSpace = (isRow ? innerWidth : innerHeight) - totalChildSize
-                - Math.max(0, numChildren - 1) * getMainAxisGap();
+        int availableSpace = (isRow ? innerWidth : innerHeight) - totalChildSize - Math.max(0, numChildren - 1) * getMainAxisGap();
         int startPos = isRow ? innerX : innerY;
 
         FlowLayoutState state = new FlowLayoutState(startPos, availableSpace, numChildren, getMainAxisGap());
@@ -1547,15 +1555,52 @@ public class ContainerBase extends BaseUIElement {
         positionChildren(participatingChildren, isRow, innerX, innerY, innerWidth, innerHeight, state);
     }
 
+    // Auto-sized containers must not use their previous intrinsic width as a permanent constraint.
+    private int availableLabelWidth() {
+        int width = getWidth();
+        if (getWidthDimension().isAuto()) {
+            width = parent instanceof ContainerBase container ? container.availableLabelWidth() - getMargin().getHorizontal() : Integer.MAX_VALUE;
+        }
+        return Math.max(0, width - getPadding().getHorizontal());
+    }
+
+    // Reserve fixed siblings and gaps, then shrink wrapping labels in proportion to their preferred widths.
+    private void fitRowLabels(List<UIElement> children) {
+        int remaining = availableLabelWidth() - Math.max(0, children.size() - 1) * getMainAxisGap();
+        int requested = 0;
+        for (UIElement child : children) {
+            if (child instanceof BaseUIElement base)
+                remaining -= base.getMargin().getHorizontal();
+            if (child instanceof LabelElement label && label.wrapsText())
+                requested += label.getWidth();
+            else
+                remaining -= child.getWidth();
+        }
+        if (requested <= remaining || requested == 0)
+            return;
+        for (UIElement child : children) {
+            if (child instanceof LabelElement label && label.wrapsText() && label.getWidth() > 0) {
+                int width = (int) ((long) Math.max(0, remaining) * label.getWidth() / requested);
+                requested -= label.getWidth();
+                remaining -= width;
+                label.measureWithin(width, Dimension.parse(width));
+            }
+        }
+    }
+
     private void distributeMainAxisSpace(List<UIElement> children, boolean row, int available) {
         int used = Math.max(0, children.size() - 1) * getMainAxisGap();
         int totalGrow = 0;
         Map<BaseUIElement, Integer> bases = new IdentityHashMap<>();
         for (UIElement child : children) {
-            if (!(child instanceof BaseUIElement base)) continue;
+            if (!(child instanceof BaseUIElement base))
+                continue;
             Dimension[] declared = declaredSizes.get(child);
             Dimension basis = declared == null ? (row ? base.getWidthDimension() : base.getHeightDimension()) : declared[row ? 0 : 1];
-            if (!"auto".equals(base.getFlexBasis())) basis = Dimension.parse(base.getFlexBasis());
+            if (row && base instanceof LabelElement label && label.wrapsText())
+                basis = label.getWidthDimension();
+            if (!"auto".equals(base.getFlexBasis()))
+                basis = Dimension.parse(base.getFlexBasis());
             int size = basis.isAuto() ? (row ? child.getWidth() : child.getHeight()) : basis.resolve(available);
             // overflow:auto has an automatic minimum of zero on its main axis.
             bases.put(base, size);
@@ -1565,7 +1610,8 @@ public class ContainerBase extends BaseUIElement {
         int free = Math.max(0, available - used);
         for (var entry : bases.entrySet()) {
             BaseUIElement child = entry.getKey();
-            if (child.getFlexGrow() == 0 || totalGrow == 0) continue;
+            if (child.getFlexGrow() == 0 || totalGrow == 0)
+                continue;
             int size = entry.getValue() + (int) ((long) free * child.getFlexGrow() / totalGrow);
             child.setSize(row ? Dimension.parse(size) : child.getWidthDimension(), row ? child.getHeightDimension() : Dimension.parse(size));
         }
@@ -2243,12 +2289,12 @@ public class ContainerBase extends BaseUIElement {
     public BaseUIElement addChild(BaseUIElement child) {
         // Call parent implementation to handle layout dirty flag and tree updates
         super.addChild(child);
-        
+
         // Also add to flex layout tracking
         flexChildren.add(child);
         childFlowFlags.put(child, new ChildFlowFlags(false, false));
-        LOGGER.debug("Added child to container: {} (BaseUIElement, autoX=false, autoY=false)", child.getClass().getSimpleName());
-        
+        LOGGER.trace("Added child to container: {} (BaseUIElement, autoX=false, autoY=false)", child.getClass().getSimpleName());
+
         return child;
     }
 
@@ -2259,46 +2305,53 @@ public class ContainerBase extends BaseUIElement {
     public void addChild(UIElement child, boolean autoX, boolean autoY) {
         // Add to flex children list
         flexChildren.add(child);
-        if (child instanceof BaseUIElement base) declaredSizes.put(child, new Dimension[]{base.getWidthDimension(), base.getHeightDimension()});
+        if (child instanceof BaseUIElement base)
+            declaredSizes.put(child, new Dimension[] {base.getWidthDimension(), base.getHeightDimension()});
         childFlowFlags.put(child, new ChildFlowFlags(autoX, autoY));
-        
+
         // If it's a BaseUIElement, also add to the layout system's children list
         if (child instanceof BaseUIElement baseElement) {
             // Call parent's implementation to track in BaseUIElement.children
             super.addChild(baseElement);
         }
-        
-        LOGGER.debug("Added child to container: {} (autoX={}, autoY={})", child.getClass().getSimpleName(), autoX, autoY);
+
+        LOGGER.trace("Added child to container: {} (autoX={}, autoY={})", child.getClass().getSimpleName(), autoX, autoY);
     }
 
     public void removeChild(UIElement child) {
         // Remove from flex flexChildren
         flexChildren.remove(child);
         childFlowFlags.remove(child);
-        
+
         // If it's a BaseUIElement, also remove from layout system's flexChildren
         if (child instanceof BaseUIElement baseElement) {
             flexChildren.remove(baseElement);
             // Mark layout dirty (parent implementation handles tree updates)
             markLayoutDirty("removeChild");
         }
-        
-        LOGGER.debug("Removed child from container: {}", child.getClass().getSimpleName());
+
+        LOGGER.trace("Removed child from container: {}", child.getClass().getSimpleName());
         applyFlowLayout();
         updateContentHeight();
     }
 
     /**
      * Get the list of flex layout children (the actual rendered children).
+     *
      * @return The list of UIElements that are rendered in this container
      */
     public List<UIElement> getFlexChildren() {
         return flexChildren;
     }
 
-    public int getScrollY() { return scrollY; }
+    public int getScrollY() {
+        return scrollY;
+    }
 
-    public int getMaxScrollY() { updateContentHeight(); return maxScrollY; }
+    public int getMaxScrollY() {
+        updateContentHeight();
+        return maxScrollY;
+    }
 
     private void updateContentHeight() {
         contentHeight = 0;
@@ -2310,9 +2363,7 @@ public class ContainerBase extends BaseUIElement {
     }
 
     /**
-     * Dimension resolution - called when parent dimensions change.
-     * TODO: This needs to be reimplemented to work with the new layout system.
-     * For now, we just mark layout as dirty to trigger recalculation.
+     * Dimension resolution - called when parent dimensions change. TODO: This needs to be reimplemented to work with the new layout system. For now, we just mark layout as dirty to trigger recalculation.
      */
     public void setParentDimensions(int parentWidth, int parentHeight) {
         LOGGER.trace("Container.setParentDimensions: parent={}x{}", parentWidth, parentHeight);
@@ -2325,7 +2376,7 @@ public class ContainerBase extends BaseUIElement {
     @Override
     public void setSize(int width, int height) {
         if (getComputedWidth() != getComputedWidth() || getComputedHeight() != height) {
-            LOGGER.debug("Container size changed from {}x{} to {}x{}", getComputedWidth(), getComputedHeight(), width, height);
+            LOGGER.trace("Container size changed from {}x{} to {}x{}", getComputedWidth(), getComputedHeight(), width, height);
         }
         super.setSize(width, height);
         // Mark layout dirty to recalculate children positioning
@@ -2358,14 +2409,14 @@ public class ContainerBase extends BaseUIElement {
         int mouseY = (int) event.getClientY();
 
         if (!isMouseInside(mouseX, mouseY)) {
-            LOGGER.info("Container {} - mouse ({},{}) outside container bounds (bounds: ({},{})-({},{}))", containerId, mouseX, mouseY, getX(), getY(), getX() + getComputedWidth(), getY() + getComputedHeight());
+            LOGGER.debug("Container {} - mouse ({},{}) outside container bounds (bounds: ({},{})-({},{}))", containerId, mouseX, mouseY, getX(), getY(), getX() + getComputedWidth(), getY() + getComputedHeight());
             return false;
         }
 
-        LOGGER.info("Container {} - mouse ({},{}) inside, checking {} children", containerId, mouseX, mouseY, flexChildren.size());
+        LOGGER.debug("Container {} - mouse ({},{}) inside, checking {} children", containerId, mouseX, mouseY, flexChildren.size());
 
-        if (scrollable && (mouseX < getX() + getPadding().getLeft() || mouseX >= getX() + getWidth() - getPadding().getRight()
-                || mouseY < getY() + getPadding().getTop() || mouseY >= getY() + getHeight() - getPadding().getBottom())) return false;
+        if (scrollable && (mouseX < getX() + getPadding().getLeft() || mouseX >= getX() + getWidth() - getPadding().getRight() || mouseY < getY() + getPadding().getTop() || mouseY >= getY() + getHeight() - getPadding().getBottom()))
+            return false;
         return checkChildrenForMouseEvent(event, containerId);
     }
 
@@ -2378,7 +2429,7 @@ public class ContainerBase extends BaseUIElement {
             }
         }
 
-        LOGGER.info("Container {} - no children matched click", containerId);
+        LOGGER.debug("Container {} - no children matched click", containerId);
         return false;
     }
 
@@ -2392,7 +2443,7 @@ public class ContainerBase extends BaseUIElement {
         int childHeight = getChildHeightForLayout(child);
         if (!isChildVisibleInViewport(adjustedChildY, childHeight)) {
             String childId = getChildId(child);
-            LOGGER.info("Container {} - child {} not visible in viewport (adjustedY={}, scrollY={})", containerId, childId, adjustedChildY, scrollY);
+            LOGGER.debug("Container {} - child {} not visible in viewport (adjustedY={}, scrollY={})", containerId, childId, adjustedChildY, scrollY);
             return false;
         }
 
@@ -2404,14 +2455,14 @@ public class ContainerBase extends BaseUIElement {
         if (!isMouseInChild(mouseX, mouseY, childScreenX, childScreenY, child)) {
             String childId = getChildId(child);
             int childWidth = getChildWidthForLayout(child);
-            LOGGER.info("Container {} - child {} not under mouse (mouse at screen ({},{}), child screen bounds: ({},{})-({},{}))", containerId, childId, (int) mouseX, (int) mouseY, childScreenX, childScreenY, childScreenX + childWidth, childScreenY + childHeight);
+            LOGGER.debug("Container {} - child {} not under mouse (mouse at screen ({},{}), child screen bounds: ({},{})-({},{}))", containerId, childId, (int) mouseX, (int) mouseY, childScreenX, childScreenY, childScreenX + childWidth, childScreenY + childHeight);
             return false;
         }
 
         String childId = getChildId(child);
         double childX = mouseX - childScreenX + child.getX();
         double childY = mouseY - childScreenY + child.getY();
-        LOGGER.info("Container {} - child {} ({},{}) matches mouse, delegating with child-relative coords ({},{})", containerId, childId, childScreenX, childScreenY, (int) childX, (int) childY);
+        LOGGER.debug("Container {} - child {} ({},{}) matches mouse, delegating with child-relative coords ({},{})", containerId, childId, childScreenX, childScreenY, (int) childX, (int) childY);
 
         // Create new event with child-relative coordinates
         MouseEvent childEvent = new MouseEvent(event.getType(), childX, childY, event.getButton());
@@ -2440,9 +2491,8 @@ public class ContainerBase extends BaseUIElement {
 
         for (int i = flexChildren.size() - 1; i >= 0; i--) {
             UIElement child = flexChildren.get(i);
-            if (child instanceof UIEventTarget target && target.onScrollEvent(new ScrollEvent(
-                    event.getClientX() - getX(), event.getClientY() - getY() + scrollY,
-                    event.getDeltaX(), event.getDeltaY()))) return true;
+            if (child instanceof UIEventTarget target && target.onScrollEvent(new ScrollEvent(event.getClientX() - getX(), event.getClientY() - getY() + scrollY, event.getDeltaX(), event.getDeltaY())))
+                return true;
         }
         updateContentHeight();
         int previous = scrollY;
@@ -2474,21 +2524,17 @@ public class ContainerBase extends BaseUIElement {
     }
 
     /**
-     * Recursively ensures all descendants have their computed dimensions calculated.
-     * This is critical for auto-sized containers to work properly:
-     * - Text elements get their heights from font
-     * - Container children calculate their auto dimensions based on their children
-     * - Parent can then use these dimensions for layout and visibility checks
+     * Recursively ensures all descendants have their computed dimensions calculated. This is critical for auto-sized containers to work properly: - Text elements get their heights from font - Container children calculate their auto dimensions based on their children - Parent can then use these dimensions for layout and visibility checks
      */
     private void ensureChildDimensionsComputed(UIElement child) {
         if (child instanceof BaseUIElement baseChild) {
             String childId = baseChild.getId();
             baseChild.updateComputedDimensions();
-            
+
             if (childId != null && childId.contains("trade")) {
-                LOGGER.debug("  [TRADE ENSURE] Child [{}]: updateComputedDimensions called", childId);
+                LOGGER.trace("  [TRADE ENSURE] Child [{}]: updateComputedDimensions called", childId);
             }
-            
+
             // Recursively ensure children of this child are also computed
             if (child instanceof ContainerBase containerChild) {
                 containerChild.applyFlowLayout();
@@ -2498,33 +2544,27 @@ public class ContainerBase extends BaseUIElement {
     }
 
     /**
-     * Get the height to use for layout calculations.
-     * For ContainerBase with auto-sizing, returns computed height.
-     * For other elements, returns regular height.
+     * Get the height to use for layout calculations. For ContainerBase with auto-sizing, returns computed height. For other elements, returns regular height.
      */
     private int getChildHeightForLayout(UIElement child) {
         if (child instanceof ContainerBase) {
-            return ((ContainerBase)child).getComputedHeight();
+            return ((ContainerBase) child).getComputedHeight();
         }
         return child.getHeight();
     }
 
     /**
-     * Get the width to use for layout calculations.
-     * For ContainerBase with auto-sizing, returns computed width.
-     * For other elements, returns regular width.
+     * Get the width to use for layout calculations. For ContainerBase with auto-sizing, returns computed width. For other elements, returns regular width.
      */
     private int getChildWidthForLayout(UIElement child) {
         if (child instanceof ContainerBase) {
-            return ((ContainerBase)child).getComputedWidth();
+            return ((ContainerBase) child).getComputedWidth();
         }
         return child.getWidth();
     }
 
     /**
-     * Sets the position of a child element during flex layout calculations.
-     * CRITICAL: Uses setPositionDirect for BaseUIElement to avoid marking layout dirty.
-     * When elements change position during layout, we don't want to trigger another layout cycle.
+     * Sets the position of a child element during flex layout calculations. CRITICAL: Uses setPositionDirect for BaseUIElement to avoid marking layout dirty. When elements change position during layout, we don't want to trigger another layout cycle.
      */
     private void positionChildInLayout(UIElement child, int x, int y) {
         if (child instanceof BaseUIElement base) {
@@ -2533,6 +2573,7 @@ public class ContainerBase extends BaseUIElement {
             child.setPosition(x, y);
         }
     }
+
     private boolean isChildVisibleInViewport(int adjustedChildY, int childHeight) {
         return adjustedChildY + childHeight > 0 && adjustedChildY < getComputedHeight();
     }
@@ -2559,17 +2600,15 @@ public class ContainerBase extends BaseUIElement {
         if (isChildVisible(child, adjustedChildY)) {
             renderVisibleChild(child, graphics, mouseX, mouseY, partialTick, containerId, adjustedChildY);
         } else {
-            LOGGER.trace("Container {} - child {} ({}) NOT VISIBLE: y={}, adjustedY={}, height={}, computedHeight={}", 
-                containerId, childId, child.getClass().getSimpleName(), child.getY(), adjustedChildY, childHeight, getComputedHeight());
+            LOGGER.trace("Container {} - child {} ({}) NOT VISIBLE: y={}, adjustedY={}, height={}, computedHeight={}", containerId, childId, child.getClass().getSimpleName(), child.getY(), adjustedChildY, childHeight, getComputedHeight());
         }
     }
 
     private boolean isChildVisible(UIElement child, int adjustedChildY) {
         // Use computed height if available (for ContainerBase with flex layout)
         // Otherwise fall back to getHeight()
-        int childHeight = (child instanceof ContainerBase) ? 
-            ((ContainerBase)child).getComputedHeight() : child.getHeight();
-        
+        int childHeight = (child instanceof ContainerBase) ? ((ContainerBase) child).getComputedHeight() : child.getHeight();
+
         // Child is visible if:
         // 1. Bottom edge is below top of container (adjustedChildY + height > 0)
         // 2. Top edge is above bottom of container (adjustedChildY < container height)
@@ -2624,9 +2663,9 @@ public class ContainerBase extends BaseUIElement {
             if (flexLayout != null) {
                 // Calculate layout on first render (layoutDirty starts true) or when explicitly marked dirty
                 if (layoutDirty) {
-                    LOGGER.debug("=== FlexLayout Applied === for container {} (reason: {})", containerId, layoutDirtyReason);
+                    LOGGER.trace("=== FlexLayout Applied === for container {} (reason: {})", containerId, layoutDirtyReason);
                     if (containerId.contains("trade")) {
-                        LOGGER.debug("  [TRADE LAYOUT] Container [{}] has {} flex children before layout", containerId, flexChildren.size());
+                        LOGGER.trace("  [TRADE LAYOUT] Container [{}] has {} flex children before layout", containerId, flexChildren.size());
                     }
                     // CRITICAL: Recursively update and auto-size all descendants
                     // This ensures all computed dimensions are available for layout and visibility checks
@@ -2638,7 +2677,7 @@ public class ContainerBase extends BaseUIElement {
                     // Apply flex layout before rendering
                     applyFlowLayout();
                     if (containerId.contains("trade")) {
-                        LOGGER.debug("  [TRADE LAYOUT] Container [{}] computed size: {}x{}", containerId, getComputedWidth(), getComputedHeight());
+                        LOGGER.trace("  [TRADE LAYOUT] Container [{}] computed size: {}x{}", containerId, getComputedWidth(), getComputedHeight());
                     }
                     // Mark layout as clean after applying
                     layoutDirty = false;
@@ -2649,12 +2688,14 @@ public class ContainerBase extends BaseUIElement {
             renderBackgroundAndBorder(graphics);
 
             updateContentHeight();
-            if (scrollable) graphics.enableScissor(getX() + getPadding().getLeft(), getY() + getPadding().getTop(),
-                    getX() + getWidth() - getPadding().getRight(), getY() + getHeight() - getPadding().getBottom());
+            if (scrollable)
+                graphics.enableScissor(getX() + getPadding().getLeft(), getY() + getPadding().getTop(), getX() + getWidth() - getPadding().getRight(), getY() + getHeight() - getPadding().getBottom());
             try {
-                for (UIElement child : flexChildren) renderChild(child, graphics, mouseX, mouseY, partialTick, containerId);
+                for (UIElement child : flexChildren)
+                    renderChild(child, graphics, mouseX, mouseY, partialTick, containerId);
             } finally {
-                if (scrollable) graphics.disableScissor();
+                if (scrollable)
+                    graphics.disableScissor();
             }
         } catch (Exception e) {
             LOGGER.error("Error rendering container", e);
@@ -2662,8 +2703,7 @@ public class ContainerBase extends BaseUIElement {
     }
 
     /**
-     * Render background color and border for this container.
-     * Uses styles from renderStyle (backgroundColor, borderColor, borderWidth).
+     * Render background color and border for this container. Uses styles from renderStyle (backgroundColor, borderColor, borderWidth).
      */
     protected void renderBackgroundAndBorder(GuiGraphics graphics) {
         RenderStyle style = getRenderStyle();

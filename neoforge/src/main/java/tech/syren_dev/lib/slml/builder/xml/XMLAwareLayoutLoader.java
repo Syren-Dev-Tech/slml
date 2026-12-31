@@ -8,7 +8,7 @@ import java.io.InputStream;
 import java.util.Map;
 
 /**
- * Layout loader for SLML UI system. Supports XML format with optional JSON format for backward compatibility.
+ * Loads SLML XML layouts from runtime or packaged resources.
  */
 public class XMLAwareLayoutLoader {
     private static final Logger LOGGER = LoggerFactory.getLogger("SLML:XMLAwareLayoutLoader");

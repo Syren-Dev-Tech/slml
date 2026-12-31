@@ -90,14 +90,14 @@ public class GridLayoutEngine {
      * @return GridLayoutResult containing final positions and sizes
      */
     public GridLayoutResult layout(List<UIElement> items, int containerWidth, int containerHeight) {
-        LOGGER.debug("GridLayoutEngine.layout: items={}, containerSize={}x{}", items.size(), containerWidth, containerHeight);
+        LOGGER.trace("GridLayoutEngine.layout: items={}, containerSize={}x{}", items.size(), containerWidth, containerHeight);
 
         // Step 1: Compute track sizes
         computedColumnSizes = columnDefinition.computePixelSizes(containerWidth, gapColumn);
         computedRowSizes = rowDefinition.computePixelSizes(containerHeight, gapRow);
 
-        LOGGER.debug("Computed columns: {} tracks, {}px total", computedColumnSizes.length, sum(computedColumnSizes));
-        LOGGER.debug("Computed rows: {} tracks, {}px total", computedRowSizes.length, sum(computedRowSizes));
+        LOGGER.trace("Computed columns: {} tracks, {}px total", computedColumnSizes.length, sum(computedColumnSizes));
+        LOGGER.trace("Computed rows: {} tracks, {}px total", computedRowSizes.length, sum(computedRowSizes));
 
         // Step 2: Create grid
         createGrid(computedColumnSizes.length, computedRowSizes.length);
@@ -112,7 +112,7 @@ public class GridLayoutEngine {
         GridLayoutResult result = new GridLayoutResult();
         positionItems(result);
 
-        LOGGER.debug("Grid layout complete: {} items positioned", items.size());
+        LOGGER.trace("Grid layout complete: {} items positioned", items.size());
         return result;
     }
 
@@ -149,7 +149,7 @@ public class GridLayoutEngine {
         }
 
         fillExplicitArea(item, rowStart, rowEnd, colStart, colEnd);
-        LOGGER.debug("Placed item at grid[{}:{}, {}:{}]", rowStart, rowEnd, colStart, colEnd);
+        LOGGER.trace("Placed item at grid[{}:{}, {}:{}]", rowStart, rowEnd, colStart, colEnd);
     }
 
     private void fillExplicitArea(UIElement item, int rowStart, int rowEnd, int colStart, int colEnd) {
@@ -224,7 +224,7 @@ public class GridLayoutEngine {
         cell.columnStart = col;
         cell.columnEnd = col + 1;
 
-        LOGGER.debug("Auto-placed item at grid[{}, {}]", row, col);
+        LOGGER.trace("Auto-placed item at grid[{}, {}]", row, col);
     }
 
     private void positionItems(GridLayoutResult result) {
@@ -249,7 +249,7 @@ public class GridLayoutEngine {
                 // Apply item alignment within cell
                 applyItemAlignment(item, cellX, cellY, cellWidth, cellHeight);
 
-                LOGGER.debug("Positioned item at ({}, {}) size {}x{}", cellX, cellY, cellWidth, cellHeight);
+                LOGGER.trace("Positioned item at ({}, {}) size {}x{}", cellX, cellY, cellWidth, cellHeight);
 
                 result.addPosition(item, cellX, cellY, cellWidth, cellHeight);
             }

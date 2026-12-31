@@ -30,7 +30,7 @@ public class ContainerAutoSizingTest {
      */
     @Test
     public void testContainerWithoutHeightDefaultsToAuto() throws Exception {
-        String xml = "<part id='header' width='100%' flex='row'>" + "<text width='48%'>Label 1</text>" + "<text width='48%'>Label 2</text>" + "</part>";
+        String xml = "<part id='header' width='100%' flex-direction='row'>" + "<text width='48%'>Label 1</text>" + "<text width='48%'>Label 2</text>" + "</part>";
         Element elem = parseXml(xml);
 
         // Parse container dimensions
@@ -48,7 +48,7 @@ public class ContainerAutoSizingTest {
      */
     @Test
     public void testContainerWithoutWidthDefaultsToAuto() throws Exception {
-        String xml = "<part id='sidebar' height='240' flex='column'></part>";
+        String xml = "<part id='sidebar' height='240' flex-direction='column'></part>";
         Element elem = parseXml(xml);
 
         Dimension[] dims = DimensionParser.parseAllDimensionsFromXmlWithAutoDefaults(elem, 0, 0);
@@ -116,7 +116,7 @@ public class ContainerAutoSizingTest {
     @Test
     public void testVillagerScreenHeaderAutoSizing() throws Exception {
         // This is the exact structure from the logs that was generating warnings
-        String xml = "<part id='header' width='100%' flex='row'>" + "<text id='name' width='48%' text='{{villager_name}}'></text>" + "<text id='prof' width='48%' text='{{profession}}'></text>" + "</part>";
+        String xml = "<part id='header' width='100%' flex-direction='row'>" + "<text id='name' width='48%' text='{{villager_name}}'></text>" + "<text id='prof' width='48%' text='{{profession}}'></text>" + "</part>";
         Element elem = parseXml(xml);
 
         Dimension[] dims = DimensionParser.parseAllDimensionsFromXmlWithAutoDefaults(elem, 0, 0);

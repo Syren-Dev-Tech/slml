@@ -3,9 +3,10 @@
 > Documentation in this project was made using a local LLM, meaning it's likely incorrect at times, and might be a bit wordy.
 > I'm sorry in advance; it takes way too long to design, develop, and test this code.
 > Documentation on top of that, besides inline comments, is low on the priority list.
-> 
+>
 > At some point in the future, these docs may be updated manually.
 > They have been, however, manually reviewed for accuracy of implementation examples.
+> I try and keep them as up-to-date as possible.
 
 SLML (Screen Layout Markup Language) is a Minecraft modding library designed to simplify the creation of complex, dynamic user interfaces. Instead of hardcoding UI elements in Java, SLML allows developers to define their layouts in XML files, providing a much more intuitive and flexible workflow.
 
@@ -15,6 +16,24 @@ SLML (Screen Layout Markup Language) is a Minecraft modding library designed to 
 * **Dynamic Placeholders:** Easily inject dynamic data (like player names, item counts, etc.) into your UI using the `{{placeholder}}` syntax.
 * **Powerful UI Builder:** A robust Java API for managing and interacting with your UI elements.
 * **NeoForge Compatible:** Built specifically for modern Minecraft modding environments.
+
+## Quick Start
+
+New to SLML? Start with our **[Getting Started Guide](docs/GETTING_STARTED.md)**!
+
+## Usage Examples
+
+### Styling a Furnace or Crafting Screen
+
+Learn how to create styled furnace and crafting interfaces with animations and progress tracking:
+
+- **[Furnace Styling Example](docs/USAGE_FURNACE_STYLING.md)** - Complete example with XML, styling, and Java integration
+
+### Text Wrapping
+
+Handle text that exceeds available width:
+
+- **[Text Wrapping Guide](docs/USAGE_TEXT_WRAPPING.md)** - Word and character wrapping examples
 
 ## Documentation
 
@@ -56,17 +75,6 @@ These properties are shared across multiple elements:
 - **[Datasource API Reference](docs/DATASOURCE_API_REFERENCE.md)** - Complete datasource API documentation
 - **[Item Scaling Feature](docs/ITEM_SCALING_FEATURE.md)** - Scale items in UI
 - **[Item Tooltip Feature](docs/ITEM_TOOLTIP_FEATURE.md)** - Display item tooltips
-
-## Getting Started
-
-New to SLML? Start with our **[Getting Started Guide](docs/GETTING_STARTED.md)**, which includes:
-- Complete XML layout example (Trading Window)
-- Corresponding JSON data file
-- Full Java implementation code
-- Common patterns and best practices
-- Next steps for further development
-
-The guide walks you through creating a fully functional trading window UI with dynamic content loaded from JSON data.
 
 ## Using SLML from GitHub Packages
 

@@ -29,7 +29,7 @@ public class LayoutPositioningTest {
     public void testParseFlexRow() {
         String xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
             "<part xmlns=\"https://syren-dev-tech.com/slml\" id=\"flexrow\" " +
-            "flex=\"row\" justify-content=\"space-between\" align-items=\"center\" " +
+            "flex-direction=\"row\" justify-content=\"space-between\" align-items=\"center\" " +
             "width=\"300\" height=\"40\"/>";
         
         JsonObject layout = parser.parseXmlString(xml);
@@ -42,7 +42,7 @@ public class LayoutPositioningTest {
     public void testFlexRowWithGrow() {
         String xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
             "<part xmlns=\"https://syren-dev-tech.com/slml\" id=\"container\" " +
-            "flex=\"row\" align-items=\"center\" " +
+            "flex-direction=\"row\" align-items=\"center\" " +
             "width=\"430\" height=\"30\" x=\"0\" y=\"0\">\n" +
             "  <button id=\"btn1\" width=\"50\" height=\"20\">Start</button>\n" +
             "  <button id=\"btn2\" width=\"50\" height=\"20\" flex-grow=\"1\">Grow</button>\n" +
@@ -61,7 +61,7 @@ public class LayoutPositioningTest {
     public void testFlexColumnCentered() {
         String xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
             "<part xmlns=\"https://syren-dev-tech.com/slml\" id=\"container\" " +
-            "flex=\"column\" align-items=\"center\" gap=\"5\" " +
+            "flex-direction=\"column\" align-items=\"center\" gap=\"5\" " +
             "width=\"200\" height=\"100\" x=\"0\" y=\"30\">\n" +
             "  <text id=\"text1\" width=\"100\" height=\"20\">Line 1</text>\n" +
             "  <text id=\"text2\" width=\"100\" height=\"20\">Line 2</text>\n" +
@@ -83,7 +83,7 @@ public class LayoutPositioningTest {
     public void testFlexColumnStretch() {
         String xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
             "<part xmlns=\"https://syren-dev-tech.com/slml\" id=\"container\" " +
-            "flex=\"column\" align-items=\"stretch\" gap=\"50\" " +
+            "flex-direction=\"column\" align-items=\"stretch\" gap=\"50\" " +
             "width=\"300\" height=\"150\" x=\"0\" y=\"0\">\n" +
             "  <part id=\"item1\" height=\"50\"/>\n" +
             "  <part id=\"item2\" height=\"50\"/>\n" +
@@ -176,8 +176,8 @@ public class LayoutPositioningTest {
     public void testNestedFlexLayout() {
         String xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
             "<part xmlns=\"https://syren-dev-tech.com/slml\" id=\"outer\" " +
-            "flex=\"row\" gap=\"10\" width=\"430\" height=\"60\" x=\"0\" y=\"0\">\n" +
-            "  <part id=\"left\" flex=\"column\" gap=\"5\" width=\"200\" height=\"60\">\n" +
+            "flex-direction=\"row\" gap=\"10\" width=\"430\" height=\"60\" x=\"0\" y=\"0\">\n" +
+            "  <part id=\"left\" flex-direction=\"column\" gap=\"5\" width=\"200\" height=\"60\">\n" +
             "    <text id=\"text1\" width=\"200\" height=\"20\">Label</text>\n" +
             "    <text id=\"text2\" width=\"200\" height=\"20\">Value</text>\n" +
             "  </part>\n" +
@@ -196,9 +196,9 @@ public class LayoutPositioningTest {
     public void testFullScreenLayout() {
         String xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
             "<part xmlns=\"https://syren-dev-tech.com/slml\" id=\"screen\" " +
-            "flex=\"column\" width=\"430\" height=\"240\" x=\"0\" y=\"0\">\n" +
-            "  <part id=\"header\" flex=\"row\" height=\"40\"/>\n" +
-            "  <part id=\"content\" flex=\"column\" height=\"160\"/>\n" +
+            "flex-direction=\"column\" width=\"430\" height=\"240\" x=\"0\" y=\"0\">\n" +
+            "  <part id=\"header\" flex-direction=\"row\" height=\"40\"/>\n" +
+            "  <part id=\"content\" flex-direction=\"column\" height=\"160\"/>\n" +
             "  <part id=\"footer\" height=\"40\"/>\n" +
             "</part>";
         

@@ -61,7 +61,8 @@ public class UIElementFactory {
                 case Constants.ElementTag.TEXT -> TextElement.fromXml(xmlElement, font);
                 case Constants.ElementTag.BUTTON -> ButtonElement.fromXml(xmlElement, font);
                 case Constants.ElementTag.TEXTURE -> TextureElement.fromXml(xmlElement);
-                case Constants.ElementTag.ITEM -> ItemElement.fromXml(xmlElement);
+                case ITEM, SLOT -> ItemElement.fromXml(xmlElement);
+                case PROGRESS, SHAPE -> new tech.syren_dev.lib.slml.elements.ProgressElement(xmlElement, tag == Constants.ElementTag.SHAPE);
                 case Constants.ElementTag.ITEM_NAME -> ItemNameElement.fromXml(xmlElement, font);
                 case Constants.ElementTag.CONTAINER -> xmlParser != null ? ContainerBase.fromXml(xmlElement, font, xmlParser) : ContainerBase.fromXml(xmlElement, font);
                 case Constants.ElementTag.PART -> PartElement.fromXml(xmlElement, font);

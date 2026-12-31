@@ -48,7 +48,7 @@ public class EdgeCaseLayoutTest {
     public void testPercentageBasedDimensions() {
         String xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
             "<part xmlns=\"https://syren-dev-tech.com/slml\" id=\"root\" " +
-            "width=\"100%\" height=\"100%\" flex=\"column\" />";
+            "width=\"100%\" height=\"100%\" flex-direction=\"column\" />";
         
         JsonObject layout = parser.parseXmlString(xml);
         assertNotNull("Should parse percentage dimensions", layout);
@@ -70,7 +70,7 @@ public class EdgeCaseLayoutTest {
     public void testMixedPercentageAndFixed() {
         String xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
             "<part xmlns=\"https://syren-dev-tech.com/slml\" id=\"root\" " +
-            "width=\"100%\" height=\"100%\" flex=\"column\">\n" +
+            "width=\"100%\" height=\"100%\" flex-direction=\"column\">\n" +
             "  <part id=\"header\" width=\"100%\" height=\"16\" />\n" +
             "  <part id=\"content\" width=\"100%\" flex-grow=\"1\" />\n" +
             "  <part id=\"footer\" width=\"100%\" height=\"38\" />\n" +
@@ -96,7 +96,7 @@ public class EdgeCaseLayoutTest {
     public void testMissingHeightDimension() {
         String xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
             "<part xmlns=\"https://syren-dev-tech.com/slml\" id=\"container\" " +
-            "flex=\"column\" width=\"300\" height=\"100\" x=\"0\" y=\"0\">\n" +
+            "flex-direction=\"column\" width=\"300\" height=\"100\" x=\"0\" y=\"0\">\n" +
             "  <text id=\"text1\" width=\"100\">No Height</text>\n" +
             "  <text id=\"text2\" width=\"100\" height=\"30\">Has Height</text>\n" +
             "</part>";
@@ -120,7 +120,7 @@ public class EdgeCaseLayoutTest {
     public void testZeroWidth() {
         String xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
             "<part xmlns=\"https://syren-dev-tech.com/slml\" id=\"container\" " +
-            "flex=\"row\" width=\"300\" height=\"50\" x=\"0\" y=\"0\">\n" +
+            "flex-direction=\"row\" width=\"300\" height=\"50\" x=\"0\" y=\"0\">\n" +
             "  <part id=\"zero_width\" width=\"0\" height=\"50\" />\n" +
             "  <part id=\"normal\" width=\"150\" height=\"50\" />\n" +
             "</part>";
@@ -140,7 +140,7 @@ public class EdgeCaseLayoutTest {
     public void testZeroHeight() {
         String xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
             "<part xmlns=\"https://syren-dev-tech.com/slml\" id=\"container\" " +
-            "flex=\"column\" width=\"300\" height=\"100\" x=\"0\" y=\"0\">\n" +
+            "flex-direction=\"column\" width=\"300\" height=\"100\" x=\"0\" y=\"0\">\n" +
             "  <part id=\"zero_height\" width=\"300\" height=\"0\" />\n" +
             "  <part id=\"normal\" width=\"300\" height=\"50\" />\n" +
             "</part>";
@@ -175,7 +175,7 @@ public class EdgeCaseLayoutTest {
     public void testFlexGrowWithExplicitHeight() {
         String xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
             "<part xmlns=\"https://syren-dev-tech.com/slml\" id=\"container\" " +
-            "flex=\"row\" width=\"300\" height=\"100\" x=\"0\" y=\"0\">\n" +
+            "flex-direction=\"row\" width=\"300\" height=\"100\" x=\"0\" y=\"0\">\n" +
             "  <part id=\"item\" flex-grow=\"1\" height=\"150\" width=\"100\" />\n" +
             "</part>";
         
@@ -206,7 +206,7 @@ public class EdgeCaseLayoutTest {
     public void testPercentageChildWidth() {
         String xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
             "<part xmlns=\"https://syren-dev-tech.com/slml\" id=\"container\" " +
-            "flex=\"row\" width=\"300\" height=\"50\" x=\"0\" y=\"0\">\n" +
+            "flex-direction=\"row\" width=\"300\" height=\"50\" x=\"0\" y=\"0\">\n" +
             "  <part id=\"child1\" width=\"100%\" height=\"50\" />\n" +
             "  <part id=\"child2\" width=\"100%\" height=\"50\" />\n" +
             "</part>";
@@ -238,7 +238,7 @@ public class EdgeCaseLayoutTest {
     public void testNegativeYPositionDetection() {
         String xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
             "<part xmlns=\"https://syren-dev-tech.com/slml\" id=\"container\" " +
-            "flex=\"column\" width=\"300\" height=\"100\" x=\"0\" y=\"0\">\n" +
+            "flex-direction=\"column\" width=\"300\" height=\"100\" x=\"0\" y=\"0\">\n" +
             "  <part id=\"child1\" width=\"300\" height=\"0\" />\n" +
             "  <part id=\"child2\" width=\"300\" height=\"20\" />\n" +
             "  <part id=\"child3\" width=\"300\" height=\"20\" />\n" +
@@ -264,7 +264,7 @@ public class EdgeCaseLayoutTest {
     public void testNegativeXPositionDetection() {
         String xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
             "<part xmlns=\"https://syren-dev-tech.com/slml\" id=\"container\" " +
-            "flex=\"row\" width=\"300\" height=\"50\" x=\"0\" y=\"0\">\n" +
+            "flex-direction=\"row\" width=\"300\" height=\"50\" x=\"0\" y=\"0\">\n" +
             "  <part id=\"child1\" width=\"0\" height=\"50\" />\n" +
             "  <part id=\"child2\" width=\"100\" height=\"50\" />\n" +
             "  <part id=\"child3\" width=\"100\" height=\"50\" />\n" +
@@ -293,7 +293,7 @@ public class EdgeCaseLayoutTest {
     public void testHeightExceedsParent() {
         String xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
             "<part xmlns=\"https://syren-dev-tech.com/slml\" id=\"container\" " +
-            "flex=\"column\" width=\"300\" height=\"100\" x=\"0\" y=\"0\">\n" +
+            "flex-direction=\"column\" width=\"300\" height=\"100\" x=\"0\" y=\"0\">\n" +
             "  <part id=\"child1\" width=\"300\" height=\"50\" />\n" +
             "  <part id=\"child2\" width=\"300\" height=\"50\" />\n" +
             "  <part id=\"child3\" width=\"300\" height=\"50\" />\n" +
@@ -341,7 +341,7 @@ public class EdgeCaseLayoutTest {
     public void testButtonElementType() {
         String xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
             "<part xmlns=\"https://syren-dev-tech.com/slml\" id=\"container\" " +
-            "flex=\"row\" width=\"300\" height=\"50\" x=\"0\" y=\"0\">\n" +
+            "flex-direction=\"row\" width=\"300\" height=\"50\" x=\"0\" y=\"0\">\n" +
             "  <button id=\"btn1\" width=\"100\" height=\"30\" vanilla=\"true\">Click Me</button>\n" +
             "</part>";
         
@@ -362,7 +362,7 @@ public class EdgeCaseLayoutTest {
     public void testItemElementType() {
         String xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
             "<part xmlns=\"https://syren-dev-tech.com/slml\" id=\"container\" " +
-            "flex=\"row\" width=\"300\" height=\"50\" x=\"0\" y=\"0\">\n" +
+            "flex-direction=\"row\" width=\"300\" height=\"50\" x=\"0\" y=\"0\">\n" +
             "  <item id=\"item_icon\" width=\"32\" height=\"32\" style=\"marginBottom:2\">{{trade_output}}</item>\n" +
             "</part>";
         
@@ -384,11 +384,11 @@ public class EdgeCaseLayoutTest {
     public void testVwamMcTradeScreenStructure() {
         String xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
             "<part xmlns=\"https://syren-dev-tech.com/slml\" id=\"villager_trade_screen\" " +
-            "width=\"300\" height=\"240\" flex=\"column\" x=\"0\" y=\"0\">\n" +
-            "  <part id=\"header\" width=\"100%\" height=\"16\" flex=\"row\" />\n" +
-            "  <part id=\"emeralds_info\" width=\"100%\" height=\"15\" flex=\"row\" />\n" +
-            "  <part id=\"trades_container\" width=\"100%\" flex=\"column\" flex-grow=\"1\" />\n" +
-            "  <part id=\"footer\" width=\"100%\" height=\"38\" flex=\"row\" />\n" +
+            "width=\"300\" height=\"240\" flex-direction=\"column\" x=\"0\" y=\"0\">\n" +
+            "  <part id=\"header\" width=\"100%\" height=\"16\" flex-direction=\"row\" />\n" +
+            "  <part id=\"emeralds_info\" width=\"100%\" height=\"15\" flex-direction=\"row\" />\n" +
+            "  <part id=\"trades_container\" width=\"100%\" flex-direction=\"column\" flex-grow=\"1\" />\n" +
+            "  <part id=\"footer\" width=\"100%\" height=\"38\" flex-direction=\"row\" />\n" +
             "</part>";
         
         JsonObject layout = parser.parseXmlString(xml);

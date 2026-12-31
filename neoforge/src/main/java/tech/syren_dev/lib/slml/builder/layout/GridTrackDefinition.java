@@ -73,7 +73,7 @@ public class GridTrackDefinition {
             }
         }
 
-        LOGGER.debug("Parsed grid definition '{}' into {} tracks: {}", definition, tracks.size(), tracks);
+        LOGGER.trace("Parsed grid definition '{}' into {} tracks: {}", definition, tracks.size(), tracks);
     }
 
     private void parseWithRepeat(String definition) {
@@ -200,7 +200,7 @@ public class GridTrackDefinition {
         if ("auto-fill".equalsIgnoreCase(countStr) || "auto-fit".equalsIgnoreCase(countStr)) {
             // For now, treat auto-fill/auto-fit as flexible count
             count = 1; // Will be expanded during layout
-            LOGGER.debug("auto-fill/auto-fit repeat: treating as flexible");
+            LOGGER.trace("auto-fill/auto-fit repeat: treating as flexible");
         } else {
             try {
                 count = Integer.parseInt(countStr);
@@ -222,7 +222,7 @@ public class GridTrackDefinition {
             }
         }
 
-        LOGGER.debug("Parsed repeat syntax: count={}, tracks={}", count, subTracks.length);
+        LOGGER.trace("Parsed repeat syntax: count={}, tracks={}", count, subTracks.length);
     }
 
     /**
@@ -349,9 +349,7 @@ public class GridTrackDefinition {
         // Third pass: distribute remaining space to auto tracks
         distributeAutoTracks(sizes, autoIndices, autoCount, remainingSpace, availableForTracks);
 
-        if (LOGGER.isDebugEnabled()) {
-            LOGGER.debug("Computed track sizes: availableSpace={}, gapSize={}, sizes={}", availableSpace, gapSize, Arrays.toString(sizes));
-        }
+            LOGGER.trace("Computed track sizes: availableSpace={}, gapSize={}, sizes={}", availableSpace, gapSize, Arrays.toString(sizes));
 
         return sizes;
     }

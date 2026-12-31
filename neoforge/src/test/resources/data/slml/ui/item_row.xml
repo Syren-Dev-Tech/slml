@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <part xmlns="https://syren-dev-tech.com/slml"
       id="item_row"
-      flex="row"
+      flex-direction="row"
       justify-content="space-between"
       align-items="center"
       width="150"

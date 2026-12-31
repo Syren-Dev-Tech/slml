@@ -19,6 +19,14 @@ public class RenderStyle {
     private Integer minWidth;
     private Integer minHeight;
 
+    private Shape shape = Shape.RECTANGLE;
+    private int fillColor = 0xFFFFFFFF;
+    private String direction = "right";
+
+    public Shape getShape() { return shape; }
+    public int getFillColor() { return fillColor; }
+    public String getDirection() { return direction; }
+
     public RenderStyle() {
         this.originalStyleString = "";
         this.backgroundColor = null;
@@ -62,6 +70,9 @@ public class RenderStyle {
 
             try {
                 switch (key) {
+                    case SHAPE -> style.shape = Shape.valueOf(value.toUpperCase(java.util.Locale.ROOT).replace('-', '_'));
+                    case FILL_COLOR -> style.fillColor = TextStyle.parseHexColor(value);
+                    case DIRECTION -> style.direction = value;
                     case Constants.StyleValue.BACKGROUND_COLOR -> {
                         // Skip placeholders - they'll be replaced at runtime
                         if (!value.contains("{{")) {
@@ -140,6 +151,12 @@ public class RenderStyle {
 
     public int getBorderWeight() {
         return borderWeight != null ? borderWeight : 0;
+    }
+
+    public void applySlotDefaults() {
+        if (backgroundColor == null) backgroundColor = 0xFF8B8B8B;
+        if (borderColor == null) borderColor = 0xFF373737;
+        if (borderWeight == null) borderWeight = 1;
     }
 
     /**

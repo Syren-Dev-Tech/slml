@@ -61,7 +61,7 @@ public class LayoutComputationTest {
     public void testFlexGrowNotComputed() {
         String xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
             "<part xmlns=\"https://syren-dev-tech.com/slml\" id=\"container\" " +
-            "flex=\"column\" width=\"300\" height=\"100\">\n" +
+            "flex-direction=\"column\" width=\"300\" height=\"100\">\n" +
             "  <part id=\"child1\" height=\"20\" />\n" +
             "  <part id=\"child2\" flex-grow=\"1\" height=\"20\" />\n" +
             "</part>";
@@ -84,7 +84,7 @@ public class LayoutComputationTest {
     public void testPercentageNotResolved() {
         String xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
             "<part xmlns=\"https://syren-dev-tech.com/slml\" id=\"container\" " +
-            "width=\"100%\" height=\"240\" flex=\"row\">\n" +
+            "width=\"100%\" height=\"240\" flex-direction=\"row\">\n" +
             "  <part id=\"child1\" width=\"50%\" height=\"50\" />\n" +
             "</part>";
         
@@ -102,7 +102,7 @@ public class LayoutComputationTest {
     public void testNegativePositionsInProduction() {
         String xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
             "<part xmlns=\"https://syren-dev-tech.com/slml\" id=\"list_wrapper\" " +
-            "flex=\"row\" width=\"427\" height=\"0\">\n" +
+            "flex-direction=\"row\" width=\"427\" height=\"0\">\n" +
             "  <part id=\"trade_item1\" flex-grow=\"1\" />\n" +
             "  <part id=\"trade_item2\" flex-grow=\"1\" />\n" +
             "</part>";

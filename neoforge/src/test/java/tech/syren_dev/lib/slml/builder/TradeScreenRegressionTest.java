@@ -106,7 +106,7 @@ public class TradeScreenRegressionTest {
         parser.setDatasource("rows", JsonParser.parseString("[{\"value\":1,\"color\":\"#FF0000\"},{\"value\":2,\"color\":\"#00FF00\"}]").getAsJsonArray());
         UIBuilder builder = new UIBuilder(null, parser);
         assertTrue(builder.loadFromXml(parser.parseXmlStringToElement("""
-                <part width="200" height="100" flex="column">
+                <part width="200" height="100" flex-direction="column">
                   <repeated datasource="rows"><text style="color:{{color}}">{{prefix}} {{value}}</text></repeated>
                 </part>
                 """), 200, 100, 1));
@@ -122,8 +122,8 @@ public class TradeScreenRegressionTest {
         XMLLayoutParser parser = new XMLLayoutParser();
         UIBuilder builder = new UIBuilder(null);
         assertTrue(builder.loadFromXml(parser.parseXmlStringToElement("""
-                <part width="200" height="100" flex="column">
-                    <part id="viewport" width="100%" height="50" overflow="auto" padding="5" flex="column">
+                <part width="200" height="100" flex-direction="column">
+                    <part id="viewport" width="100%" height="50" overflow="auto" padding="5" flex-direction="column">
                         <button id="a" width="100%" height="30"/>
                         <button id="b" width="100%" height="30"/>
                         <button id="c" width="100%" height="30"/>

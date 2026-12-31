@@ -1,329 +1,310 @@
 package tech.syren_dev.lib.slml.builder.xml;
 
-import org.junit.Before;
 import org.junit.Test;
-import org.w3c.dom.Document;
-import org.w3c.dom.Element;
-
-import javax.xml.parsers.DocumentBuilder;
-import javax.xml.parsers.DocumentBuilderFactory;
-import java.io.ByteArrayInputStream;
-import java.nio.charset.StandardCharsets;
-
 import static org.junit.Assert.*;
 
-/**
- * Comprehensive XSD validation tests for dimension and placeholder attributes.
- */
+/** Verify SLML normalization and substitution, not raw DOM attribute round trips. */
 public class XmlDimensionPlaceholderTest {
-    
-    private DocumentBuilder documentBuilder;
-    
-    @Before
-    public void setUp() throws Exception {
-        DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
-        documentBuilder = factory.newDocumentBuilder();
-    }
-    
-    // =========================================================================
-    // DIMENSION TYPE TESTS (x, y, width, height)
-    // =========================================================================
-    
+    private final XMLLayoutParser parser = new XMLLayoutParser();
+
     @Test
-    public void testDimensionZero() throws Exception {
-        Element elem = parseXml("<part x='0'></part>");
-        assertEquals("0", elem.getAttribute("x"));
+    public void testDimensionZero() {
+        var elem = parser.parseXmlString("<part x='0'></part>");
+        assertEquals("0", elem.get("x").getAsString());
     }
-    
+
     @Test
-    public void testDimensionInteger() throws Exception {
-        Element elem = parseXml("<part width='100'></part>");
-        assertEquals("100", elem.getAttribute("width"));
+    public void testDimensionInteger() {
+        var elem = parser.parseXmlString("<part width='100'></part>");
+        assertEquals("100", elem.get("width").getAsString());
     }
-    
+
     @Test
-    public void testDimensionLarge() throws Exception {
-        Element elem = parseXml("<part height='1000'></part>");
-        assertEquals("1000", elem.getAttribute("height"));
+    public void testDimensionLarge() {
+        var elem = parser.parseXmlString("<part height='1000'></part>");
+        assertEquals("1000", elem.get("height").getAsString());
     }
-    
+
     @Test
-    public void testDimensionPercent() throws Exception {
-        Element elem = parseXml("<part width='50%'></part>");
-        assertEquals("50%", elem.getAttribute("width"));
+    public void testDimensionPercent() {
+        var elem = parser.parseXmlString("<part width='50%'></part>");
+        assertEquals("50%", elem.get("width").getAsString());
     }
-    
+
     @Test
-    public void testDimensionFullPercent() throws Exception {
-        Element elem = parseXml("<part width='100%'></part>");
-        assertEquals("100%", elem.getAttribute("width"));
+    public void testDimensionFullPercent() {
+        var elem = parser.parseXmlString("<part width='100%'></part>");
+        assertEquals("100%", elem.get("width").getAsString());
     }
-    
+
     @Test
-    public void testDimensionZeroPercent() throws Exception {
-        Element elem = parseXml("<part height='0%'></part>");
-        assertEquals("0%", elem.getAttribute("height"));
+    public void testDimensionZeroPercent() {
+        var elem = parser.parseXmlString("<part height='0%'></part>");
+        assertEquals("0%", elem.get("height").getAsString());
     }
-    
+
     @Test
-    public void testDimensionDecimal() throws Exception {
-        Element elem = parseXml("<part x='100.5'></part>");
-        assertEquals("100.5", elem.getAttribute("x"));
+    public void testDimensionDecimal() {
+        var elem = parser.parseXmlString("<part x='100.5'></part>");
+        assertEquals("100.5", elem.get("x").getAsString());
     }
-    
+
     @Test
-    public void testDimensionDecimalPercent() throws Exception {
-        Element elem = parseXml("<part y='50.25%'></part>");
-        assertEquals("50.25%", elem.getAttribute("y"));
+    public void testDimensionDecimalPercent() {
+        var elem = parser.parseXmlString("<part y='50.25%'></part>");
+        assertEquals("50.25%", elem.get("y").getAsString());
     }
-    
+
     @Test
-    public void testDimensionSubOne() throws Exception {
-        Element elem = parseXml("<part width='0.5'></part>");
-        assertEquals("0.5", elem.getAttribute("width"));
+    public void testDimensionSubOne() {
+        var elem = parser.parseXmlString("<part width='0.5'></part>");
+        assertEquals("0.5", elem.get("width").getAsString());
     }
-    
+
     @Test
-    public void testDimensionPlaceholder() throws Exception {
-        Element elem = parseXml("<part width='{{width}}'></part>");
-        assertEquals("{{width}}", elem.getAttribute("width"));
+    public void testDimensionPlaceholder() {
+        parser.setPlaceholder("width", "123");
+        var elem = parser.parseXmlString("<part width='{{width}}'></part>");
+        assertEquals("123", elem.get("width").getAsString());
     }
-    
+
     @Test
-    public void testDimensionPlaceholderLong() throws Exception {
-        Element elem = parseXml("<part height='{{containerHeight}}'></part>");
-        assertEquals("{{containerHeight}}", elem.getAttribute("height"));
+    public void testDimensionPlaceholderLong() {
+        parser.setPlaceholder("containerHeight", "456");
+        var elem = parser.parseXmlString("<part height='{{containerHeight}}'></part>");
+        assertEquals("456", elem.get("height").getAsString());
     }
-    
+
     @Test
-    public void testDimensionPlaceholderUnderscore() throws Exception {
-        Element elem = parseXml("<part x='{{_internal}}'></part>");
-        assertEquals("{{_internal}}", elem.getAttribute("x"));
+    public void testDimensionPlaceholderUnderscore() {
+        parser.setPlaceholder("_internal", "12");
+        var elem = parser.parseXmlString("<part x='{{_internal}}'></part>");
+        assertEquals("12", elem.get("x").getAsString());
     }
-    
+
     @Test
-    public void testDimensionPlaceholderNumber() throws Exception {
-        Element elem = parseXml("<part y='{{width1}}'></part>");
-        assertEquals("{{width1}}", elem.getAttribute("y"));
+    public void testDimensionPlaceholderNumber() {
+        parser.setPlaceholder("width1", "98");
+        var elem = parser.parseXmlString("<part y='{{width1}}'></part>");
+        assertEquals("98", elem.get("y").getAsString());
     }
-    
+
     // =========================================================================
     // SPACING TYPE TESTS (padding, margin)
     // =========================================================================
-    
+
     @Test
-    public void testSpacingAllSides() throws Exception {
-        Element elem = parseXml("<part padding='10'></part>");
-        assertEquals("10", elem.getAttribute("padding"));
+    public void testSpacingAllSides() {
+        var elem = parser.parseXmlString("<part padding='10'></part>");
+        assertEquals("10", elem.get("padding").getAsString());
     }
-    
+
     @Test
-    public void testSpacingTwoValues() throws Exception {
-        Element elem = parseXml("<part padding='10 20'></part>");
-        assertEquals("10 20", elem.getAttribute("padding"));
+    public void testSpacingTwoValues() {
+        var elem = parser.parseXmlString("<part padding='10 20'></part>");
+        assertEquals("10 20", elem.get("padding").getAsString());
     }
-    
+
     @Test
-    public void testSpacingThreeValues() throws Exception {
-        Element elem = parseXml("<part padding='10 20 30'></part>");
-        assertEquals("10 20 30", elem.getAttribute("padding"));
+    public void testSpacingThreeValues() {
+        var elem = parser.parseXmlString("<part padding='10 20 30'></part>");
+        assertEquals("10 20 30", elem.get("padding").getAsString());
     }
-    
+
     @Test
-    public void testSpacingFourValues() throws Exception {
-        Element elem = parseXml("<part padding='10 20 30 40'></part>");
-        assertEquals("10 20 30 40", elem.getAttribute("padding"));
+    public void testSpacingFourValues() {
+        var elem = parser.parseXmlString("<part padding='10 20 30 40'></part>");
+        assertEquals("10 20 30 40", elem.get("padding").getAsString());
     }
-    
+
     @Test
-    public void testSpacingPlaceholder() throws Exception {
-        Element elem = parseXml("<part padding='{{padding}}'></part>");
-        assertEquals("{{padding}}", elem.getAttribute("padding"));
+    public void testSpacingPlaceholder() {
+        parser.setPlaceholder("padding", "4 8");
+        var elem = parser.parseXmlString("<part padding='{{padding}}'></part>");
+        assertEquals("4 8", elem.get("padding").getAsString());
     }
-    
+
     @Test
-    public void testMarginPlaceholder() throws Exception {
-        Element elem = parseXml("<part margin='{{outerSpacing}}'></part>");
-        assertEquals("{{outerSpacing}}", elem.getAttribute("margin"));
+    public void testMarginPlaceholder() {
+        parser.setPlaceholder("outerSpacing", "3");
+        var elem = parser.parseXmlString("<part margin='{{outerSpacing}}'></part>");
+        assertEquals("3", elem.get("margin").getAsString());
     }
-    
+
     // =========================================================================
     // GRID DIMENSION TYPE TESTS
     // =========================================================================
-    
+
     @Test
-    public void testGridAuto() throws Exception {
-        Element elem = parseXml("<part grid-template-columns='auto'></part>");
-        assertEquals("auto", elem.getAttribute("grid-template-columns"));
+    public void testGridAuto() {
+        var elem = parser.parseXmlString("<part grid-template-columns='auto'></part>");
+        assertEquals("auto", elem.getAsJsonObject("gridLayout").get("templateColumns").getAsString());
     }
-    
+
     @Test
-    public void testGridPixel() throws Exception {
-        Element elem = parseXml("<part grid-template-columns='100px'></part>");
-        assertEquals("100px", elem.getAttribute("grid-template-columns"));
+    public void testGridPixel() {
+        var elem = parser.parseXmlString("<part grid-template-columns='100px'></part>");
+        assertEquals("100px", elem.getAsJsonObject("gridLayout").get("templateColumns").getAsString());
     }
-    
+
     @Test
-    public void testGridPixelNoUnit() throws Exception {
-        Element elem = parseXml("<part grid-template-columns='100'></part>");
-        assertEquals("100", elem.getAttribute("grid-template-columns"));
+    public void testGridPixelNoUnit() {
+        var elem = parser.parseXmlString("<part grid-template-columns='100'></part>");
+        assertEquals("100", elem.getAsJsonObject("gridLayout").get("templateColumns").getAsString());
     }
-    
+
     @Test
-    public void testGridPercent() throws Exception {
-        Element elem = parseXml("<part grid-template-columns='50%'></part>");
-        assertEquals("50%", elem.getAttribute("grid-template-columns"));
+    public void testGridPercent() {
+        var elem = parser.parseXmlString("<part grid-template-columns='50%'></part>");
+        assertEquals("50%", elem.getAsJsonObject("gridLayout").get("templateColumns").getAsString());
     }
-    
+
     @Test
-    public void testGridFr() throws Exception {
-        Element elem = parseXml("<part grid-template-columns='1fr'></part>");
-        assertEquals("1fr", elem.getAttribute("grid-template-columns"));
+    public void testGridFr() {
+        var elem = parser.parseXmlString("<part grid-template-columns='1fr'></part>");
+        assertEquals("1fr", elem.getAsJsonObject("gridLayout").get("templateColumns").getAsString());
     }
-    
+
     @Test
-    public void testGridDecimalFr() throws Exception {
-        Element elem = parseXml("<part grid-template-columns='1.5fr'></part>");
-        assertEquals("1.5fr", elem.getAttribute("grid-template-columns"));
+    public void testGridDecimalFr() {
+        var elem = parser.parseXmlString("<part grid-template-columns='1.5fr'></part>");
+        assertEquals("1.5fr", elem.getAsJsonObject("gridLayout").get("templateColumns").getAsString());
     }
-    
+
     @Test
-    public void testGridRepeat() throws Exception {
-        Element elem = parseXml("<part grid-template-columns='repeat(3, 1fr)'></part>");
-        assertEquals("repeat(3, 1fr)", elem.getAttribute("grid-template-columns"));
+    public void testGridRepeat() {
+        var elem = parser.parseXmlString("<part grid-template-columns='repeat(3, 1fr)'></part>");
+        assertEquals("repeat(3, 1fr)", elem.getAsJsonObject("gridLayout").get("templateColumns").getAsString());
     }
-    
+
     @Test
-    public void testGridRepeatAuto() throws Exception {
-        Element elem = parseXml("<part grid-template-columns='repeat(3, auto)'></part>");
-        assertEquals("repeat(3, auto)", elem.getAttribute("grid-template-columns"));
+    public void testGridRepeatAuto() {
+        var elem = parser.parseXmlString("<part grid-template-columns='repeat(3, auto)'></part>");
+        assertEquals("repeat(3, auto)", elem.getAsJsonObject("gridLayout").get("templateColumns").getAsString());
     }
-    
+
     @Test
-    public void testGridPlaceholder() throws Exception {
-        Element elem = parseXml("<part grid-template-columns='{{columns}}'></part>");
-        assertEquals("{{columns}}", elem.getAttribute("grid-template-columns"));
+    public void testGridPlaceholder() {
+        parser.setPlaceholder("columns", "2fr 1fr");
+        var elem = parser.parseXmlString("<part grid-template-columns='{{columns}}'></part>");
+        assertEquals("2fr 1fr", elem.getAsJsonObject("gridLayout").get("templateColumns").getAsString());
     }
-    
+
     // =========================================================================
     // GRID PLACEMENT TYPE TESTS
     // =========================================================================
-    
+
     @Test
-    public void testGridPlacementSimple() throws Exception {
-        Element elem = parseXml("<text grid-column='1'></text>");
-        assertEquals("1", elem.getAttribute("grid-column"));
+    public void testGridPlacementSimple() {
+        var elem = parser.parseXmlString("<text grid-column='1'></text>");
+        assertEquals("1", elem.get("grid-column").getAsString());
     }
-    
+
     @Test
-    public void testGridPlacementRange() throws Exception {
-        Element elem = parseXml("<text grid-column='1/3'></text>");
-        assertEquals("1/3", elem.getAttribute("grid-column"));
+    public void testGridPlacementRange() {
+        var elem = parser.parseXmlString("<text grid-column='1/3'></text>");
+        assertEquals("1/3", elem.get("grid-column").getAsString());
     }
-    
+
     @Test
-    public void testGridPlacementSpan() throws Exception {
-        Element elem = parseXml("<text grid-column='1/span 2'></text>");
-        assertEquals("1/span 2", elem.getAttribute("grid-column"));
+    public void testGridPlacementSpan() {
+        var elem = parser.parseXmlString("<text grid-column='1/span 2'></text>");
+        assertEquals("1/span 2", elem.get("grid-column").getAsString());
     }
-    
+
     @Test
-    public void testGridPlacementSpanOnly() throws Exception {
-        Element elem = parseXml("<text grid-column='span 2'></text>");
-        assertEquals("span 2", elem.getAttribute("grid-column"));
+    public void testGridPlacementSpanOnly() {
+        var elem = parser.parseXmlString("<text grid-column='span 2'></text>");
+        assertEquals("span 2", elem.get("grid-column").getAsString());
     }
-    
+
     @Test
-    public void testGridPlacementPlaceholder() throws Exception {
-        Element elem = parseXml("<text grid-column='{{gridColumn}}'></text>");
-        assertEquals("{{gridColumn}}", elem.getAttribute("grid-column"));
+    public void testGridPlacementPlaceholder() {
+        parser.setPlaceholder("gridColumn", "1/3");
+        var elem = parser.parseXmlString("<text grid-column='{{gridColumn}}'></text>");
+        assertEquals("1/3", elem.get("grid-column").getAsString());
     }
-    
+
     // =========================================================================
     // COLOR TYPE TESTS
     // =========================================================================
-    
+
     @Test
-    public void testColorRed() throws Exception {
-        Element elem = parseXml("<part backgroundColor='#FF0000'></part>");
-        assertEquals("#FF0000", elem.getAttribute("backgroundColor"));
+    public void testColorRed() {
+        var elem = parser.parseXmlString("<part style='backgroundColor:#FF0000'></part>");
+        assertEquals("#FF0000", elem.getAsJsonObject("style").get("backgroundColor").getAsString());
     }
-    
+
     @Test
-    public void testColorGreen() throws Exception {
-        Element elem = parseXml("<part backgroundColor='#00FF00'></part>");
-        assertEquals("#00FF00", elem.getAttribute("backgroundColor"));
+    public void testColorGreen() {
+        var elem = parser.parseXmlString("<part style='backgroundColor:#00FF00'></part>");
+        assertEquals("#00FF00", elem.getAsJsonObject("style").get("backgroundColor").getAsString());
     }
-    
+
     @Test
-    public void testColorBlue() throws Exception {
-        Element elem = parseXml("<part backgroundColor='#0000FF'></part>");
-        assertEquals("#0000FF", elem.getAttribute("backgroundColor"));
+    public void testColorBlue() {
+        var elem = parser.parseXmlString("<part style='backgroundColor:#0000FF'></part>");
+        assertEquals("#0000FF", elem.getAsJsonObject("style").get("backgroundColor").getAsString());
     }
-    
+
     @Test
-    public void testColorWhite() throws Exception {
-        Element elem = parseXml("<part backgroundColor='#FFFFFF'></part>");
-        assertEquals("#FFFFFF", elem.getAttribute("backgroundColor"));
+    public void testColorWhite() {
+        var elem = parser.parseXmlString("<part style='backgroundColor:#FFFFFF'></part>");
+        assertEquals("#FFFFFF", elem.getAsJsonObject("style").get("backgroundColor").getAsString());
     }
-    
+
     @Test
-    public void testColorCustom() throws Exception {
-        Element elem = parseXml("<part backgroundColor='#A1B2C3'></part>");
-        assertEquals("#A1B2C3", elem.getAttribute("backgroundColor"));
+    public void testColorCustom() {
+        var elem = parser.parseXmlString("<part style='backgroundColor:#A1B2C3'></part>");
+        assertEquals("#A1B2C3", elem.getAsJsonObject("style").get("backgroundColor").getAsString());
     }
-    
+
     @Test
-    public void testColorPlaceholder() throws Exception {
-        Element elem = parseXml("<part backgroundColor='{{color}}'></part>");
-        assertEquals("{{color}}", elem.getAttribute("backgroundColor"));
+    public void testColorPlaceholder() {
+        parser.setPlaceholder("color", "#FF0000");
+        var elem = parser.parseXmlString("<part style='backgroundColor:{{color}}'></part>");
+        assertEquals("#FF0000", elem.getAsJsonObject("style").get("backgroundColor").getAsString());
     }
-    
+
     @Test
-    public void testColorPlaceholderLong() throws Exception {
-        Element elem = parseXml("<text color='{{textColor}}'></text>");
-        assertEquals("{{textColor}}", elem.getAttribute("color"));
+    public void testColorPlaceholderLong() {
+        parser.setPlaceholder("textColor", "#FFAABB");
+        var elem = parser.parseXmlString("<text style='color:{{textColor}}'></text>");
+        assertEquals("#FFAABB", elem.getAsJsonObject("style").get("color").getAsString());
     }
-    
+
     // =========================================================================
     // COMPLEX REAL-WORLD TESTS
     // =========================================================================
-    
+
     @Test
-    public void testComplexFlexLayout() throws Exception {
+    public void testComplexFlexLayout() {
         String xml = "<part id='container' x='0' y='0' width='100%' height='{{screenHeight}}' " +
-                    "display='flex' flex='column' padding='10 20' margin='5 10' gap='{{spacing}}'></part>";
-        Element elem = parseXml(xml);
-        
-        assertEquals("100%", elem.getAttribute("width"));
-        assertEquals("{{screenHeight}}", elem.getAttribute("height"));
-        assertEquals("10 20", elem.getAttribute("padding"));
-        assertEquals("5 10", elem.getAttribute("margin"));
-        assertEquals("{{spacing}}", elem.getAttribute("gap"));
+                    "display='flex' flex-direction='column' padding='10 20' margin='5 10' gap='{{spacing}}'></part>";
+        parser.setPlaceholder("screenHeight", "240");
+        parser.setPlaceholder("spacing", "6");
+        var elem = parser.parseXmlString(xml);
+
+        assertEquals("100%", elem.get("width").getAsString());
+        assertEquals("240", elem.get("height").getAsString());
+        var padding = elem.getAsJsonObject("flexLayout").getAsJsonObject("padding");
+        assertEquals(10, padding.get("top").getAsInt());
+        assertEquals(20, padding.get("right").getAsInt());
+        assertEquals("5 10", elem.get("margin").getAsString());
+        assertEquals("6", elem.getAsJsonObject("flexLayout").get("gap").getAsString());
     }
-    
+
     @Test
-    public void testComplexGridLayout() throws Exception {
+    public void testComplexGridLayout() {
         String xml = "<part id='grid' display='grid' " +
                     "grid-template-columns='repeat(3, 1fr)' grid-template-rows='auto 100 50%' " +
                     "grid-gap='10' padding='{{gridPadding}}'></part>";
-        Element elem = parseXml(xml);
-        
-        assertEquals("repeat(3, 1fr)", elem.getAttribute("grid-template-columns"));
-        assertEquals("auto 100 50%", elem.getAttribute("grid-template-rows"));
-        assertEquals("10", elem.getAttribute("grid-gap"));
-        assertEquals("{{gridPadding}}", elem.getAttribute("padding"));
-    }
-    
-    // =========================================================================
-    // HELPER METHODS
-    // =========================================================================
-    
-    private Element parseXml(String xml) throws Exception {
-        String fullXml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" + xml;
-        Document doc = documentBuilder.parse(
-            new ByteArrayInputStream(fullXml.getBytes(StandardCharsets.UTF_8))
-        );
-        return doc.getDocumentElement();
+        parser.setPlaceholder("gridPadding", "8");
+        var elem = parser.parseXmlString(xml);
+
+        assertEquals("repeat(3, 1fr)", elem.getAsJsonObject("gridLayout").get("templateColumns").getAsString());
+        assertEquals("auto 100 50%", elem.getAsJsonObject("gridLayout").get("templateRows").getAsString());
+        assertEquals("10", elem.getAsJsonObject("gridLayout").get("gap").getAsString());
+        assertEquals("8", elem.get("padding").getAsString());
     }
 }

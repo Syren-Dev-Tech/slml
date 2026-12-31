@@ -174,13 +174,70 @@
     <!-- ================================================================ -->
 
     <!-- DATASOURCE: Data loading element for data pack integration -->
+    <xs:simpleType name="resourceType">
+        <xs:restriction base="xs:token">
+            <xs:pattern value="[^: ]+:[^: ]+" />
+        </xs:restriction>
+    </xs:simpleType>
+
+    <xs:element name="styles">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="style" maxOccurs="unbounded">
+                    <xs:complexType>
+                        <xs:simpleContent>
+                            <xs:extension base="xs:string">
+                                <xs:attribute name="id" type="slml:idType" use="required" />
+                            </xs:extension>
+                        </xs:simpleContent>
+                    </xs:complexType>
+                </xs:element>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <xs:attributeGroup name="widget">
+        <xs:attribute name="id" type="slml:idType" />
+        <xs:attribute name="x" type="slml:dimensionType" />
+        <xs:attribute name="y" type="slml:dimensionType" />
+        <xs:attribute name="width" type="slml:dimensionType" />
+        <xs:attribute name="height" type="slml:dimensionType" />
+        <xs:attribute name="style" type="xs:string" />
+        <xs:attribute name="margin" type="xs:string" />
+        <xs:attribute name="flex-grow" type="xs:nonNegativeInteger" />
+        <xs:attribute name="flex-shrink" type="xs:nonNegativeInteger" />
+        <xs:attribute name="flex-basis" type="xs:string" />
+    </xs:attributeGroup>
+    <xs:element name="shape">
+        <xs:complexType>
+            <xs:attributeGroup ref="slml:widget" />
+        </xs:complexType>
+    </xs:element>
+    <xs:element name="progress">
+        <xs:complexType>
+            <xs:attributeGroup ref="slml:widget" />
+            <xs:attribute name="value" type="xs:string" />
+            <xs:attribute name="max" type="xs:string" />
+        </xs:complexType>
+    </xs:element>
+    <xs:element name="slot">
+        <xs:complexType mixed="true">
+            <xs:attributeGroup ref="slml:widget" />
+            <xs:attribute name="index" type="xs:string" />
+            <xs:attribute name="item" type="xs:string" />
+            <xs:attribute name="count" type="xs:string" />
+            <xs:attribute name="showCount" type="xs:boolean" />
+            <xs:attribute name="scale" type="xs:float" />
+        </xs:complexType>
+    </xs:element>
+
     <xs:element name="datasource">
         <xs:annotation>
-            <xs:documentation> Declares a data source for use in repeated elements. Data is loaded from JSON files in the data pack. NO JAVA CODE MODIFICATION NEEDED - Data paths defined here! Attributes: id: Unique identifier for referencing this datasource (required) path: Path to data file relative to data/ directory (required) Examples: "slml/lists/trades.json", "slml/items/list.json" property: Optional dot-notation path to extract nested property from JSON (optional) Examples: "trades", "professions.blacksmith.trades", "a.b.c.d" If not specified, the entire file is used (must be JSON array) format: Data format (optional, default: json-array) • json-array - File contains [ {...}, {...} ] or property points to array • json-object - File contains { "key": "value", ... } cache: Whether to cache loaded data in memory (optional, default: true) Usage: 1. Declare datasource at root level of layout: &lt;datasource id="trades" path="slml/lists/trades.json"/&gt; 2. Or with property extraction: &lt;datasource id="blacksmith_trades" path="professions.json" property="professions.blacksmith.trades"/&gt; 3. Reference by id in repeated element: &lt;repeated datasource="trades"&gt; &lt;layout&gt;trade_item&lt;/layout&gt; &lt;/repeated&gt; 4. Properties from loaded data available as placeholders: &lt;text&gt;Item: {{item_name}}&lt;/text&gt; </xs:documentation>
+            <xs:documentation>Declares a JSON datasource using a namespace:path reference, e.g. slml:lists/trades.json. Use property to select a nested array.</xs:documentation>
         </xs:annotation>
         <xs:complexType>
             <xs:attribute name="id" type="slml:idType" use="required" />
-            <xs:attribute name="path" type="xs:string" use="required" />
+            <xs:attribute name="path" type="slml:resourceType" use="required" />
             <xs:attribute name="property" type="xs:string" use="optional" />
             <xs:attribute name="format" type="slml:dataFormatType" use="optional" default="json-array" />
             <xs:attribute name="cache" type="xs:boolean" use="optional" default="true" />
@@ -190,11 +247,15 @@
     <!-- PART: Generic container element -->
     <xs:element name="part">
         <xs:annotation>
-            <xs:documentation> A container element for grouping child elements. Supports both flexbox and grid layouts for responsive UI design. FLEXBOX USAGE (default display="flex"): &lt;part id="my_container" flex="column" align-items="center" justify-content="center"&gt; &lt;text&gt;Centered content&lt;/text&gt; &lt;/part&gt; GRID USAGE (display="grid"): &lt;part id="grid_layout" display="grid" grid-template-columns="1fr 2fr 1fr" grid-template-rows="auto auto"&gt; &lt;text grid-column="1" grid-row="1"&gt;Cell 1&lt;/text&gt; &lt;/part&gt; ATTRIBUTES - Layout Display: display: "flex" (default) | "grid" | "block" - Flexbox Main-Axis (justify-content): flex: "row" (default) | "column" - direction justify-content: "flex-start" | "flex-end" | "center" | "space-between" | "space-around" | "space-evenly" - Flexbox Cross-Axis (align-items): align-items: "flex-start" | "center" | "flex-end" | "stretch" - Multi-line alignment: align-content: "flex-start" | "flex-end" | "center" | "space-between" | "space-around" | "space-evenly" | "stretch" - Flexbox Wrapping: flex-wrap: "nowrap" (default) | "wrap" | "wrap-reverse" - Spacing: gap: 10 (uniform gap between children) row-gap: 10, column-gap: 10 (directional gaps) padding: 10 or "10 20 30 40" padding-top/right/bottom/left: individual spacing margin: 10 or "10 20 30 40" margin-top/right/bottom/left: individual spacing - Grid Layout: grid-template-columns: "1fr 2fr 1fr" | "repeat(3, 1fr)" | "auto 100px auto" grid-template-rows: "100px auto" | "auto auto auto" grid-auto-flow: "row" (default) | "column" | "row dense" | "column dense" grid-gap: "10" or "10 20" (uniform or separate gaps) grid-column-gap: 10, grid-row-gap: 10 justify-items: "flex-start" | "center" | "flex-end" | "stretch" - Basic Attributes: id: Unique identifier (required for referencing from code) x, y, width, height: Position and size (pixels or %, auto for content-based sizing) flex-grow: Growth factor for filling remaining space (requires parent flex) CHILD AUTO-SIZING: When width or height is omitted or 0: • Flex container: sizes children along main axis, opposite axis stretches or shrinks • Grid container: uses track sizing rules (auto, fr, pixels) • No children: defaults to 0 (unless explicitly set) EXAMPLES: &lt;part id="header" display="flex" flex="row" justify-content="space-between" align-items="center" width="100%" height="50"&gt; &lt;text&gt;Title&lt;/text&gt; &lt;button id="close"&gt;Close&lt;/button&gt; &lt;/part&gt; &lt;part id="grid_items" display="grid" grid-template-columns="repeat(3, 1fr)" grid-gap="10"&gt; &lt;item&gt;minecraft:diamond&lt;/item&gt; &lt;item&gt;minecraft:gold_ingot&lt;/item&gt; &lt;item&gt;minecraft:emerald&lt;/item&gt; &lt;/part&gt; </xs:documentation>
+            <xs:documentation> A container element for grouping child elements. Supports both flexbox and grid layouts for responsive UI design. FLEXBOX USAGE (default display="flex"): &lt;part id="my_container" flex-direction="column" align-items="center" justify-content="center"&gt; &lt;text&gt;Centered content&lt;/text&gt; &lt;/part&gt; GRID USAGE (display="grid"): &lt;part id="grid_layout" display="grid" grid-template-columns="1fr 2fr 1fr" grid-template-rows="auto auto"&gt; &lt;text grid-column="1" grid-row="1"&gt;Cell 1&lt;/text&gt; &lt;/part&gt; ATTRIBUTES - Layout Display: display: "flex" (default) | "grid" | "block" - Flexbox Main-Axis (justify-content): flex: "row" (default) | "column" - direction justify-content: "flex-start" | "flex-end" | "center" | "space-between" | "space-around" | "space-evenly" - Flexbox Cross-Axis (align-items): align-items: "flex-start" | "center" | "flex-end" | "stretch" - Multi-line alignment: align-content: "flex-start" | "flex-end" | "center" | "space-between" | "space-around" | "space-evenly" | "stretch" - Flexbox Wrapping: flex-wrap: "nowrap" (default) | "wrap" | "wrap-reverse" - Spacing: gap: 10 (uniform gap between children) row-gap: 10, column-gap: 10 (directional gaps) padding: 10 or "10 20 30 40" padding-top/right/bottom/left: individual spacing margin: 10 or "10 20 30 40" margin-top/right/bottom/left: individual spacing - Grid Layout: grid-template-columns: "1fr 2fr 1fr" | "repeat(3, 1fr)" | "auto 100px auto" grid-template-rows: "100px auto" | "auto auto auto" grid-auto-flow: "row" (default) | "column" | "row dense" | "column dense" grid-gap: "10" or "10 20" (uniform or separate gaps) grid-column-gap: 10, grid-row-gap: 10 justify-items: "flex-start" | "center" | "flex-end" | "stretch" - Basic Attributes: id: Unique identifier (required for referencing from code) x, y, width, height: Position and size (pixels or %, auto for content-based sizing) flex-grow: Growth factor for filling remaining space (requires parent flex) CHILD AUTO-SIZING: When width or height is omitted or 0: • Flex container: sizes children along main axis, opposite axis stretches or shrinks • Grid container: uses track sizing rules (auto, fr, pixels) • No children: defaults to 0 (unless explicitly set) EXAMPLES: &lt;part id="header" display="flex" flex-direction="row" justify-content="space-between" align-items="center" width="100%" height="50"&gt; &lt;text&gt;Title&lt;/text&gt; &lt;button id="close"&gt;Close&lt;/button&gt; &lt;/part&gt; &lt;part id="grid_items" display="grid" grid-template-columns="repeat(3, 1fr)" grid-gap="10"&gt; &lt;item&gt;minecraft:diamond&lt;/item&gt; &lt;item&gt;minecraft:gold_ingot&lt;/item&gt; &lt;item&gt;minecraft:emerald&lt;/item&gt; &lt;/part&gt; </xs:documentation>
         </xs:annotation>
         <xs:complexType>
             <xs:choice minOccurs="0" maxOccurs="unbounded">
                 <xs:element ref="slml:datasource" minOccurs="0" />
+                <xs:element ref="slml:styles" />
+                <xs:element ref="slml:progress" />
+                <xs:element ref="slml:slot" />
+                <xs:element ref="slml:shape" />
                 <xs:element ref="slml:part" />
                 <xs:element ref="slml:text" />
                 <xs:element ref="slml:button" />
@@ -227,6 +288,7 @@
             </xs:attribute>
             <!-- Flex Layout Attributes (Main Axis) -->
             <xs:attribute name="flex" type="slml:flexDirectionType" use="optional" />
+            <xs:attribute name="flex-direction" type="slml:flexDirectionType" use="optional" />
             <xs:attribute name="justify-content" type="slml:justifyContentType" use="optional" />
             <!-- Flex Layout Attributes (Cross Axis) -->
             <xs:attribute name="align-items" type="slml:alignItemsType" use="optional" />
@@ -291,6 +353,7 @@
             </xs:choice>
             <!-- Identification Attributes -->
             <xs:attribute name="id" type="slml:idType" use="optional" />
+            <xs:attribute name="style" type="xs:string" />
             <!-- Positioning Attributes -->
             <xs:attribute name="x" type="slml:dimensionType" use="optional" />
             <xs:attribute name="y" type="slml:dimensionType" use="optional" />
@@ -301,6 +364,7 @@
             <!-- Display and Layout -->
             <xs:attribute name="display" type="slml:displayType" use="optional" />
             <xs:attribute name="flex" type="slml:flexDirectionType" use="optional" />
+            <xs:attribute name="flex-direction" type="slml:flexDirectionType" use="optional" />
             <xs:attribute name="justify-content" type="slml:justifyContentType" use="optional" />
             <xs:attribute name="align-items" type="slml:alignItemsType" use="optional" />
             <xs:attribute name="gap" type="slml:dimensionType" use="optional" />
@@ -349,7 +413,17 @@
             <xs:attribute name="label" type="slml:placeholderType" use="optional" />
             <xs:attribute name="vanilla" type="xs:boolean" use="optional" default="false" />
             <xs:attribute name="active" type="xs:boolean" use="optional" default="true" />
-            <xs:attribute name="disabled" type="xs:boolean" use="optional" default="false" />
+            <xs:attribute name="disabled" use="optional" default="false">
+                <xs:simpleType>
+                    <xs:union memberTypes="xs:boolean">
+                        <xs:simpleType>
+                            <xs:restriction base="xs:string">
+                                <xs:pattern value="\{\{[a-zA-Z_][a-zA-Z0-9_]*\}\}" />
+                            </xs:restriction>
+                        </xs:simpleType>
+                    </xs:union>
+                </xs:simpleType>
+            </xs:attribute>
             <xs:attribute name="style" type="xs:string" use="optional" />
             <!-- Flex Item Attributes -->
             <xs:attribute name="flex-grow" type="slml:flexNumberType" use="optional" />
@@ -383,6 +457,7 @@
                 <xs:extension base="slml:placeholderType">
                     <!-- Identification Attributes -->
                     <xs:attribute name="id" type="slml:idType" use="optional" />
+                    <xs:attribute name="style" type="xs:string" />
                     <!-- Positioning Attributes -->
                     <xs:attribute name="x" type="slml:dimensionType" use="optional" />
                     <xs:attribute name="y" type="slml:dimensionType" use="optional" />
@@ -421,6 +496,7 @@
             </xs:choice>
             <!-- Identification Attributes -->
             <xs:attribute name="id" type="slml:idType" use="optional" />
+            <xs:attribute name="style" type="xs:string" />
             <!-- Item Attribute -->
             <xs:attribute name="item" type="xs:string" use="required" />
             <!-- Positioning Attributes -->
@@ -451,6 +527,7 @@
                 <xs:extension base="xs:string">
                     <!-- Identification Attributes -->
                     <xs:attribute name="id" type="slml:idType" use="optional" />
+                    <xs:attribute name="style" type="xs:string" />
                     <!-- Positioning Attributes -->
                     <xs:attribute name="x" type="slml:dimensionType" use="optional" />
                     <xs:attribute name="y" type="slml:dimensionType" use="optional" />
@@ -487,6 +564,7 @@
         </xs:annotation>
         <xs:complexType>
             <xs:attribute name="id" type="slml:idType" use="required" />
+            <xs:attribute name="style" type="xs:string" />
             <!-- Positioning Attributes -->
             <xs:attribute name="x" type="slml:dimensionType" use="optional" />
             <xs:attribute name="y" type="slml:dimensionType" use="optional" />
@@ -515,6 +593,7 @@
         </xs:annotation>
         <xs:complexType>
             <xs:attribute name="id" type="slml:idType" use="required" />
+            <xs:attribute name="style" type="xs:string" />
             <!-- Positioning Attributes -->
             <xs:attribute name="x" type="slml:dimensionType" use="optional" />
             <xs:attribute name="y" type="slml:dimensionType" use="optional" />
@@ -545,6 +624,7 @@
         </xs:annotation>
         <xs:complexType>
             <xs:attribute name="id" type="slml:idType" use="required" />
+            <xs:attribute name="style" type="xs:string" />
             <!-- Positioning Attributes -->
             <xs:attribute name="x" type="slml:dimensionType" use="optional" />
             <xs:attribute name="y" type="slml:dimensionType" use="optional" />
@@ -569,11 +649,14 @@
     <!-- REPEATED: Dynamic list rendering element -->
     <xs:element name="repeated">
         <xs:annotation>
-            <xs:documentation> Generates multiple instances of child elements from data. DATA SOURCE SPECIFICATION (choose one): datasource: Recommended - References a &lt;datasource&gt; element by id Example: &lt;repeated datasource="trades_data"&gt; Benefit: Data paths declared in XML, not Java code dict: Legacy - Data source as {{placeholder}} or file path Example: &lt;repeated dict="{{available_trades}}"&gt; Status: Deprecated - use datasource instead CHILD ELEMENTS: Can contain any UI elements or &lt;layout&gt; references. All children are repeated for each data item. FLEX/GRID LAYOUT: Repeated elements can flow in flex or grid layout: &lt;part display="grid" grid-template-columns="repeat(3, 1fr)"&gt; &lt;repeated datasource="items"&gt; &lt;part flex="column"&gt; &lt;item&gt;{{item_id}}&lt;/item&gt; &lt;text&gt;{{name}}&lt;/text&gt; &lt;/part&gt; &lt;/repeated&gt; &lt;/part&gt; DATA ITERATION: For each item in the data array, the item's properties become available as placeholders {{property_name}} in child elements. Example data (JSON array): [ {"name": "sword", "rarity": "rare"}, {"name": "shield", "rarity": "uncommon"} ] In child template: {{name}} → "sword" (first iteration), {{name}} → "shield" (second iteration) EXAMPLES: NEW WAY (recommended): &lt;datasource id="trades" path="slml/lists/trades.json"/&gt; &lt;repeated datasource="trades"&gt; &lt;part flex="row"&gt; &lt;text&gt;{{item}}&lt;/text&gt; &lt;text&gt;{{price}}&lt;/text&gt; &lt;/part&gt; &lt;/repeated&gt; OLD WAY (still supported but deprecated): &lt;repeated dict="{{available_trades}}"&gt; &lt;layout&gt;trade_item&lt;/layout&gt; &lt;/repeated&gt; </xs:documentation>
+            <xs:documentation>Repeat children for each item in the named datasource. Item properties become {{placeholders}}.</xs:documentation>
         </xs:annotation>
         <xs:complexType>
             <xs:choice minOccurs="1" maxOccurs="unbounded">
                 <xs:element ref="slml:datasource" minOccurs="0" />
+                <xs:element ref="slml:progress" />
+                <xs:element ref="slml:slot" />
+                <xs:element ref="slml:shape" />
                 <xs:element ref="slml:part" />
                 <xs:element ref="slml:text" />
                 <xs:element ref="slml:button" />
@@ -585,19 +668,18 @@
                 <xs:element ref="slml:input-checkbox" />
                 <xs:element ref="slml:layout" />
             </xs:choice>
-            <xs:attribute name="datasource" type="slml:idType" use="optional" />
-            <xs:attribute name="dict" type="slml:placeholderType" use="optional" />
+            <xs:attribute name="datasource" type="slml:idType" use="required" />
         </xs:complexType>
     </xs:element>
 
     <!-- LAYOUT: Modular component inclusion -->
     <xs:element name="layout">
         <xs:annotation>
-            <xs:documentation> Includes a reusable layout component from an external XML file. USAGE: &lt;layout&gt;component_name&lt;/layout&gt; This loads and renders: data/slml/ui/component_name.xml COMPONENT RESOLUTION: • Component name is case-sensitive • File must exist in data/slml/ui/ directory • Component inherits parent's placeholders • Component inherits parent's datasources WITHIN REPEATED: &lt;repeated datasource="items"&gt; &lt;layout&gt;item_template&lt;/layout&gt; &lt;/repeated&gt; PLACEHOLDER INHERITANCE: • Parent placeholders are passed to component • Component can use all parent placeholders • Repeated context placeholders available in repeated items • Datasources from parent available in component COMPONENT STRUCTURE: Root element is &lt;part&gt; with unique id Can declare its own datasources Can use parent's placeholders and datasources </xs:documentation>
+            <xs:documentation>Include a namespaced layout, e.g. slml:ui/item_card resolves to data/slml/ui/item_card.xml.</xs:documentation>
         </xs:annotation>
         <xs:complexType mixed="true">
             <xs:simpleContent>
-                <xs:extension base="xs:string" />
+                <xs:extension base="slml:resourceType" />
             </xs:simpleContent>
         </xs:complexType>
     </xs:element>
@@ -781,7 +863,7 @@ IDENTIFICATION:
 
 FLEXBOX CONTAINER ATTRIBUTES:
   display="flex" (default)
-  flex="row" | "column" (main axis direction)
+  flex="row" | "column" (main axis direction); flex-direction takes precedence if both are supplied
   justify-content: "flex-start" | "flex-end" | "center" | "space-between" | "space-around" | "space-evenly"
   align-items: "flex-start" | "flex-end" | "center" | "stretch" | "auto"
   align-content: (applies when flex-wrap="wrap")
@@ -862,8 +944,8 @@ INPUT-CHECKBOX ELEMENT:
 AUTO-SIZING RULES:
 
 1. When width/height omitted or 0:
-   • Flex container (flex="row"): width = sum of children; height = max child
-   • Flex container (flex="column"): width = max child; height = sum of children
+   • Flex container (flex-direction="row"): width = sum of children; height = max child
+   • Flex container (flex-direction="column"): width = max child; height = sum of children
    • Grid container: width/height = sum of track sizes
    • Single element with no children: 0 (use explicit size or parent sizing)
 
@@ -892,11 +974,11 @@ Same format for margin.
 DATA LOADING:
 
 DATASOURCE DECLARATION:
-  &lt;datasource id="items" path="data/slml/items.json" format="json-array" cache="true"/&gt;
+  &lt;datasource id="items" path="slml:items.json" format="json-array" cache="true"/&gt;
 
 REPEATED ELEMENT:
   &lt;repeated datasource="items"&gt;
-    &lt;layout&gt;item_card&lt;/layout&gt;
+    &lt;layout&gt;slml:ui/item_card&lt;/layout&gt;
   &lt;/repeated&gt;
 
 Each item's properties become placeholders within repeated scope.
@@ -927,7 +1009,7 @@ FLEXBOX SIZING ALGORITHM:
 2. For each child:
    a. Calculate flex basis (flex-basis or width)
    b. If needed space > available: apply flex-shrink
-   c. If needed space < available: apply flex-grow
+   c. If needed space &lt; available: apply flex-grow
 3. Distribute remaining space by flex-grow ratios
 4. Align children per justify-content
 
@@ -966,13 +1048,6 @@ BEST PRACTICES:
 
 ============================================================
 
-BACKWARD COMPATIBILITY:
-
-This schema is for SLML 2.0, which uses XML-only parsing.
-All old JSON parsing has been removed.
-All existing layouts must be converted to XML format.
-
-============================================================
         </xs:documentation>
     </xs:annotation>
 
