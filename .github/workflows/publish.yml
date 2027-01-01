@@ -6,7 +6,7 @@ on:
             - "v*"
 
 permissions:
-    contents: read
+    contents: write
     packages: write
 
 # Variables
@@ -14,6 +14,7 @@ permissions:
 env:
     JAVA_VERSION: "21"
     GRADLE_VERSION: "8.8"
+    ARTIFACT_GLOB: "**/build/libs/*.jar"
 
 jobs:
     build:
@@ -46,20 +47,48 @@ jobs:
                   GITHUB_ACTOR: ${{ github.actor }}
                   GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+            - name: Collect release JAR files
+              id: collect_jars
+              shell: bash
+              env:
+                  ARTIFACT_GLOB: ${{ env.ARTIFACT_GLOB }}
+              run: |
+                  set -euo pipefail
+                  shopt -s globstar nullglob
+
+                  artifact_glob="${ARTIFACT_GLOB:-**/build/libs/*.jar}"
+                  files=( $artifact_glob )
+
+                  release_files=()
+                  for f in "${files[@]}"; do
+                      [[ -f "$f" ]] || continue
+                      case "$f" in
+                          *-sources.jar|*-javadoc.jar) continue ;;
+                      esac
+                      release_files+=("$f")
+                  done
+
+                  if [[ ${#release_files[@]} -eq 0 ]]; then
+                      echo "No release JAR files found for glob: $artifact_glob" >&2
+                      exit 1
+                  fi
+
+                  printf '%s\n' "${release_files[@]}" > release-files.txt
+
+                  {
+                      echo 'files<<EOF'
+                      printf '%s\n' "${release_files[@]}"
+                      echo 'EOF'
+                  } >> "$GITHUB_OUTPUT"
+
             - name: Create or update GitHub release for tag
               env:
                   GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
               shell: bash
               run: |
                   set -euo pipefail
-                  shopt -s nullglob
                   tag="${GITHUB_REF_NAME}"
-                  files=( $ARTIFACT_GLOB )
-
-                  if [[ ${#files[@]} -eq 0 ]]; then
-                      echo "No artifacts found for glob: $ARTIFACT_GLOB" >&2
-                      exit 1
-                  fi
+                  mapfile -t files < release-files.txt
 
                   if gh release view "$tag" > /dev/null 2>&1; then
                       gh release upload "$tag" "${files[@]}" --clobber
