@@ -14,45 +14,36 @@ import org.w3c.dom.Element;
  */
 public class TextElement extends LabelElement {
     /**
-     * Constructs a TextElement with integer position and dimension values.
-     *
-     * @param x The horizontal position from the left edge (in pixels)
-     * @param y The vertical position from the top edge (in pixels)
-     * @param width The element width (in pixels)
-     * @param height The element height (in pixels)
-     * @param text The text content to display
-     * @param font The Minecraft Font renderer for text measurement and display
+     * Creates a new TextElement instance and initializes the internal state required for safe use by callers.
+     * @param x the horizontal coordinate in pixels
+     * @param y the vertical coordinate in pixels
+     * @param width the width in pixels for the target region
+     * @param height the height in pixels for the target region
+     * @param text the string value representing text
+     * @param font the font renderer used to measure and draw text
      */
     public TextElement(int x, int y, int width, int height, String text, Font font) {
         this(Dimension.parse(x), Dimension.parse(y), Dimension.parse(width), Dimension.parse(height), text, font);
     }
 
     /**
-     * Constructs a TextElement with Dimension objects for flexible sizing.
-     *
-     * @param x The horizontal position (supports absolute pixels or percentage)
-     * @param y The vertical position (supports absolute pixels or percentage)
-     * @param width The element width (supports absolute pixels, percentage, or "auto")
-     * @param height The element height (supports absolute pixels, percentage, or "auto")
-     * @param text The text content to display
-     * @param font The Minecraft Font renderer for text measurement and display
+     * Creates a new TextElement instance and initializes the internal state required for safe use by callers.
+     * @param x the horizontal coordinate in pixels
+     * @param y the vertical coordinate in pixels
+     * @param width the width in pixels for the target region
+     * @param height the height in pixels for the target region
+     * @param text the string value representing text
+     * @param font the font renderer used to measure and draw text
      */
     public TextElement(Dimension x, Dimension y, Dimension width, Dimension height, String text, Font font) {
         super(x, y, width, height, text, font);
     }
 
     /**
-     * Creates a TextElement from XML element attributes.
-     * 
-     * Parses the following XML attributes:
-     * - text: Optional explicit text attribute (overrides element content)
-     * - x, y: Position attributes (pixels or percentage)
-     * - width, height: Size attributes (pixels, percentage, or "auto")
-     * - style: CSS-like style declarations
-     *
-     * @param xmlElement The XML element to parse
-     * @param font The Minecraft Font renderer
-     * @return A new TextElement configured from the XML attributes
+     * Creates and returns an instance from the provided xml source data.
+     * @param xmlElement the XML element that provides source attributes and child nodes
+     * @param font the font renderer used to measure and draw text
+     * @return the computed result produced by this operation
      */
     public static TextElement fromXml(Element xmlElement, Font font) {
         String text = xmlElement.hasAttribute("text") ? xmlElement.getAttribute("text") : xmlElement.getTextContent().trim();
@@ -66,15 +57,11 @@ public class TextElement extends LabelElement {
     }
 
     /**
-     * Renders the text element with its background, border, and styled text content.
-     * 
-     * Applies the configured render style (colors, transforms, animations) and draws
-     * the text at the computed position with proper padding offset.
-     *
-     * @param graphics The GuiGraphics context for rendering
-     * @param mouseX The current mouse X coordinate
-     * @param mouseY The current mouse Y coordinate
-     * @param partialTick The partial tick time for smooth animations
+     * Renders this component using the current layout and rendering context.
+     * @param graphics the rendering context used to issue draw commands
+     * @param mouseX the mouse X position in screen coordinates
+     * @param mouseY the mouse Y position in screen coordinates
+     * @param partialTick the interpolation value for smooth frame rendering
      */
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
@@ -85,9 +72,11 @@ public class TextElement extends LabelElement {
     }
 
     /**
-     * Gets the current text content.
-     *
-     * @return The text currently displayed in this element
+     * Returns the current text stored on this instance.
+     * @param text the text input used by this operation
+     * @param content the content input used by this operation
+     * @param text the text input used by this operation
+     * @return the current text value
      */
     public String getText() { return label; }
 

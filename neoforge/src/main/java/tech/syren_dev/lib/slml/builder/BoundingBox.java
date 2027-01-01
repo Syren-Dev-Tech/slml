@@ -14,39 +14,37 @@ package tech.syren_dev.lib.slml.builder;
  * - paddingX, paddingY: Position of padding box top-left corner
  */
 public class BoundingBox {
-    // Margin box (outermost)
+    
     private final int x;
     private final int y;
     private final int width;
     private final int height;
 
-    // Padding box (margin + padding)
+    
     private final int paddingX;
     private final int paddingY;
     private final int paddingWidth;
     private final int paddingHeight;
 
-    // Content box (innermost)
+    
     private final int contentX;
     private final int contentY;
     private final int contentWidth;
     private final int contentHeight;
 
-    // Box edges
+    
     private final int top;
     private final int left;
     private final int right;
     private final int bottom;
 
     /**
-     * Create a bounding box with margin box values.
-     * This is the main constructor - all other measurements are derived from box model.
-     * 
-     * @param x X position of margin box
-     * @param y Y position of margin box
-     * @param width Width of margin box
-     * @param height Height of margin box
-     * @param padding Padding values (applied inside margin box)
+     * Creates a new BoundingBox instance and initializes the internal state required for safe use by callers.
+     * @param x the horizontal coordinate in pixels
+     * @param y the vertical coordinate in pixels
+     * @param width the width in pixels for the target region
+     * @param height the height in pixels for the target region
+     * @param padding the padding input used by this operation
      */
     public BoundingBox(int x, int y, int width, int height, Spacing padding) {
         this.x = x;
@@ -58,14 +56,14 @@ public class BoundingBox {
         this.right = x + width;
         this.bottom = y + height;
 
-        // Calculate padding box
+        
         this.paddingX = x + padding.getLeft();
         this.paddingY = y + padding.getTop();
         this.paddingWidth = Math.max(0, width - padding.getHorizontal());
         this.paddingHeight = Math.max(0, height - padding.getVertical());
 
-        // Content box is same as padding box in this calculation
-        // (The padding box size equals content size for layout purposes)
+        
+        
         this.contentX = paddingX;
         this.contentY = paddingY;
         this.contentWidth = paddingWidth;
@@ -73,26 +71,24 @@ public class BoundingBox {
     }
 
     /**
-     * Create a bounding box with explicit content dimensions.
-     * Useful when you know the content size and need to build up the box model.
-     * 
-     * @param x X position of margin box
-     * @param y Y position of margin box
-     * @param contentWidth Width of content
-     * @param contentHeight Height of content
-     * @param padding Padding values
-     * @param margin Margin values (affects margin box position and size)
+     * Creates a new BoundingBox instance and initializes the internal state required for safe use by callers.
+     * @param x the horizontal coordinate in pixels
+     * @param y the vertical coordinate in pixels
+     * @param contentWidth the numeric content width value used during computation
+     * @param contentHeight the numeric content height value used during computation
+     * @param padding the padding input used by this operation
+     * @param margin the margin input used by this operation
      */
     public BoundingBox(int x, int y, int contentWidth, int contentHeight, Spacing padding, Spacing margin) {
-        // Adjust position for margin
+        
         this.x = x - margin.getLeft();
         this.y = y - margin.getTop();
 
-        // Content size + padding = padding box size
+        
         int paddingBoxWidth = contentWidth + padding.getHorizontal();
         int paddingBoxHeight = contentHeight + padding.getVertical();
 
-        // Padding box + margin = margin box size
+        
         this.width = paddingBoxWidth + margin.getHorizontal();
         this.height = paddingBoxHeight + margin.getVertical();
 
@@ -101,148 +97,170 @@ public class BoundingBox {
         this.right = this.x + this.width;
         this.bottom = this.y + this.height;
 
-        // Padding box
+        
         this.paddingX = this.x + margin.getLeft();
         this.paddingY = this.y + margin.getTop();
         this.paddingWidth = paddingBoxWidth;
         this.paddingHeight = paddingBoxHeight;
 
-        // Content box
+        
         this.contentX = this.paddingX + padding.getLeft();
         this.contentY = this.paddingY + padding.getTop();
         this.contentWidth = contentWidth;
         this.contentHeight = contentHeight;
     }
 
-    // ==================== Margin Box (outermost) ====================
+    
 
     /**
-     * Get X position of the margin box (top-left corner).
+     * Returns the current x stored on this instance.
+     * @return the current x value
      */
     public int getX() {
         return x;
     }
 
     /**
-     * Get Y position of the margin box (top-left corner).
+     * Returns the current y stored on this instance.
+     * @return the current y value
      */
     public int getY() {
         return y;
     }
 
     /**
-     * Get width of the margin box (includes margin, padding, and content).
+     * Returns the current width stored on this instance.
+     * @return the current width value
      */
     public int getWidth() {
         return width;
     }
 
     /**
-     * Get height of the margin box (includes margin, padding, and content).
+     * Returns the current height stored on this instance.
+     * @return the current height value
      */
     public int getHeight() {
         return height;
     }
 
     /**
-     * Get the top edge of the margin box.
+     * Returns the current top stored on this instance.
+     * @return the current top value
      */
     public int getTop() {
         return top;
     }
 
     /**
-     * Get the left edge of the margin box.
+     * Returns the current left stored on this instance.
+     * @return the current left value
      */
     public int getLeft() {
         return left;
     }
 
     /**
-     * Get the right edge of the margin box.
+     * Returns the current right stored on this instance.
+     * @return the current right value
      */
     public int getRight() {
         return right;
     }
 
     /**
-     * Get the bottom edge of the margin box.
+     * Returns the current bottom stored on this instance.
+     * @return the current bottom value
      */
     public int getBottom() {
         return bottom;
     }
 
-    // ==================== Padding Box ====================
+    
 
     /**
-     * Get X position of the padding box (top-left corner).
+     * Returns the current padding x stored on this instance.
+     * @return the current padding x value
      */
     public int getPaddingX() {
         return paddingX;
     }
 
     /**
-     * Get Y position of the padding box (top-left corner).
+     * Returns the current padding y stored on this instance.
+     * @return the current padding y value
      */
     public int getPaddingY() {
         return paddingY;
     }
 
     /**
-     * Get width of the padding box (content + padding, excludes margin).
+     * Returns the current padding width stored on this instance.
+     * @return the current padding width value
      */
     public int getPaddingWidth() {
         return paddingWidth;
     }
 
     /**
-     * Get height of the padding box (content + padding, excludes margin).
+     * Returns the current padding height stored on this instance.
+     * @return the current padding height value
      */
     public int getPaddingHeight() {
         return paddingHeight;
     }
 
-    // ==================== Content Box ====================
+    
 
     /**
-     * Get X position of the content box (top-left corner).
+     * Returns the current content x stored on this instance.
+     * @return the current content x value
      */
     public int getContentX() {
         return contentX;
     }
 
     /**
-     * Get Y position of the content box (top-left corner).
+     * Returns the current content y stored on this instance.
+     * @return the current content y value
      */
     public int getContentY() {
         return contentY;
     }
 
     /**
-     * Get width of the content box (excludes padding and margin).
+     * Returns the current content width stored on this instance.
+     * @return the current content width value
      */
     public int getContentWidth() {
         return contentWidth;
     }
 
     /**
-     * Get height of the content box (excludes padding and margin).
+     * Returns the current content height stored on this instance.
+     * @return the current content height value
      */
     public int getContentHeight() {
         return contentHeight;
     }
 
-    // ==================== Utility Methods ====================
+    
 
     /**
-     * Check if a point is inside this bounding box (margin box).
+     * Computes and returns the contains operation for this instance.
+     * @param px the numeric px value used during computation
+     * @param py the numeric py value used during computation
+     * @return true if the requested condition is met; otherwise, false
      */
     public boolean contains(int px, int py) {
         return px >= x && px <= right && py >= y && py <= bottom;
     }
 
     /**
-     * Check if a point is inside the content box.
+     * Computes and returns the contains in content operation for this instance.
+     * @param px the numeric px value used during computation
+     * @param py the numeric py value used during computation
+     * @return true if the requested condition is met; otherwise, false
      */
     public boolean containsInContent(int px, int py) {
         return px >= contentX && px <= (contentX + contentWidth) &&
@@ -250,19 +268,25 @@ public class BoundingBox {
     }
 
     /**
-     * Get the center X coordinate.
+     * Returns the current center x stored on this instance.
+     * @return the current center x value
      */
     public int getCenterX() {
         return x + (width / 2);
     }
 
     /**
-     * Get the center Y coordinate.
+     * Returns the current center y stored on this instance.
+     * @return the current center y value
      */
     public int getCenterY() {
         return y + (height / 2);
     }
 
+    /**
+     * Builds a readable representation of the current object state for logging and debugging.
+     * @return a readable string describing the current object state
+     */
     @Override
     public String toString() {
         return String.format(

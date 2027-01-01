@@ -15,39 +15,51 @@ import tech.syren_dev.lib.slml.elements.items.ItemElement;
 import tech.syren_dev.lib.slml.elements.items.ItemNameElement;
 import tech.syren_dev.lib.slml.helpers.Constants;
 import net.minecraft.client.gui.Font;
-import net.minecraft.resources.ResourceLocation;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.w3c.dom.Element;
 
 /**
- * Factory for creating UI elements from XML layout definitions.
+ * Factory responsible for converting XML nodes into concrete {@link UIElement} instances.
+ *
+ * <p>Creation flow:
+ * <ol>
+ *   <li>Resolve element type from {@code type} attribute or tag name.</li>
+ *   <li>Instantiate the matching SLML element class.</li>
+ *   <li>Apply shared metadata (ID, spacing, flex hints, render style).</li>
+ * </ol>
  */
 public class UIElementFactory {
+    /**
+     * Utility holder; not meant to be instantiated.
+     */
     private UIElementFactory() {
-        /* This utility class should not be instantiated */
+        
     }
 
     private static final Logger LOGGER = LoggerFactory.getLogger("SLML:UIElementFactory");
 
     /**
-     * Create a UI element from an XML element. The element must have a 'type' attribute indicating the element type.
+     * Creates a UI element from XML without parser-backed datasource support.
      *
-     * @param xmlElement The XML element defining the UI element
-     * @param font The Minecraft font renderer
-     * @return The created UIElement, or null if creation fails
+     * @param xmlElement XML node describing the element and its attributes
+     * @param font Minecraft font renderer used by text-based elements
+     * @return created element instance, or {@code null} if the type is unsupported or invalid
      */
     public static UIElement createElementFromXml(Element xmlElement, Font font) {
         return createElementFromXml(xmlElement, font, null);
     }
 
     /**
-     * Create a UI element from an XML element with optional XMLLayoutParser for processing <repeated> and <layout> elements.
+     * Creates a UI element from XML and applies common shared attributes.
      *
-     * @param xmlElement The XML element defining the UI element
-     * @param font The Minecraft font renderer
-     * @param xmlParser Optional XMLLayoutParser for datasource management and special element processing
-     * @return The created UIElement, or null if creation fails
+     * <p>After type-specific construction, this method applies ID, spacing, flex settings,
+     * and render style when the element supports those features.
+     *
+     * @param xmlElement XML node describing the element and its attributes
+     * @param font Minecraft font renderer used by text-based elements
+     * @param xmlParser parser instance used when creating parser-aware container nodes
+     * @return created element instance, or {@code null} on failure
      */
     public static UIElement createElementFromXml(Element xmlElement, Font font, tech.syren_dev.lib.slml.builder.xml.XMLLayoutParser xmlParser) {
         String type = xmlElement.getAttribute("type");
@@ -75,21 +87,24 @@ public class UIElementFactory {
                 }
             };
 
-            // Apply ID to element if present in XML
+            
             if (element != null) {
                 String id = xmlElement.getAttribute(Constants.PROP_ID);
                 if (!id.isEmpty() && element instanceof BaseUIElement base) {
                     base.setId(id);
                 }
 
-                // Apply padding and margin from XML
+                
                 SpacingParser.applySpacingToElementFromXml(xmlElement, element);
 
-                // Apply render style from XML
+                
                 if (element instanceof BaseUIElement base) {
-                    if (xmlElement.hasAttribute("flex-grow")) base.setFlexGrow(Integer.parseInt(xmlElement.getAttribute("flex-grow")));
-                    if (xmlElement.hasAttribute("flex-shrink")) base.setFlexShrink(Integer.parseInt(xmlElement.getAttribute("flex-shrink")));
-                    if (xmlElement.hasAttribute("flex-basis")) base.setFlexBasis(xmlElement.getAttribute("flex-basis"));
+                    if (xmlElement.hasAttribute("flex-grow"))
+                        base.setFlexGrow(Integer.parseInt(xmlElement.getAttribute("flex-grow")));
+                    if (xmlElement.hasAttribute("flex-shrink"))
+                        base.setFlexShrink(Integer.parseInt(xmlElement.getAttribute("flex-shrink")));
+                    if (xmlElement.hasAttribute("flex-basis"))
+                        base.setFlexBasis(xmlElement.getAttribute("flex-basis"));
                     String styleStr = xmlElement.getAttribute(Constants.PROP_STYLE);
                     if (!styleStr.isEmpty()) {
                         base.setRenderStyle(RenderStyle.fromString(styleStr));
@@ -105,7 +120,10 @@ public class UIElementFactory {
     }
 
     /**
-     * Apply ID from XML element to a UI element.
+     * Applies an {@code id} attribute from XML onto a {@link BaseUIElement}.
+     *
+     * @param xmlElement source XML node that may contain an ID
+     * @param element runtime element instance to mutate
      */
     public static void applyIdToElementFromXml(Element xmlElement, UIElement element) {
         if (!(element instanceof BaseUIElement baseElement)) {

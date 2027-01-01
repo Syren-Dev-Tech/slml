@@ -21,8 +21,11 @@ public class Constants {
         TEXTURE("texture"),
         /** An item element for displaying items. */
         ITEM("item"),
+        /** An inventory slot for storing items. */
         SLOT("slot"),
+        /** A status bar to display progress of an action. */
         PROGRESS("progress"),
+        /** A non rectangular shape (like arrows). */
         SHAPE("shape"),
         /** An item name element for displaying item names. */
         ITEM_NAME("item-name"),
@@ -43,19 +46,17 @@ public class Constants {
         public final String value;
 
         /**
-         * Constructs an ElementTag with the given string value.
-         *
-         * @param value the string value of the tag
+         * Creates a new ElementTag instance and initializes the internal state required for safe use by callers.
+         * @param value the value to assign, parse, or otherwise process
          */
         ElementTag(String value) {
             this.value = value;
         }
 
         /**
-         * Returns the ElementTag corresponding to the given string value.
-         *
-         * @param value the string value to parse
-         * @return the matching ElementTag, or CONTAINER if no match is found
+         * Creates and returns an instance from the provided string source data.
+         * @param value the value to assign, parse, or otherwise process
+         * @return the computed result produced by this operation
          */
         public static ElementTag fromString(String value) {
             for (ElementTag v : ElementTag.values()) {
@@ -64,31 +65,29 @@ public class Constants {
                 }
             }
 
-            return CONTAINER; // default
+            return CONTAINER; 
         }
 
         /**
-         * Checks if the given tag is a container type.
-         *
-         * @param tag the tag to check
-         * @return true if the tag is a container or a part, false otherwise
+         * Checks whether container is currently enabled or satisfied.
+         * @param tag the tag input used by this operation
+         * @return true if the requested condition is met; otherwise, false
          */
         public static boolean isContainer(ElementTag tag) {
             return tag == CONTAINER || tag == PART;
         }
 
         /**
-         * Checks if the given tag is a structural type.
-         *
-         * @param tag the tag to check
-         * @return true if the tag is a layout, datasource, or repeated, false otherwise
+         * Checks whether structural is currently enabled or satisfied.
+         * @param tag the tag input used by this operation
+         * @return true if the requested condition is met; otherwise, false
          */
         public static boolean isStructural(ElementTag tag) {
             return tag == LAYOUT || tag == DATASOURCE || tag == REPEATED;
         }
     }
 
-    // Basic Layout Properties
+    
     public static final String PROP_X = "x";
     public static final String PROP_Y = "y";
     public static final String PROP_WIDTH = "width";
@@ -100,7 +99,7 @@ public class Constants {
     public static final String PROP_VANILLA = "vanilla";
     public static final String PROP_DISPLAY = "display";
 
-    // Flexbox Properties
+    
     public static final String PROP_FLEX_GROW = "flex-grow";
     public static final String PROP_FLEX_GROW_INTERNAL = "flexGrow";
     public static final String PROP_FLEX_SHRINK = "flex-shrink";
@@ -128,7 +127,7 @@ public class Constants {
     public static final String PROP_COLUMN_GAP_INTERNAL = "columnGap";
     public static final String PROP_ORDER = "order";
 
-    // Grid Properties
+    
     public static final String PROP_GRID_TEMPLATE_COLUMNS = "grid-template-columns";
     public static final String PROP_GRID_TEMPLATE_COLUMNS_INTERNAL = "templateColumns";
     public static final String PROP_GRID_TEMPLATE_ROWS = "grid-template-rows";
@@ -147,7 +146,7 @@ public class Constants {
     public static final String PROP_GRID_COLUMN_SPAN = "grid-column-span";
     public static final String PROP_GRID_ROW_SPAN = "grid-row-span";
 
-    // Layout Internal Properties
+    
     public static final String PROP_FLEX_LAYOUT = "flexLayout";
     public static final String PROP_GRID_LAYOUT = "gridLayout";
     public static final String PROP_CHILDREN = "children";
@@ -156,36 +155,36 @@ public class Constants {
     public static final String PROP_PADDING_BOTTOM_INTERNAL = "paddingBottom";
     public static final String PROP_PADDING_LEFT_INTERNAL = "paddingLeft";
 
-    // Margin Properties
+    
     public static final String PROP_MARGIN = "margin";
     public static final String PROP_MARGIN_TOP = "margin-top";
     public static final String PROP_MARGIN_RIGHT = "margin-right";
     public static final String PROP_MARGIN_BOTTOM = "margin-bottom";
     public static final String PROP_MARGIN_LEFT = "margin-left";
 
-    // Padding Properties
+    
     public static final String PROP_PADDING = "padding";
     public static final String PROP_PADDING_TOP = "padding-top";
     public static final String PROP_PADDING_RIGHT = "padding-right";
     public static final String PROP_PADDING_BOTTOM = "padding-bottom";
     public static final String PROP_PADDING_LEFT = "padding-left";
 
-    // Spacing Shorthand Properties
+    
     public static final String PROP_TOP = "top";
     public static final String PROP_RIGHT = "right";
     public static final String PROP_BOTTOM = "bottom";
     public static final String PROP_LEFT = "left";
 
-    // Style Properties
+    
     public static final String PROP_BACKGROUND_COLOR = "backgroundcolor";
     public static final String PROP_BORDER_COLOR = "bordercolor";
     public static final String PROP_BORDER_WIDTH = "borderwidth";
 
-    // Text Element Properties
+    
     public static final String PROP_TEXT = "text";
     public static final String PROP_PLACEHOLDER = "placeholder";
 
-    // Texture Element Properties
+    
     public static final String PROP_TEXTURE = "texture";
     public static final String PROP_SCALE = "scale";
     public static final String PROP_U = "u";
@@ -195,29 +194,29 @@ public class Constants {
     public static final String PROP_IS_ITEM = "isItem";
     public static final String PROP_OFFSET_Y = "offsetY";
 
-    // Item Element Properties
+    
     public static final String PROP_ITEM = "item";
     public static final String PROP_COUNT = "count";
 
-    // Input Element Properties
+    
     public static final String PROP_CHECKED = "checked";
     public static final String PROP_DISABLED = "disabled";
     public static final String PROP_ACTIVE = "active";
     public static final String PROP_LABEL = "label";
 
-    // Data Binding Properties
+    
     public static final String PROP_DATASOURCE = "datasource";
     public static final String PROP_FORMAT = "format";
     public static final String PROP_CACHE = "cache";
     public static final String PROP_PATH = "path";
     public static final String PROP_PROPERTY = "property";
 
-    // Accessibility/Semantic Properties
+    
     public static final String PROP_ROLE = "role";
 
-    // Input-specific numeric properties (not used as XML attributes)
-    // These are for internal configuration, not direct XML mapping
-    // But we can add properties for MaxLength which is used in XML
+    
+    
+    
     public static final String PROP_MAX_LENGTH = "maxLength";
     public static final String PROP_MIN_VALUE = "minValue";
     public static final String PROP_MAX_VALUE = "maxValue";
@@ -225,12 +224,12 @@ public class Constants {
     public static final String PROP_SHOW_COUNT = "showCount";
     public static final String PROP_STACK_SIZE = "stackSize";
 
-    // Generic values shared by multiple properties
+    
     public static final String PROP_VALUE_AUTO = "auto";
 
-    // ================================================================
-    // PROPERTY VALUE ENUMERATIONS
-    // ================================================================
+    
+    
+    
 
     /**
      * Display type values for the 'display' property. Determines layout mode: flex, grid, or block.
@@ -247,19 +246,17 @@ public class Constants {
         public final String value;
 
         /**
-         * Constructs a DisplayValue with the given string value.
-         *
-         * @param value the string value of the display type
+         * Creates a new DisplayValue instance and initializes the internal state required for safe use by callers.
+         * @param value the value to assign, parse, or otherwise process
          */
         DisplayValue(String value) {
             this.value = value;
         }
 
         /**
-         * Returns the DisplayValue corresponding to the given string value.
-         *
-         * @param value the string value to parse
-         * @return the matching DisplayValue, or FLEX if no match is found
+         * Creates and returns an instance from the provided string source data.
+         * @param value the value to assign, parse, or otherwise process
+         * @return the computed result produced by this operation
          */
         public static DisplayValue fromString(String value) {
             for (DisplayValue v : DisplayValue.values()) {
@@ -268,7 +265,7 @@ public class Constants {
                 }
             }
 
-            return FLEX; // default
+            return FLEX; 
         }
     }
 
@@ -285,19 +282,17 @@ public class Constants {
         public final String value;
 
         /**
-         * Constructs a FlexDirectionValue with the given string value.
-         *
-         * @param value the string value of the flex direction
+         * Creates a new FlexDirectionValue instance and initializes the internal state required for safe use by callers.
+         * @param value the value to assign, parse, or otherwise process
          */
         FlexDirectionValue(String value) {
             this.value = value;
         }
 
         /**
-         * Returns the FlexDirectionValue corresponding to the given string value.
-         *
-         * @param value the string value to parse
-         * @return the matching FlexDirectionValue, or ROW if no match is found
+         * Creates and returns an instance from the provided string source data.
+         * @param value the value to assign, parse, or otherwise process
+         * @return the computed result produced by this operation
          */
         public static FlexDirectionValue fromString(String value) {
             for (FlexDirectionValue v : FlexDirectionValue.values()) {
@@ -306,7 +301,7 @@ public class Constants {
                 }
             }
 
-            return ROW; // default
+            return ROW; 
         }
     }
 
@@ -325,19 +320,17 @@ public class Constants {
         public final String value;
 
         /**
-         * Constructs a FlexWrapValue with the given string value.
-         *
-         * @param value the string value of the flex wrap mode
+         * Creates a new FlexWrapValue instance and initializes the internal state required for safe use by callers.
+         * @param value the value to assign, parse, or otherwise process
          */
         FlexWrapValue(String value) {
             this.value = value;
         }
 
         /**
-         * Returns the FlexWrapValue corresponding to the given string value.
-         *
-         * @param value the string value to parse
-         * @return the matching FlexWrapValue, or NOWRAP if no match is found
+         * Creates and returns an instance from the provided string source data.
+         * @param value the value to assign, parse, or otherwise process
+         * @return the computed result produced by this operation
          */
         public static FlexWrapValue fromString(String value) {
             for (FlexWrapValue v : FlexWrapValue.values()) {
@@ -346,7 +339,7 @@ public class Constants {
                 }
             }
 
-            return NOWRAP; // default
+            return NOWRAP; 
         }
     }
 
@@ -371,19 +364,17 @@ public class Constants {
         public final String value;
 
         /**
-         * Constructs a JustifyContentValue with the given string value.
-         *
-         * @param value the string value of the justify content mode
+         * Creates a new JustifyContentValue instance and initializes the internal state required for safe use by callers.
+         * @param value the value to assign, parse, or otherwise process
          */
         JustifyContentValue(String value) {
             this.value = value;
         }
 
         /**
-         * Returns the JustifyContentValue corresponding to the given string value.
-         *
-         * @param value the string value to parse
-         * @return the matching JustifyContentValue, or FLEX_START if no match is found
+         * Creates and returns an instance from the provided string source data.
+         * @param value the value to assign, parse, or otherwise process
+         * @return the computed result produced by this operation
          */
         public static JustifyContentValue fromString(String value) {
             for (JustifyContentValue v : JustifyContentValue.values()) {
@@ -392,7 +383,7 @@ public class Constants {
                 }
             }
 
-            return FLEX_START; // default
+            return FLEX_START; 
         }
     }
 
@@ -417,19 +408,17 @@ public class Constants {
         public final String value;
 
         /**
-         * Constructs a JustifyItemsValue with the given string value.
-         *
-         * @param value the string value of the justify items mode
+         * Creates a new JustifyItemsValue instance and initializes the internal state required for safe use by callers.
+         * @param value the value to assign, parse, or otherwise process
          */
         JustifyItemsValue(String value) {
             this.value = value;
         }
 
         /**
-         * Returns the JustifyItemsValue corresponding to the given string value.
-         *
-         * @param value the string value to parse
-         * @return the matching JustifyItemsValue, or FLEX_START if no match is found
+         * Creates and returns an instance from the provided string source data.
+         * @param value the value to assign, parse, or otherwise process
+         * @return the computed result produced by this operation
          */
         public static JustifyItemsValue fromString(String value) {
             for (JustifyItemsValue v : JustifyItemsValue.values()) {
@@ -438,7 +427,7 @@ public class Constants {
                 }
             }
 
-            return FLEX_START; // default
+            return FLEX_START; 
         }
     }
 
@@ -461,19 +450,17 @@ public class Constants {
         public final String value;
 
         /**
-         * Constructs an AlignItemsValue with the given string value.
-         *
-         * @param value the string value of the align items mode
+         * Creates a new AlignItemsValue instance and initializes the internal state required for safe use by callers.
+         * @param value the value to assign, parse, or otherwise process
          */
         AlignItemsValue(String value) {
             this.value = value;
         }
 
         /**
-         * Returns the AlignItemsValue corresponding to the given string value.
-         *
-         * @param value the string value to parse
-         * @return the matching AlignItemsValue, or AUTO if no match is found
+         * Creates and returns an instance from the provided string source data.
+         * @param value the value to assign, parse, or otherwise process
+         * @return the computed result produced by this operation
          */
         public static AlignItemsValue fromString(String value) {
             for (AlignItemsValue v : AlignItemsValue.values()) {
@@ -482,7 +469,7 @@ public class Constants {
                 }
             }
 
-            return AUTO; // default
+            return AUTO; 
         }
     }
 
@@ -509,19 +496,17 @@ public class Constants {
         public final String value;
 
         /**
-         * Constructs an AlignContentValue with the given string value.
-         *
-         * @param value the string value of the align content mode
+         * Creates a new AlignContentValue instance and initializes the internal state required for safe use by callers.
+         * @param value the value to assign, parse, or otherwise process
          */
         AlignContentValue(String value) {
             this.value = value;
         }
 
         /**
-         * Returns the AlignContentValue corresponding to the given string value.
-         *
-         * @param value the string value to parse
-         * @return the matching AlignContentValue, or STRETCH if no match is found
+         * Creates and returns an instance from the provided string source data.
+         * @param value the value to assign, parse, or otherwise process
+         * @return the computed result produced by this operation
          */
         public static AlignContentValue fromString(String value) {
             for (AlignContentValue v : AlignContentValue.values()) {
@@ -530,7 +515,7 @@ public class Constants {
                 }
             }
 
-            return STRETCH; // default
+            return STRETCH; 
         }
     }
 
@@ -553,19 +538,17 @@ public class Constants {
         public final String value;
 
         /**
-         * Constructs an AlignSelfValue with the given string value.
-         *
-         * @param value the string value of the align self mode
+         * Creates a new AlignSelfValue instance and initializes the internal state required for safe use by callers.
+         * @param value the value to assign, parse, or otherwise process
          */
         AlignSelfValue(String value) {
             this.value = value;
         }
 
         /**
-         * Returns the AlignSelfValue corresponding to the given string value.
-         *
-         * @param value the string value to parse
-         * @return the matching AlignSelfValue, or AUTO if no match is found
+         * Creates and returns an instance from the provided string source data.
+         * @param value the value to assign, parse, or otherwise process
+         * @return the computed result produced by this operation
          */
         public static AlignSelfValue fromString(String value) {
             for (AlignSelfValue v : AlignSelfValue.values()) {
@@ -574,7 +557,7 @@ public class Constants {
                 }
             }
 
-            return AUTO; // default
+            return AUTO; 
         }
     }
 
@@ -599,19 +582,17 @@ public class Constants {
         public final String value;
 
         /**
-         * Constructs a JustifySelfValue with the given string value.
-         *
-         * @param value the string value of the justify self mode
+         * Creates a new JustifySelfValue instance and initializes the internal state required for safe use by callers.
+         * @param value the value to assign, parse, or otherwise process
          */
         JustifySelfValue(String value) {
             this.value = value;
         }
 
         /**
-         * Returns the JustifySelfValue corresponding to the given string value.
-         *
-         * @param value the string value to parse
-         * @return the matching JustifySelfValue, or FLEX_START if no match is found
+         * Creates and returns an instance from the provided string source data.
+         * @param value the value to assign, parse, or otherwise process
+         * @return the computed result produced by this operation
          */
         public static JustifySelfValue fromString(String value) {
             for (JustifySelfValue v : JustifySelfValue.values()) {
@@ -620,7 +601,7 @@ public class Constants {
                 }
             }
 
-            return FLEX_START; // default
+            return FLEX_START; 
         }
     }
 
@@ -641,19 +622,17 @@ public class Constants {
         public final String value;
 
         /**
-         * Constructs a GridAutoFlowValue with the given string value.
-         *
-         * @param value the string value of the grid auto flow mode
+         * Creates a new GridAutoFlowValue instance and initializes the internal state required for safe use by callers.
+         * @param value the value to assign, parse, or otherwise process
          */
         GridAutoFlowValue(String value) {
             this.value = value;
         }
 
         /**
-         * Returns the GridAutoFlowValue corresponding to the given string value.
-         *
-         * @param value the string value to parse
-         * @return the matching GridAutoFlowValue, or ROW if no match is found
+         * Creates and returns an instance from the provided string source data.
+         * @param value the value to assign, parse, or otherwise process
+         * @return the computed result produced by this operation
          */
         public static GridAutoFlowValue fromString(String value) {
             for (GridAutoFlowValue v : GridAutoFlowValue.values()) {
@@ -662,7 +641,7 @@ public class Constants {
                 }
             }
 
-            return ROW; // default
+            return ROW; 
         }
     }
 
@@ -679,19 +658,17 @@ public class Constants {
         public final String value;
 
         /**
-         * Constructs a DataFormatValue with the given string value.
-         *
-         * @param value the string value of the data format
+         * Creates a new DataFormatValue instance and initializes the internal state required for safe use by callers.
+         * @param value the value to assign, parse, or otherwise process
          */
         DataFormatValue(String value) {
             this.value = value;
         }
 
         /**
-         * Returns the DataFormatValue corresponding to the given string value.
-         *
-         * @param value the string value to parse
-         * @return the matching DataFormatValue, or JSON_ARRAY if no match is found
+         * Creates and returns an instance from the provided string source data.
+         * @param value the value to assign, parse, or otherwise process
+         * @return the computed result produced by this operation
          */
         public static DataFormatValue fromString(String value) {
             for (DataFormatValue v : DataFormatValue.values()) {
@@ -700,7 +677,7 @@ public class Constants {
                 }
             }
 
-            return JSON_ARRAY; // default
+            return JSON_ARRAY; 
         }
     }
 
@@ -710,8 +687,11 @@ public class Constants {
     public enum StyleValue {
         /** Background color style. */
         BACKGROUND_COLOR("backgroundColor"),
+        /**  */
         FILL_COLOR("fillColor"),
+        /** */
         SHAPE("shape"),
+        /**  */
         DIRECTION("direction"),
         /** Border color style. */
         BORDER_COLOR("borderColor"),
@@ -730,19 +710,17 @@ public class Constants {
         public final String value;
 
         /**
-         * Constructs a StyleValue with the given string value.
-         *
-         * @param value the string value of the style
+         * Creates a new StyleValue instance and initializes the internal state required for safe use by callers.
+         * @param value the value to assign, parse, or otherwise process
          */
         StyleValue(String value) {
             this.value = value;
         }
 
         /**
-         * Returns the StyleValue corresponding to the given string value.
-         *
-         * @param value the string value to parse
-         * @return the matching StyleValue, or UNKNOWN if no match is found
+         * Creates and returns an instance from the provided string source data.
+         * @param value the value to assign, parse, or otherwise process
+         * @return the computed result produced by this operation
          */
         public static StyleValue fromString(String value) {
             String normalized = value.replace("-", "");

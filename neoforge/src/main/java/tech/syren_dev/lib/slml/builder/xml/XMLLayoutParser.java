@@ -5,6 +5,7 @@ import net.minecraft.resources.ResourceLocation;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.Gson;
+import tech.syren_dev.lib.slml.builder.PlaceholderEngine;
 import tech.syren_dev.lib.slml.helpers.Constants;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
@@ -24,9 +25,16 @@ import java.util.Map;
 import org.xml.sax.InputSource;
 
 /**
- * Parses XML layout definitions for SLML UI system. Supports custom tags: <part> (container), <text>, <button>, <item>, <layout>, <datasource>, <repeated>
+ * Core XML parser for SLML layouts.
  *
- * Features: • Flex layout system for responsive UI • Placeholder substitution from Java and data sources • Datasource declaration for data pack loading • Modular component inclusion via <layout> elements • Dynamic content generation via <repeated> elements
+ * <p>This parser converts XML into either:
+ * <ul>
+ *   <li>a normalized JSON representation used by legacy conversion paths, or</li>
+ *   <li>a DOM {@link Element} tree consumed directly by the XML-first element builders.</li>
+ * </ul>
+ *
+ * <p>It also manages runtime placeholder values, datasource declarations, and nested
+ * layout inclusion (for reusable layout fragments).
  */
 public class XMLLayoutParser {
     private static final Logger LOGGER = LoggerFactory.getLogger("SLML:XMLLayoutParser");
@@ -34,14 +42,17 @@ public class XMLLayoutParser {
     private static final Gson GSON = new Gson();
     private static final ClassLoader RESOURCE_LOADER = XMLLayoutParser.class.getClassLoader();
 
-    // Static caches to prevent redundant file I/O during repeated layout rendering
+    
     private static final Map<String, JsonObject> LAYOUT_CACHE = new HashMap<>();
     private static final Map<String, JsonElement> JSON_FILE_CACHE = new HashMap<>();
 
-    private final Map<String, Object> placeholders; // Runtime values from Java
-    private final Map<String, String> datasourcePaths; // id -> file path mappings
-    private final Map<String, JsonArray> loadedDatasources; // id -> loaded data cache
+    private final Map<String, Object> placeholders; 
+    private final Map<String, String> datasourcePaths; 
+    private final Map<String, JsonArray> loadedDatasources; 
 
+    /**
+     * Creates a parser with empty placeholder and datasource caches.
+     */
     public XMLLayoutParser() {
         this.placeholders = new HashMap<>();
         this.datasourcePaths = new HashMap<>();
@@ -49,18 +60,19 @@ public class XMLLayoutParser {
     }
 
     /**
-     * Set a placeholder value that will be replaced in {{key}} expressions. Use this for runtime values like villager_name, profession, etc.
+     * Sets or replaces a single placeholder value.
      *
-     * Do NOT use this for data file paths - use <datasource> elements in XML instead!
+     * @param key placeholder key referenced by layout templates
+     * @param value runtime value injected during placeholder resolution
      */
     public void setPlaceholder(String key, Object value) {
         this.placeholders.put(key, value);
     }
 
     /**
-     * Set multiple placeholders at once. Use this for runtime values from Java code.
+     * Merges multiple placeholder values into the parser context.
      *
-     * Do NOT include data file paths here - they belong in XML <datasource> elements!
+     * @param placeholders map of placeholder keys to runtime values
      */
     public void setPlaceholders(Map<String, Object> placeholders) {
         this.placeholders.putAll(placeholders);
@@ -76,20 +88,20 @@ public class XMLLayoutParser {
     }
 
     /**
-     * Get a loaded datasource by id. Datasources are declared in XML via <datasource> elements.
+     * Returns datasource content currently cached under the given ID.
      *
-     * @param datasourceId The id of the datasource
-     * @return The loaded JSON array, or null if not found/not loaded
+     * @param datasourceId datasource ID declared in XML
+     * @return cached datasource array, or {@code null} if not found
      */
     public JsonArray getDatasource(String datasourceId) {
         return this.loadedDatasources.get(datasourceId);
     }
 
     /**
-     * Set or update a datasource at runtime. Allows dynamic data injection from Java code. This enables screens to populate datasources with data generated at runtime.
+     * Sets datasource content for a declared datasource ID.
      *
-     * @param datasourceId The id of the datasource to set/update
-     * @param data The JSON array data to associate with this datasource
+     * @param datasourceId datasource ID declared in XML
+     * @param data runtime rows for repeated/layout-bound rendering
      */
     public void setDatasource(String datasourceId, JsonArray data) {
         if (datasourceId == null || datasourceId.isEmpty()) {
@@ -106,14 +118,21 @@ public class XMLLayoutParser {
     }
 
     /**
-     * Get access to the internal loadedDatasources map for direct manipulation if needed. Generally you should use setDatasource() or updateDatasource() instead.
+     * Exposes the mutable datasource cache map.
      *
-     * @return The map of loaded datasources
+     * <p>Prefer {@link #setDatasource(String, JsonArray)} for normal usage.
+     *
+     * @return internal datasource cache map keyed by datasource ID
      */
     public Map<String, JsonArray> getLoadedDatasources() {
         return this.loadedDatasources;
     }
 
+    /**
+     * Creates a hardened {@link DocumentBuilderFactory} with external entity processing disabled.
+     *
+     * @return configured document builder factory
+     */
     private DocumentBuilderFactory getBuilderFactory() {
         DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
 
@@ -129,10 +148,10 @@ public class XMLLayoutParser {
     }
 
     /**
-     * Parse XML layout from a string.
+     * Parses an XML layout string into normalized JSON layout data.
      *
-     * @param xmlString The XML string to parse
-     * @return JsonObject representing the layout, or null if parsing fails
+     * @param xmlString raw XML document text
+     * @return parsed JSON layout root, or {@code null} if parsing fails
      */
     public JsonObject parseXmlString(String xmlString) {
         var factory = this.getBuilderFactory();
@@ -150,10 +169,10 @@ public class XMLLayoutParser {
     }
 
     /**
-     * Parse XML layout from a string and return the Element directly (XML-only). This is the new XML-first method that avoids JSON conversion.
+     * Parses an XML layout string into a styled DOM root element.
      *
-     * @param xmlString The XML string to parse
-     * @return Element representing the layout, or null if parsing fails
+     * @param xmlString raw XML document text
+     * @return parsed root element, or {@code null} if parsing fails
      */
     public Element parseXmlStringToElement(String xmlString) {
         var factory = this.getBuilderFactory();
@@ -170,10 +189,10 @@ public class XMLLayoutParser {
     }
 
     /**
-     * Parse XML layout from an InputStream.
+     * Parses an XML stream into normalized JSON layout data.
      *
-     * @param inputStream The input stream to parse
-     * @return JsonObject representing the layout, or null if parsing fails
+     * @param inputStream XML input stream
+     * @return parsed JSON layout root, or {@code null} if parsing fails
      */
     public JsonObject parseXmlStream(InputStream inputStream) {
         var factory = this.getBuilderFactory();
@@ -190,10 +209,10 @@ public class XMLLayoutParser {
     }
 
     /**
-     * Parse XML layout from an InputStream and return the Element directly (XML-only). This is the new XML-first method that avoids JSON conversion.
+     * Parses an XML stream into a styled DOM root element.
      *
-     * @param inputStream The input stream to parse
-     * @return Element representing the layout, or null if parsing fails
+     * @param inputStream XML input stream
+     * @return parsed root element, or {@code null} if parsing fails
      */
     public Element parseXmlStreamToElement(InputStream inputStream) {
         var factory = this.getBuilderFactory();
@@ -209,7 +228,10 @@ public class XMLLayoutParser {
     }
 
     /**
-     * Load a layout reference as a DOM element, preferring runtime-synced registry content.
+     * Loads another layout by reference (for nested layout composition).
+     *
+     * @param layoutRef namespaced layout reference in {@code namespace:path} format
+     * @return parsed referenced layout root, or {@code null} when not found/invalid
      */
     public Element loadLayoutElement(String layoutRef) {
         if (layoutRef == null || layoutRef.trim().isEmpty()) {
@@ -260,7 +282,9 @@ public class XMLLayoutParser {
     }
 
     /**
-     * Parse a single XML element into JsonObject format. Handles special tags like <layout>, <datasource>, and <repeated>.
+     * Parses the provided input value into the internal type expected by this API.
+     * @param element the element input used by this operation
+     * @return the parsed value produced from the provided input
      */
     private JsonObject parseElement(Element element) throws SAXException {
         Constants.ElementTag tag = Constants.ElementTag.fromString(element.getTagName().toLowerCase());
@@ -286,6 +310,12 @@ public class XMLLayoutParser {
         return json;
     }
 
+    /**
+     * Parses the provided input value into the internal type expected by this API.
+     * @param element the element input used by this operation
+     * @param tag the tag input used by this operation
+     * @return the parsed value produced from the provided input
+     */
     private JsonObject parseSpecialElement(Element element, Constants.ElementTag tag) {
         if (Constants.ElementTag.LAYOUT.equals(tag)) {
             String layoutRef = element.getTextContent().trim();
@@ -304,6 +334,10 @@ public class XMLLayoutParser {
         return null;
     }
 
+    /**
+     * Parses the provided input value into the internal type expected by this API.
+     * @param json the JSON object containing source values to parse
+     */
     private void parseFlexGrow(JsonObject json) {
         if (!json.has(Constants.PROP_FLEX_GROW)) {
             return;
@@ -316,6 +350,10 @@ public class XMLLayoutParser {
         }
     }
 
+    /**
+     * Performs the normalize flex layout operation for this instance.
+     * @param json the JSON object containing source values to parse
+     */
     private void normalizeFlexLayout(JsonObject json) {
         if (!json.has("flexLayout")) {
             return;
@@ -327,6 +365,10 @@ public class XMLLayoutParser {
         json.add("flexLayout", flexLayout);
     }
 
+    /**
+     * Adds the provided value to this object and updates dependent state.
+     * @param flexLayout the flex layout input used by this operation
+     */
     private void addFlexLayoutDefaults(JsonObject flexLayout) {
         if (!flexLayout.has("direction")) {
             flexLayout.addProperty("direction", Constants.FlexDirectionValue.COLUMN.value);
@@ -339,6 +381,11 @@ public class XMLLayoutParser {
         }
     }
 
+    /**
+     * Performs the transfer padding to flex layout operation for this instance.
+     * @param json the JSON object containing source values to parse
+     * @param flexLayout the flex layout input used by this operation
+     */
     private void transferPaddingToFlexLayout(JsonObject json, JsonObject flexLayout) {
         if (!json.has(Constants.PROP_PADDING)) {
             return;
@@ -354,6 +401,10 @@ public class XMLLayoutParser {
         json.remove(Constants.PROP_PADDING);
     }
 
+    /**
+     * Performs the normalize grid layout operation for this instance.
+     * @param json the JSON object containing source values to parse
+     */
     private void normalizeGridLayout(JsonObject json) {
         if (!json.has(Constants.PROP_DISPLAY)) {
             return;
@@ -368,6 +419,12 @@ public class XMLLayoutParser {
         }
     }
 
+    /**
+     * Parses the provided input value into the internal type expected by this API.
+     * @param element the element input used by this operation
+     * @param tag the tag input used by this operation
+     * @param json the JSON object containing source values to parse
+     */
     private void parseElementContent(Element element, Constants.ElementTag tag, JsonObject json) throws SAXException {
         switch (tag) {
             case Constants.ElementTag.TEXT:
@@ -387,6 +444,12 @@ public class XMLLayoutParser {
         }
     }
 
+    /**
+     * Adds the provided value to this object and updates dependent state.
+     * @param element the element input used by this operation
+     * @param json the JSON object containing source values to parse
+     * @param property the string value representing property
+     */
     private void addTextContent(Element element, JsonObject json, String property) {
         String textContent = element.getTextContent().trim();
         if (!textContent.isEmpty()) {
@@ -394,6 +457,11 @@ public class XMLLayoutParser {
         }
     }
 
+    /**
+     * Parses the provided input value into the internal type expected by this API.
+     * @param element the element input used by this operation
+     * @param json the JSON object containing source values to parse
+     */
     private void parseChildren(Element element, JsonObject json) throws SAXException {
         JsonArray children = new JsonArray();
         NodeList childNodes = element.getChildNodes();
@@ -410,6 +478,11 @@ public class XMLLayoutParser {
         }
     }
 
+    /**
+     * Adds the provided value to this object and updates dependent state.
+     * @param childElement the child element input used by this operation
+     * @param children the children input used by this operation
+     */
     private void addParsedChild(Element childElement, JsonArray children) throws SAXException {
         Constants.ElementTag childTag = Constants.ElementTag.fromString(childElement.getTagName().toLowerCase());
 
@@ -432,6 +505,11 @@ public class XMLLayoutParser {
         }
     }
 
+    /**
+     * Adds the provided value to this object and updates dependent state.
+     * @param childElement the child element input used by this operation
+     * @param children the children input used by this operation
+     */
     private void addLayoutChild(Element childElement, JsonArray children) {
         String layoutRef = childElement.getTextContent().trim();
         if (layoutRef.isEmpty()) {
@@ -445,14 +523,8 @@ public class XMLLayoutParser {
     }
 
     /**
-     * Parse a datasource element declaration. Datasources define where data comes from - NO JAVA CODE CHANGES NEEDED!
-     *
-     *
-     * Optional property attribute uses dot notation to extract nested values: - property="trades" - extracts the "trades" property from root - property="professions.blacksmith.trades" - traverses nested path
-     *
-     * Both path and property attributes support {{placeholder}} substitution: - path="vwam:professions/{{profession}}.json" - resolves using placeholder value - property="{{data_type}}.items" - extracts property using placeholder
-     *
-     * Format: <datasource id="trades" path="my_mod:lists/trades.json" property="trades" format="json-array" cache="true"/>
+     * Parses the provided input value into the internal type expected by this API.
+     * @param datasourceElement the datasource element input used by this operation
      */
     private void parseDatasourceElement(Element datasourceElement) {
         String id = datasourceElement.getAttribute(Constants.PROP_ID);
@@ -471,31 +543,31 @@ public class XMLLayoutParser {
             return;
         }
 
-        // Replace placeholders in path and property BEFORE using them
+        
         pathRef = replacePlaceholders(pathRef);
         if (propertyPath != null && !propertyPath.isEmpty()) {
             propertyPath = replacePlaceholders(propertyPath);
         }
 
-        // Validate and parse format attribute (default: json-array)
+        
         String format = (formatAttr != null && !formatAttr.isEmpty()) ? formatAttr : Constants.DataFormatValue.JSON_ARRAY.value;
         if (!Constants.DataFormatValue.JSON_ARRAY.value.equals(format) && !Constants.DataFormatValue.JSON_OBJECT.value.equals(format)) {
             LOGGER.warn("<datasource> unsupported format '{}', using 'json-array' instead", format);
             format = Constants.DataFormatValue.JSON_ARRAY.value;
         }
 
-        // Parse cache attribute (default: true)
+        
         boolean cache = cacheAttr == null || cacheAttr.isEmpty() || !"false".equalsIgnoreCase(cacheAttr);
 
         if (propertyPath != null && !propertyPath.isEmpty()) {
-            // Declared datasource with property path
+            
         }
 
-        // Store path for later loading (along with cache setting)
+        
         this.datasourcePaths.put(id, pathRef);
 
-        // Load data - respect cache setting
-        // If cache=false, always load. If cache=true, only load if not already cached
+        
+        
         boolean shouldLoad = !cache || !this.loadedDatasources.containsKey(id);
 
         if (shouldLoad) {
@@ -512,12 +584,17 @@ public class XMLLayoutParser {
         }
     }
 
+    /**
+     * Handles the provided input event and updates state when necessary.
+     * @param repeatedElement the repeated element input used by this operation
+     * @param childrenArray the children array input used by this operation
+     */
     private void handleRepeatedElement(Element repeatedElement, JsonArray childrenArray) throws SAXException {
-        // Try new datasource attribute first
+        
         String datasourceId = repeatedElement.getAttribute(Constants.PROP_DATASOURCE);
 
         if (datasourceId != null && !datasourceId.isEmpty()) {
-            // NEW V2.0 WAY - Use datasource reference
+            
             handleRepeatedWithDatasource(repeatedElement, childrenArray, datasourceId);
             return;
         }
@@ -526,7 +603,10 @@ public class XMLLayoutParser {
     }
 
     /**
-     * Handle <repeated> with datasource attribute (v2.0 way - RECOMMENDED). References a <datasource> element by id.
+     * Handles the provided input event and updates state when necessary.
+     * @param repeatedElement the repeated element input used by this operation
+     * @param childrenArray the children array input used by this operation
+     * @param datasourceId the identifier for datasource
      */
     private void handleRepeatedWithDatasource(Element repeatedElement, JsonArray childrenArray, String datasourceId) throws SAXException {
         JsonArray datasourceData = this.loadedDatasources.get(datasourceId);
@@ -540,47 +620,38 @@ public class XMLLayoutParser {
             return;
         }
 
-        // Process repeated element with datasource
+        
         NodeList childNodes = repeatedElement.getChildNodes();
 
         for (JsonElement item : datasourceData) {
-            // For each item in the array, process all child elements
+            
             for (int i = 0; i < childNodes.getLength(); i++) {
                 org.w3c.dom.Node node = childNodes.item(i);
                 if (node.getNodeType() == org.w3c.dom.Node.ELEMENT_NODE) {
                     Element childElement = (Element) node;
                     Constants.ElementTag childTag = Constants.ElementTag.fromString(childElement.getTagName().toLowerCase());
 
-                    // Create a new parser with datasource item placeholders
+                    
                     XMLLayoutParser itemParser = new XMLLayoutParser();
                     itemParser.placeholders.putAll(this.placeholders);
                     itemParser.datasourcePaths.putAll(this.datasourcePaths);
                     itemParser.loadedDatasources.putAll(this.loadedDatasources);
 
-                    // Add item properties as placeholders
+                    
                     if (item.isJsonObject()) {
                         JsonObject itemObj = item.getAsJsonObject();
                         for (String key : itemObj.keySet()) {
                             JsonElement value = itemObj.get(key);
-                            if (value == null) {
+                            if (value == null || value.isJsonNull()) {
                                 itemParser.placeholders.put(key, "");
                                 continue;
                             }
-                            // Extract actual value from JsonElement
-                            if (value.isJsonPrimitive()) {
-                                String strValue = value.getAsString();
-                                itemParser.placeholders.put(key, strValue);
-                            } else if (value.isJsonObject()) {
-                                String strValue = value.getAsJsonObject().toString();
-                                itemParser.placeholders.put(key, strValue);
-                            } else if (value.isJsonArray()) {
-                                String strValue = value.getAsJsonArray().toString();
-                                itemParser.placeholders.put(key, strValue);
-                            }
+
+                            itemParser.placeholders.put(key, value);
                         }
                     }
 
-                    // Parse child element with item placeholders
+                    
                     if (Constants.ElementTag.LAYOUT.equals(childTag)) {
                         String layoutFileName = childElement.getTextContent().trim();
                         if (!layoutFileName.isEmpty()) {
@@ -600,6 +671,11 @@ public class XMLLayoutParser {
         }
     }
 
+    /**
+     * Loads and prepares runtime data from the provided source context.
+     * @param fileRef the string value representing file ref
+     * @return the computed result produced by this operation
+     */
     private JsonElement loadJsonFileAsElement(String fileRef) {
         if (fileRef == null || fileRef.trim().isEmpty()) {
             return null;
@@ -608,7 +684,7 @@ public class XMLLayoutParser {
         String ref = fileRef.trim();
         String normalizedPath;
 
-        // Check if using new namespace:path format
+        
         if (ref.contains(":")) {
             String[] parts = ref.split(":", 2);
             String namespace = parts[0].trim();
@@ -619,13 +695,13 @@ public class XMLLayoutParser {
                 return null;
             }
 
-            // Construct resource path from namespace:path
+            
             normalizedPath = "data/" + namespace + "/" + path;
         } else {
             return null;
         }
 
-        // Check global cache first
+        
         if (JSON_FILE_CACHE.containsKey(normalizedPath)) {
             return JSON_FILE_CACHE.get(normalizedPath);
         }
@@ -651,11 +727,10 @@ public class XMLLayoutParser {
     }
 
     /**
-     * Load a JSON file and optionally extract a nested property using dot notation.
-     *
-     * @param fileRef File reference in format "namespace:path"
-     * @param propertyPath Optional dot-notation path to extract from the JSON (e.g., "trades" or "a.b.c")
-     * @return JsonArray from the file or the extracted property, or null if not found/not an array
+     * Loads and prepares runtime data from the provided source context.
+     * @param fileRef the string value representing file ref
+     * @param propertyPath the string value representing property path
+     * @return the computed result produced by this operation
      */
     private JsonArray loadJsonFileWithProperty(String fileRef, String propertyPath) {
         JsonElement element = loadJsonFileAsElement(fileRef);
@@ -664,7 +739,7 @@ public class XMLLayoutParser {
             return null;
         }
 
-        // If property path is specified, traverse to that property
+        
         if (propertyPath != null && !propertyPath.isEmpty()) {
             JsonElement extracted = getNestedProperty(element, propertyPath);
             if (extracted == null) {
@@ -674,7 +749,7 @@ public class XMLLayoutParser {
             element = extracted;
         }
 
-        // Ensure the final result is a JsonArray
+        
         if (!element.isJsonArray()) {
             LOGGER.error("JSON element is not an array. Expected array, got: {}", element.isJsonObject() ? "object" : element.isJsonPrimitive() ? "primitive" : "unknown");
             return null;
@@ -684,11 +759,10 @@ public class XMLLayoutParser {
     }
 
     /**
-     * Extract a nested property from a JsonElement using dot notation path. For example: "trades" or "professions.blacksmith.trades"
-     *
-     * @param element The root JsonElement to traverse
-     * @param propertyPath Dot-notation path (e.g., "trades" or "a.b.c")
-     * @return The JsonElement at the specified path, or null if not found
+     * Returns the current nested property stored on this instance.
+     * @param element the element input used by this operation
+     * @param propertyPath the string value representing property path
+     * @return the current nested property value
      */
     private JsonElement getNestedProperty(JsonElement element, String propertyPath) {
         if (element == null || propertyPath == null || propertyPath.isEmpty()) {
@@ -715,11 +789,9 @@ public class XMLLayoutParser {
     }
 
     /**
-     * Load an XML layout file from resources and parse it. Maintains placeholder context from the parent parser. Uses static cache to avoid redundant file I/O.
-     *
-     *
-     * @param layoutRef The layout reference in format "namespace:path" or just a filename
-     * @return JsonObject representing the layout, or null if not found
+     * Parses the provided input value into the internal type expected by this API.
+     * @param layoutRef the string value representing layout ref
+     * @return the parsed value produced from the provided input
      */
     private JsonObject parseLayoutFile(String layoutRef) {
         String cacheKey = layoutRef + "|rev=" + RuntimeLayoutRegistry.revision() + "|" + new java.util.TreeMap<>(this.placeholders).toString();
@@ -748,19 +820,25 @@ public class XMLLayoutParser {
         }
     }
 
-    /** Both layout pipelines accept flex="row|column". The explicit direction takes precedence. */
+    /**
+     * Computes and returns the flex direction operation for this instance.
+     * @param element the element input used by this operation
+     * @return the computed result produced by this operation
+     */
     public static String flexDirection(Element element) {
         String direction = element.getAttribute(Constants.PROP_FLEX_DIRECTION).trim();
         return direction.isEmpty() ? element.getAttribute(Constants.PROP_FLEX).trim() : direction;
     }
 
     /**
-     * Parse XML attributes into JsonObject properties.
+     * Parses the provided input value into the internal type expected by this API.
+     * @param element the element input used by this operation
+     * @param json the JSON object containing source values to parse
      */
     private void parseAttributes(Element element, JsonObject json) {
         org.w3c.dom.NamedNodeMap attributes = element.getAttributes();
 
-        // Collect flex and grid attributes for later processing
+        
         JsonObject flexAttrs = new JsonObject();
         String direction = flexDirection(element);
         if (!direction.isEmpty())
@@ -774,13 +852,13 @@ public class XMLLayoutParser {
                 continue;
             String value = attr.getValue();
 
-            // Replace placeholders in attribute values
+            
             value = replacePlaceholders(value);
 
-            // Handle special attributes
+            
             switch (name) {
                 case Constants.PROP_X, Constants.PROP_Y, Constants.PROP_WIDTH, Constants.PROP_HEIGHT -> {
-                    // Try to parse as number, otherwise keep as string
+                    
                     if (isNumericOrPercentage(value)) {
                         if (value.endsWith("%")) {
                             json.addProperty(name, value);
@@ -796,7 +874,7 @@ public class XMLLayoutParser {
                     }
                 }
                 case Constants.PROP_STYLE -> {
-                    // Parse semicolon-separated style string into JSON object
+                    
                     JsonObject styleObj = parseStyleString(value);
                     if (styleObj != null && styleObj.size() > 0) {
                         json.add(Constants.PROP_STYLE, styleObj);
@@ -805,7 +883,7 @@ public class XMLLayoutParser {
                 case Constants.PROP_ID, Constants.PROP_NAME, Constants.PROP_VANILLA -> json.addProperty(name, value);
                 case Constants.PROP_FLEX_GROW -> json.addProperty(name, parseInt(value, 1));
 
-                // Flexbox attributes
+                
                 case Constants.PROP_JUSTIFY_CONTENT -> flexAttrs.addProperty("justify", value);
                 case Constants.PROP_ALIGN_ITEMS -> flexAttrs.addProperty("alignItems", value);
                 case Constants.PROP_ALIGN_CONTENT -> flexAttrs.addProperty("alignContent", value);
@@ -819,7 +897,7 @@ public class XMLLayoutParser {
                 case Constants.PROP_ALIGN_SELF -> json.addProperty(Constants.PROP_ALIGN_SELF, value);
                 case Constants.PROP_JUSTIFY_SELF -> json.addProperty(Constants.PROP_JUSTIFY_SELF, value);
 
-                // Margin and padding attributes
+                
                 case Constants.PROP_MARGIN -> json.addProperty(Constants.PROP_MARGIN, value);
                 case Constants.PROP_MARGIN_TOP -> json.addProperty(Constants.PROP_MARGIN_TOP, parseInt(value, 0));
                 case Constants.PROP_MARGIN_RIGHT -> json.addProperty(Constants.PROP_MARGIN_RIGHT, parseInt(value, 0));
@@ -831,11 +909,11 @@ public class XMLLayoutParser {
                 case Constants.PROP_PADDING_BOTTOM -> json.addProperty(Constants.PROP_PADDING_BOTTOM, parseInt(value, 0));
                 case Constants.PROP_PADDING_LEFT -> json.addProperty(Constants.PROP_PADDING_LEFT, parseInt(value, 0));
 
-                // Grid attributes
+                
                 case Constants.PROP_DISPLAY -> {
                     json.addProperty(Constants.PROP_DISPLAY, value);
                     if (Constants.DisplayValue.GRID.value.equalsIgnoreCase(value)) {
-                        // Will be converted to gridLayout object below
+                        
                     }
                 }
                 case Constants.PROP_GRID_TEMPLATE_COLUMNS -> gridAttrs.addProperty("templateColumns", value);
@@ -856,9 +934,9 @@ public class XMLLayoutParser {
             }
         }
 
-        // Apply collected flex attributes if any were found
+        
         if (flexAttrs.size() > 0) {
-            // Merge with existing flexLayout if present
+            
             if (!json.has("flexLayout")) {
                 json.add("flexLayout", new JsonObject());
             }
@@ -868,14 +946,17 @@ public class XMLLayoutParser {
             }
         }
 
-        // Apply collected grid attributes if any were found
+        
         if (gridAttrs.size() > 0) {
             json.add("gridLayout", gridAttrs);
         }
     }
 
     /**
-     * Parse an integer from a string, with a default fallback value.
+     * Parses the provided input value into the internal type expected by this API.
+     * @param value the value to assign, parse, or otherwise process
+     * @param defaultValue the numeric default value value used during computation
+     * @return the parsed value produced from the provided input
      */
     private int parseInt(String value, int defaultValue) {
         try {
@@ -886,7 +967,9 @@ public class XMLLayoutParser {
     }
 
     /**
-     * Check if a string represents a number or percentage.
+     * Checks whether numeric or percentage is currently enabled or satisfied.
+     * @param value the value to assign, parse, or otherwise process
+     * @return true if the requested condition is met; otherwise, false
      */
     private boolean isNumericOrPercentage(String value) {
         if (value.endsWith("%")) {
@@ -906,51 +989,18 @@ public class XMLLayoutParser {
     }
 
     /**
-     * Replace all {{key}} placeholders in a string with their values.
-     *
-     * Placeholder Resolution Order: 1. Check runtime placeholders (from Java code) 2. Check datasource item properties (if in repeated context) 3. If not found, mark as MISSING_PLACEHOLDER
+     * Computes and returns the replace placeholders operation for this instance.
+     * @param text the string value representing text
+     * @return the computed result produced by this operation
      */
     private String replacePlaceholders(String text) {
-        if (text == null || !text.contains("{{")) {
-            return text;
-        }
-
-        String result = text;
-        int startIdx = 0;
-        boolean replacementMade = false;
-
-        while ((startIdx = result.indexOf("{{", startIdx)) != -1) {
-            int endIdx = result.indexOf("}}", startIdx);
-            if (endIdx == -1)
-                break;
-
-            String key = result.substring(startIdx + 2, endIdx);
-            String replacement;
-
-            if (placeholders.containsKey(key)) {
-                Object placeholderValue = placeholders.get(key);
-                replacement = String.valueOf(placeholderValue);
-                LOGGER.trace("Replacing placeholder {{{}}} with value: {}", key, replacement);
-                replacementMade = true;
-            } else {
-                replacement = "MISSING_PLACEHOLDER:" + key;
-                LOGGER.warn("Placeholder key not found: {}. Available keys: {}", key, placeholders.keySet());
-            }
-
-            result = result.substring(0, startIdx) + replacement + result.substring(endIdx + 2);
-            startIdx += replacement.length();
-        }
-
-        return result;
+        return PlaceholderEngine.render(text, placeholders);
     }
 
     /**
-     * Parse a semicolon-separated style string into a JsonObject. Format: "backgroundColor:#FFFFFF;color:#000000;fontSize:12;padding:4"
-     *
-     * Supported properties: • Colors: backgroundColor, borderColor, color (#RRGGBB) • Sizing: fontSize, padding, margin, borderWidth (integers) • Text: textAlign, fontWeight, fontStyle (strings)
-     *
-     * @param styleString The style string to parse
-     * @return JsonObject with parsed styles, or null if empty
+     * Parses the provided input value into the internal type expected by this API.
+     * @param styleString the string value representing style string
+     * @return the parsed value produced from the provided input
      */
     private JsonObject parseStyleString(String styleString) {
         if (styleString == null || styleString.trim().isEmpty()) {
@@ -980,7 +1030,7 @@ public class XMLLayoutParser {
                 continue;
             }
 
-            // Try to parse as number, otherwise keep as string
+            
             try {
                 if (value.contains(".")) {
                     styleObj.addProperty(key, Double.parseDouble(value));
@@ -988,7 +1038,7 @@ public class XMLLayoutParser {
                     styleObj.addProperty(key, Integer.parseInt(value));
                 }
             } catch (NumberFormatException e) {
-                // Not a number, treat as string
+                
                 styleObj.addProperty(key, value);
             }
         }

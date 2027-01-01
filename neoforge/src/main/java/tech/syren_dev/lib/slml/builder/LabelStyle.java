@@ -39,6 +39,11 @@ public final class LabelStyle {
 
     private Layout cached;
 
+    /**
+     * Parses the provided input value into the internal type expected by this API.
+     * @param source the string value representing source
+     * @return the parsed value produced from the provided input
+     */
     public static LabelStyle parse(String source) {
         LabelStyle style = new LabelStyle();
         for (String declaration : source.split(";")) {
@@ -64,12 +69,17 @@ public final class LabelStyle {
                     }
                 }
             } catch (NumberFormatException ignored) {
-                // Unresolved placeholders or malformed sizes retain the default.
+                
             }
         }
         return style;
     }
 
+    /**
+     * Computes and returns the transform operation for this instance.
+     * @param text the string value representing text
+     * @return the computed result produced by this operation
+     */
     String transform(String text) {
         return switch (transform) {
             case "uppercase" -> text.toUpperCase(Locale.ROOT);
@@ -79,33 +89,47 @@ public final class LabelStyle {
         };
     }
 
+    /**
+     * Computes and returns the component operation for this instance.
+     * @param text the string value representing text
+     * @return the computed result produced by this operation
+     */
     private Component component(String text) {
         return Component.literal(text).withStyle(s -> s.withBold(bold).withItalic(italic));
     }
 
+    /**
+     * Computes and returns the wraps operation for this instance.
+     * @return true if the requested condition is met; otherwise, false
+     */
     public boolean wraps() {
         return wrap != Wrap.NONE;
     }
 
     /**
-     * Gets the height of the text based on the defined font size.
-     *
-     * @return the height in pixels
+     * Computes and returns the height operation for this instance.
+     * @return the computed result produced by this operation
      */
     public int height() {
         return size;
     }
 
+    /**
+     * Computes and returns the height operation for this instance.
+     * @param font the font renderer used to measure and draw text
+     * @param text the string value representing text
+     * @param width the width in pixels for the target region
+     * @return the computed result produced by this operation
+     */
     public int height(Font font, String text, int width) {
         return wraps() ? layout(font, text, width).lines.size() * size : size;
     }
 
     /**
-     * Calculates the width of the text given a Font and the text string.
-     *
-     * @param font The Minecraft Font renderer.
-     * @param text The text to measure.
-     * @return the width in pixels
+     * Computes and returns the width operation for this instance.
+     * @param font the font renderer used to measure and draw text
+     * @param text the string value representing text
+     * @return the computed result produced by this operation
      */
     public int width(Font font, String text) {
         String transformed = transform(text);
@@ -117,11 +141,24 @@ public final class LabelStyle {
         return widest;
     }
 
+    /**
+     * Computes and returns the measure operation for this instance.
+     * @param font the font renderer used to measure and draw text
+     * @param text the string value representing text
+     * @return the computed result produced by this operation
+     */
     private int measure(Font font, String text) {
         int pixels = font == null ? text.codePointCount(0, text.length()) * 6 : font.width(component(text));
         return (int) Math.ceil(pixels * (double) size / 9);
     }
 
+    /**
+     * Computes and returns the layout operation for this instance.
+     * @param font the font renderer used to measure and draw text
+     * @param source the string value representing source
+     * @param width the width in pixels for the target region
+     * @return the computed result produced by this operation
+     */
     private Layout layout(Font font, String source, int width) {
         if (cached != null && cached.font == font && cached.width == width && cached.source.equals(source))
             return cached;
@@ -142,6 +179,15 @@ public final class LabelStyle {
         return cached;
     }
 
+    /**
+     * Performs the wrap paragraph operation for this instance.
+     * @param lines the collection of values consumed by this operation
+     * @param font the font renderer used to measure and draw text
+     * @param text the string value representing text
+     * @param start the numeric start value used during computation
+     * @param end the numeric end value used during computation
+     * @param width the width in pixels for the target region
+     */
     private void wrapParagraph(List<Line> lines, Font font, String text, int start, int end, int width) {
         if (start == end || width <= 0) {
             lines.add(new Line(start, start, 0));
@@ -153,7 +199,7 @@ public final class LabelStyle {
             int last = fittingEnd(font, text, start, width, ends, first);
             int next = last + 1;
             if (wrap == Wrap.WORD && next < ends.length) {
-                // Prefer the last separator that fits. An oversized word falls back to graphemes.
+                
                 int space = next;
                 while (space > first && !Character.isWhitespace(text.codePointAt(ends[space - 1])))
                     space--;
@@ -173,7 +219,17 @@ public final class LabelStyle {
         }
     }
 
-    // Probe progressively longer prefixes, then bisect. Always consume at least one grapheme.
+    
+    /**
+     * Computes and returns the fitting end operation for this instance.
+     * @param font the font renderer used to measure and draw text
+     * @param text the string value representing text
+     * @param start the numeric start value used during computation
+     * @param width the width in pixels for the target region
+     * @param ends the ends input used by this operation
+     * @param first the numeric first value used during computation
+     * @return the computed result produced by this operation
+     */
     private int fittingEnd(Font font, String text, int start, int width, int[] ends, int first) {
         int low = first, high = first + 1;
         while (high < ends.length && measure(font, text.substring(start, ends[high])) <= width) {
@@ -190,6 +246,18 @@ public final class LabelStyle {
         return low;
     }
 
+    /**
+     * Performs the draw operation for this instance.
+     * @param graphics the rendering context used to issue draw commands
+     * @param font the font renderer used to measure and draw text
+     * @param text the string value representing text
+     * @param x the horizontal coordinate in pixels
+     * @param y the vertical coordinate in pixels
+     * @param width the width in pixels for the target region
+     * @param height the height in pixels for the target region
+     * @param color the numeric color value used during computation
+     * @param button the mouse button index associated with this input
+     */
     public void draw(GuiGraphics graphics, Font font, String text, int x, int y, int width, int height, int color, boolean button) {
         if (font == null || text.isEmpty() || (wraps() && (width <= 0 || height <= 0)))
             return;
@@ -197,7 +265,7 @@ public final class LabelStyle {
         int visible = layout.text.length();
         if (animation != null) {
             var frame = animation.sample(layout.text, color, System.nanoTime() / 1_000_000);
-            // Minecraft treats very low alpha values as fully opaque.
+            
             if (frame.text().isEmpty() || (frame.color() >>> 24) < 4)
                 return;
             visible = frame.text().length();
@@ -215,7 +283,7 @@ public final class LabelStyle {
             if (line.end > line.start) {
                 String content = layout.text.substring(line.start, Math.min(visible, line.end));
                 int offset = button || "center".equals(align) ? (width - line.width) / 2 : "right".equals(align) ? width - line.width : 0;
-                // Clip only when a single grapheme or the last line cannot fit the fixed box.
+                
                 boolean clip = wraps() && (line.width > width || y + size > bottom);
                 if (clip)
                     graphics.enableScissor(x, y, x + width, Math.min(bottom, y + size));

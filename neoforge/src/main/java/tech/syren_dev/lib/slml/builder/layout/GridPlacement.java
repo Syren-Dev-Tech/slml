@@ -12,17 +12,26 @@ import java.util.regex.Pattern;
  * Supports: - "1" - Start at line 1 - "2 / 4" - From line 2 to line 4 (3 tracks wide/tall) - "span 2" - Span 2 tracks - "1 / span 3" - Start at line 1, span 3 tracks - "auto" - Auto-placement
  */
 public class GridPlacement {
+    /**
+     * Creates a new GridPlacement instance and initializes the internal state required for safe use by callers.
+     */
     private GridPlacement() {
-        /* This utility class should not be instantiated */
+        
     }
 
     private static final Logger LOGGER = LoggerFactory.getLogger("SLML:GridPlacement");
 
     public static class PlacementInfo {
-        public final int lineStart; // 1-based line number, or -1 for auto
-        public final int span; // Number of tracks to span
-        public final boolean isAuto; // true if placement is auto
+        public final int lineStart; 
+        public final int span; 
+        public final boolean isAuto; 
 
+        /**
+         * Creates a new PlacementInfo instance and initializes the internal state required for safe use by callers.
+         * @param lineStart the numeric line start value used during computation
+         * @param span the numeric span value used during computation
+         * @param isAuto true to enable auto; false to disable it
+         */
         PlacementInfo(int lineStart, int span, boolean isAuto) {
             this.lineStart = lineStart;
             this.span = span;
@@ -30,7 +39,8 @@ public class GridPlacement {
         }
 
         /**
-         * Get the ending line number (exclusive). Returns -1 if placement is auto.
+         * Returns the current line end stored on this instance.
+         * @return the current line end value
          */
         public int getLineEnd() {
             if (isAuto)
@@ -38,6 +48,10 @@ public class GridPlacement {
             return lineStart + span;
         }
 
+        /**
+         * Builds a readable representation of the current object state for logging and debugging.
+         * @return a readable string describing the current object state
+         */
         @Override
         public String toString() {
             if (isAuto)
@@ -49,14 +63,13 @@ public class GridPlacement {
     }
 
     /**
-     * Parse a grid placement string.
-     *
-     * @param placement The placement string (e.g., "1 / 3", "span 2", "auto")
-     * @return PlacementInfo object
+     * Parses the provided input value into the internal type expected by this API.
+     * @param placement the string value representing placement
+     * @return the parsed value produced from the provided input
      */
     public static PlacementInfo parse(String placement) {
         if (placement == null || placement.trim().isEmpty()) {
-            return new PlacementInfo(-1, 1, true); // auto
+            return new PlacementInfo(-1, 1, true); 
         }
 
         String trimmed = placement.trim();
@@ -65,10 +78,10 @@ public class GridPlacement {
             return new PlacementInfo(-1, 1, true);
         }
 
-        // Pattern: "start / end" or "start / span count" or just "start" or "span count"
-        // Examples: "1", "1 / 3", "1 / span 2", "span 2"
+        
+        
 
-        // Check for "X / Y" or "X / span Y" format
+        
         Pattern slashPattern = Pattern.compile("^(\\d+|auto)\\s*/\\s*(\\d+|span\\s+(\\d+)|auto)$", Pattern.CASE_INSENSITIVE);
         Matcher slashMatcher = slashPattern.matcher(trimmed);
 
@@ -84,14 +97,14 @@ public class GridPlacement {
             int span = 1;
 
             if ("auto".equalsIgnoreCase(endPart)) {
-                // "1 / auto" - start at 1, span 1
+                
                 span = 1;
             } else if (endPart.toLowerCase().startsWith("span")) {
-                // "1 / span 3" - start at 1, span 3
+                
                 String spanCountStr = slashMatcher.group(3);
                 span = Integer.parseInt(spanCountStr);
             } else {
-                // "1 / 4" - start at 1, end at 4, so span is 3
+                
                 int end = Integer.parseInt(endPart);
                 span = Math.max(1, end - start);
             }
@@ -100,7 +113,7 @@ public class GridPlacement {
             return new PlacementInfo(start, span, false);
         }
 
-        // Check for "span X" format
+        
         Pattern spanPattern = Pattern.compile("^span\\s+(\\d+)$", Pattern.CASE_INSENSITIVE);
         Matcher spanMatcher = spanPattern.matcher(trimmed);
 
@@ -110,7 +123,7 @@ public class GridPlacement {
             return new PlacementInfo(-1, span, true);
         }
 
-        // Check for plain number
+        
         try {
             int lineStart = Integer.parseInt(trimmed);
             LOGGER.trace("Parsed grid placement '{}': start={}, span=1", placement, lineStart);
@@ -122,34 +135,32 @@ public class GridPlacement {
     }
 
     /**
-     * Calculate the actual column/row index given track count and auto-placement context.
-     *
-     * @param placement The parsed placement info
-     * @param trackCount Number of available tracks
-     * @return 0-based index where item should start, or -1 if auto-placement needed
+     * Returns the current start index stored on this instance.
+     * @param placement the placement input used by this operation
+     * @param trackCount the numeric track count value used during computation
+     * @return the current start index value
      */
     public static int getStartIndex(PlacementInfo placement, int trackCount) {
         if (placement.isAuto || placement.lineStart < 0) {
-            return -1; // Signal that auto-placement algorithm should handle this
+            return -1; 
         }
 
-        // Convert 1-based grid lines to 0-based indices
+        
         int index = placement.lineStart - 1;
 
-        // Clamp to valid range
+        
         return Math.clamp(index, 0, trackCount - 1);
     }
 
     /**
-     * Check if a placement would exceed track bounds.
-     *
-     * @param placement The parsed placement info
-     * @param trackCount Number of available tracks
-     * @return true if placement fits within bounds
+     * Computes and returns the fits in bounds operation for this instance.
+     * @param placement the placement input used by this operation
+     * @param trackCount the numeric track count value used during computation
+     * @return true if the requested condition is met; otherwise, false
      */
     public static boolean fitsInBounds(PlacementInfo placement, int trackCount) {
         if (placement.isAuto) {
-            return true; // Auto-placement will handle bounds
+            return true; 
         }
 
         int endLine = placement.getLineEnd();

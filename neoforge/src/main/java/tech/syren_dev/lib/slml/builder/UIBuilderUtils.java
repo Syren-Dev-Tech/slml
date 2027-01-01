@@ -12,12 +12,20 @@ import tech.syren_dev.lib.slml.elements.inputs.InputElement;
  * Utility class for common UI Builder tasks and patterns.
  */
 public class UIBuilderUtils {
+    /**
+     * Utility holder; not meant to be instantiated.
+     */
     private UIBuilderUtils() {
-        /* This utility class should not be instantiated */
+        
     }
 
     /**
-     * Find an element recursively in the UI tree by type.
+     * Recursively finds the first child element assignable to the requested type.
+     *
+     * @param container container subtree to search
+     * @param type target runtime class
+     * @param <T> requested element type
+     * @return first matching element, or {@code null} when no match exists
      */
     public static <T extends UIElement> T findElementByType(ContainerBase container, Class<T> type) {
         for (UIElement child : container.getChildren()) {
@@ -36,7 +44,12 @@ public class UIBuilderUtils {
     }
 
     /**
-     * Find all elements of a specific type in the UI tree.
+     * Recursively collects all elements assignable to the requested type.
+     *
+     * @param container container subtree to search
+     * @param type target runtime class
+     * @param results destination list that receives matching elements
+     * @param <T> requested element type
      */
     public static <T extends UIElement> void findAllElementsByType(ContainerBase container, Class<T> type, java.util.List<T> results) {
         for (UIElement child : container.getChildren()) {
@@ -51,7 +64,10 @@ public class UIBuilderUtils {
     }
 
     /**
-     * Recursively apply a function to all elements in the UI tree.
+     * Recursively visits every element in a container subtree.
+     *
+     * @param container subtree root to traverse
+     * @param action callback invoked for each visited element
      */
     public static void forEachElement(ContainerBase container, Consumer<UIElement> action) {
         for (UIElement child : container.getChildren()) {
@@ -64,7 +80,9 @@ public class UIBuilderUtils {
     }
 
     /**
-     * Disable all buttons in a container tree.
+     * Marks every button in the subtree as inactive.
+     *
+     * @param container subtree containing buttons to disable
      */
     public static void disableAllButtons(ContainerBase container) {
         java.util.List<ButtonElement> buttons = new java.util.ArrayList<>();
@@ -76,7 +94,9 @@ public class UIBuilderUtils {
     }
 
     /**
-     * Enable all buttons in a container tree.
+     * Marks every button in the subtree as active.
+     *
+     * @param container subtree containing buttons to enable
      */
     public static void enableAllButtons(ContainerBase container) {
         java.util.List<ButtonElement> buttons = new java.util.ArrayList<>();
@@ -88,7 +108,10 @@ public class UIBuilderUtils {
     }
 
     /**
-     * Set all input fields to a specific value.
+     * Assigns the same value to every {@link InputElement} in the subtree.
+     *
+     * @param container subtree containing input elements
+     * @param value value to assign to each input
      */
     public static void setAllInputValues(ContainerBase container, String value) {
         java.util.List<InputElement> inputs = new java.util.ArrayList<>();
@@ -115,7 +138,10 @@ public class UIBuilderUtils {
     }
 
     /**
-     * Calculate the total height needed for container content.
+     * Computes the bottom-most occupied Y coordinate among direct children.
+     *
+     * @param container container whose child bounds should be evaluated
+     * @return content height required to fit the lowest child
      */
     public static int calculateContentHeight(ContainerBase container) {
         int maxHeight = 0;
@@ -129,7 +155,10 @@ public class UIBuilderUtils {
     }
 
     /**
-     * Center an element horizontally within a container.
+     * Centers an element horizontally within a container width.
+     *
+     * @param element element to reposition
+     * @param containerWidth available container width in pixels
      */
     public static void centerHorizontal(UIElement element, int containerWidth) {
         int centeredX = (containerWidth - element.getWidth()) / 2;
@@ -137,7 +166,10 @@ public class UIBuilderUtils {
     }
 
     /**
-     * Center an element vertically within a container.
+     * Centers an element vertically within a container height.
+     *
+     * @param element element to reposition
+     * @param containerHeight available container height in pixels
      */
     public static void centerVertical(UIElement element, int containerHeight) {
         int centeredY = (containerHeight - element.getHeight()) / 2;
@@ -145,7 +177,11 @@ public class UIBuilderUtils {
     }
 
     /**
-     * Center an element both horizontally and vertically.
+     * Centers an element both horizontally and vertically.
+     *
+     * @param element element to reposition
+     * @param containerWidth available container width in pixels
+     * @param containerHeight available container height in pixels
      */
     public static void center(UIElement element, int containerWidth, int containerHeight) {
         centerHorizontal(element, containerWidth);
@@ -153,7 +189,10 @@ public class UIBuilderUtils {
     }
 
     /**
-     * Distribute child elements evenly in a container.
+     * Places direct children in a vertical stack with fixed spacing.
+     *
+     * @param container container whose direct children are laid out
+     * @param spacing spacing in pixels between each child
      */
     public static void distributeVertically(ContainerBase container, int spacing) {
         int currentY = 0;
@@ -165,7 +204,10 @@ public class UIBuilderUtils {
     }
 
     /**
-     * Distribute child elements horizontally.
+     * Places direct children in a horizontal row with fixed spacing.
+     *
+     * @param container container whose direct children are laid out
+     * @param spacing spacing in pixels between each child
      */
     public static void distributeHorizontally(ContainerBase container, int spacing) {
         int currentX = 0;
@@ -177,7 +219,10 @@ public class UIBuilderUtils {
     }
 
     /**
-     * Create a colored text style.
+     * Creates a {@link TextStyle} with only the color overridden.
+     *
+     * @param color text color value (ARGB or RGB depending on caller conventions)
+     * @return configured text style instance
      */
     public static TextStyle createColoredStyle(int color) {
         TextStyle style = new TextStyle();
@@ -186,7 +231,12 @@ public class UIBuilderUtils {
     }
 
     /**
-     * Create a colored render style with border.
+     * Creates a {@link RenderStyle} configured with fill and border values.
+     *
+     * @param fillColor background/fill color
+     * @param borderColor border stroke color
+     * @param borderWeight border stroke width in pixels
+     * @return configured render style instance
      */
     public static RenderStyle createStyledBorder(int fillColor, int borderColor, int borderWeight) {
         RenderStyle style = new RenderStyle();
@@ -197,11 +247,15 @@ public class UIBuilderUtils {
     }
 
     /**
-     * Validate that all required placeholders are set.
+     * Verifies that all required placeholders exist in the builder context.
+     *
+     * @param builder builder providing the placeholder context
+     * @param requiredPlaceholders placeholder keys that must be present
+     * @return {@code true} when every required placeholder resolves to a non-null value
      */
     public static boolean validatePlaceholders(UIBuilder builder, String[] requiredPlaceholders) {
         for (String placeholder : requiredPlaceholders) {
-            String value = builder.getContext().getPlaceholder(placeholder, null);
+            Object value = builder.getContext().getPlaceholder(placeholder, null);
             if (value == null) {
                 return false;
             }
@@ -210,7 +264,14 @@ public class UIBuilderUtils {
     }
 
     /**
-     * Create a simple dialog confirmation builder.
+     * Small fluent builder for generating placeholder maps used by confirmation dialogs.
+     *
+     * <p>Workflow:
+     * <ol>
+     *   <li>Create with required dialog title.</li>
+     *   <li>Optionally set message/confirm/cancel labels.</li>
+     *   <li>Call {@link #buildPlaceholders()} and feed the result into {@link UIBuilder#setPlaceholders(Map)}.</li>
+     * </ol>
      */
     public static class DialogBuilder {
         private final String title;
@@ -218,6 +279,11 @@ public class UIBuilderUtils {
         private String confirmLabel;
         private String cancelLabel;
 
+        /**
+         * Creates a dialog placeholder builder with required title text.
+         *
+         * @param title text mapped to the {@code title} placeholder
+         */
         public DialogBuilder(String title) {
             this.title = title;
             this.message = "";
@@ -225,21 +291,44 @@ public class UIBuilderUtils {
             this.cancelLabel = "Cancel";
         }
 
+        /**
+         * Sets the dialog body text.
+         *
+         * @param message text mapped to the {@code message} placeholder
+         * @return this builder for fluent chaining
+         */
         public DialogBuilder message(String message) {
             this.message = message;
             return this;
         }
 
+        /**
+         * Sets the label text for the confirm/accept action.
+         *
+         * @param label text mapped to the {@code confirm_label} placeholder
+         * @return this builder for fluent chaining
+         */
         public DialogBuilder confirmLabel(String label) {
             this.confirmLabel = label;
             return this;
         }
 
+        /**
+         * Sets the label text for the cancel/decline action.
+         *
+         * @param label text mapped to the {@code cancel_label} placeholder
+         * @return this builder for fluent chaining
+         */
         public DialogBuilder cancelLabel(String label) {
             this.cancelLabel = label;
             return this;
         }
 
+        /**
+         * Builds the placeholder map expected by dialog-oriented layouts.
+         *
+         * @return map containing {@code title}, {@code message}, {@code confirm_label}, and {@code cancel_label}
+         */
         public Map<String, String> buildPlaceholders() {
             Map<String, String> placeholders = new HashMap<>();
             placeholders.put("title", title);

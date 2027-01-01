@@ -21,22 +21,19 @@ public class ItemNameHelper {
     private static final Logger LOGGER = LoggerFactory.getLogger("SLML:ItemNameHelper");
 
     /**
-     * Get the translated display name of an item from its resource location string. For example: "minecraft:wheat" -> "Wheat"
-     *
-     * @param itemId The item resource location as a string (e.g., "minecraft:wheat")
-     * @return The translated item name, or a humanized version of the ID if translation fails
+     * Returns the current translated item name stored on this instance.
+     * @param itemId the identifier for item
+     * @return the current translated item name value
      */
     public static String getTranslatedItemName(String itemId) {
         return getTranslatedItemName(itemId, null);
     }
 
     /**
-     * Get the translated display name of an item, optionally applying NBT before resolving the name.
-     * This supports items whose hover name depends on custom data.
-     *
-     * @param itemId The item resource location as a string (e.g., "minecraft:wheat")
-     * @param itemNbt Optional NBT string to apply as CUSTOM_DATA
-     * @return The translated item name, or a humanized version of the ID if translation fails
+     * Returns the current translated item name stored on this instance.
+     * @param itemId the identifier for item
+     * @param itemNbt the string value representing item nbt
+     * @return the current translated item name value
      */
     public static String getTranslatedItemName(String itemId, String itemNbt) {
         try {
@@ -59,6 +56,12 @@ public class ItemNameHelper {
         return humanizeItemId(itemId);
     }
 
+    /**
+     * Applies the requested transformation to this object and related child state.
+     * @param stack the stack input used by this operation
+     * @param itemId the identifier for item
+     * @param itemNbt the string value representing item nbt
+     */
     private static void applyItemNbt(ItemStack stack, String itemId, String itemNbt) {
         if (itemNbt == null || itemNbt.isBlank()) {
             return;
@@ -72,13 +75,12 @@ public class ItemNameHelper {
     }
 
     /**
-     * Convert an item ID like "minecraft:wheat" to "Wheat". Handles underscores and capitalizes properly.
-     *
-     * @param itemId The item ID to humanize
-     * @return A humanized version of the ID
+     * Computes and returns the humanize item id operation for this instance.
+     * @param itemId the identifier for item
+     * @return the computed result produced by this operation
      */
     private static String humanizeItemId(String itemId) {
-        // Remove the namespace prefix (e.g., "minecraft:")
+        
         String name = itemId;
         if (name.contains(":")) {
             name = name.substring(name.indexOf(":") + 1);
@@ -100,10 +102,9 @@ public class ItemNameHelper {
     }
 
     /**
-     * Get the texture path for an item. For example: "minecraft:wheat" -> "minecraft:textures/item/wheat.png"
-     *
-     * @param itemId The item resource location as a string
-     * @return The texture path
+     * Returns the current item texture path stored on this instance.
+     * @param itemId the identifier for item
+     * @return the current item texture path value
      */
     public static String getItemTexturePath(String itemId) {
         try {

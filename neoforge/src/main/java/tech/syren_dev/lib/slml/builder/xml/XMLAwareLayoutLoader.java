@@ -8,40 +8,49 @@ import java.io.InputStream;
 import java.util.Map;
 
 /**
- * Loads SLML XML layouts from runtime or packaged resources.
+ * Convenience loader that resolves SLML layouts from runtime overrides or packaged resources.
+ *
+ * <p>Resolution order:
+ * <ol>
+ *   <li>{@link RuntimeLayoutRegistry} override (if present)</li>
+ *   <li>Classpath resource: {@code data/<namespace>/<path>.xml}</li>
+ * </ol>
  */
 public class XMLAwareLayoutLoader {
     private static final Logger LOGGER = LoggerFactory.getLogger("SLML:XMLAwareLayoutLoader");
     private final XMLLayoutParser xmlParser;
 
+    /**
+     * Creates a loader with an internal {@link XMLLayoutParser} instance.
+     */
     public XMLAwareLayoutLoader() {
         this.xmlParser = new XMLLayoutParser();
     }
 
     /**
-     * Set a placeholder value that will be used when parsing XML layouts.
+     * Sets or replaces a single parser placeholder value.
      *
-     * @param key The placeholder key
-     * @param value The value to substitute for {{key}}
+     * @param key placeholder key used by template tokens
+     * @param value replacement value injected during parser operations
      */
     public void setPlaceholder(String key, Object value) {
         xmlParser.setPlaceholder(key, value);
     }
 
     /**
-     * Set multiple placeholders at once.
+     * Merges multiple placeholder values into the parser context.
      *
-     * @param placeholders Map of placeholder keys to values
+     * @param placeholders map of placeholder keys to runtime values
      */
     public void setPlaceholders(Map<String, Object> placeholders) {
         xmlParser.setPlaceholders(placeholders);
     }
 
     /**
-     * Load a layout from resources and parse it to an XML Element. Supports XML format only.
+     * Loads a layout as a parsed XML element.
      *
-     * @param resourceLocation The resource location (e.g., "slml:ui/trade_element_layout")
-     * @return The parsed Element, or null if not found
+     * @param resourceLocation namespaced layout path (without {@code .xml})
+     * @return parsed root element, or {@code null} if no matching layout can be resolved
      */
     public org.w3c.dom.Element loadLayoutAsElement(ResourceLocation resourceLocation) {
         try {
@@ -66,7 +75,9 @@ public class XMLAwareLayoutLoader {
     }
 
     /**
-     * Get the underlying XMLLayoutParser for advanced usage.
+     * Returns the parser used internally by this loader.
+     *
+     * @return shared parser instance associated with this loader
      */
     public XMLLayoutParser getXmlParser() {
         return xmlParser;

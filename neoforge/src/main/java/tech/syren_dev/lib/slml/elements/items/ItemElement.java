@@ -35,14 +35,33 @@ public class ItemElement extends BaseUIElement {
     private int menuIndex = -1;
     private BiConsumer<Integer, MouseEvent> slotClick;
 
+    /**
+     * Creates a new ItemElement instance and initializes the internal state required for safe use by callers.
+     * @param x the horizontal coordinate in pixels
+     * @param y the vertical coordinate in pixels
+     * @param width the width in pixels for the target region
+     * @param height the height in pixels for the target region
+     */
     public ItemElement(int x, int y, int width, int height) {
         super(x, y, width, height);
     }
 
+    /**
+     * Creates a new ItemElement instance and initializes the internal state required for safe use by callers.
+     * @param x the horizontal coordinate in pixels
+     * @param y the vertical coordinate in pixels
+     * @param width the width in pixels for the target region
+     * @param height the height in pixels for the target region
+     */
     public ItemElement(Dimension x, Dimension y, Dimension width, Dimension height) {
         super(x, y, width, height);
     }
 
+    /**
+     * Creates and returns an instance from the provided xml source data.
+     * @param xmlElement the XML element that provides source attributes and child nodes
+     * @return the computed result produced by this operation
+     */
     public static ItemElement fromXml(Element xmlElement) {
         float scale = xmlElement.hasAttribute("scale") ? Float.parseFloat(xmlElement.getAttribute("scale")) : 1;
         boolean slot = "slot".equals(xmlElement.getTagName());
@@ -82,17 +101,27 @@ public class ItemElement extends BaseUIElement {
         return item;
     }
 
+    /**
+     * Returns the current menu index stored on this instance.
+     * @return the current menu index value
+     */
     public int getMenuIndex() {
         return menuIndex;
     }
 
     /**
-     * Sets slot click callback for slot-mode items.
+     * Updates the on slot click setting used by this instance in subsequent operations.
+     * @param handler the handler input used by this operation
      */
     public void setOnSlotClick(BiConsumer<Integer, MouseEvent> handler) {
         this.slotClick = handler;
     }
 
+    /**
+     * Handles a lifecycle or input callback and performs associated state updates.
+     * @param event the event payload containing input metadata and state
+     * @return true if the requested condition is met; otherwise, false
+     */
     @Override
     public boolean onMouseEvent(MouseEvent event) {
         if (slot && slotClick != null && "click".equals(event.getType())) {
@@ -102,6 +131,10 @@ public class ItemElement extends BaseUIElement {
         return super.onMouseEvent(event);
     }
 
+    /**
+     * Updates the render style setting used by this instance in subsequent operations.
+     * @param style the style input used by this operation
+     */
     @Override
     public void setRenderStyle(RenderStyle style) {
         super.setRenderStyle(style);
@@ -110,6 +143,9 @@ public class ItemElement extends BaseUIElement {
         }
     }
 
+    /**
+     * Updates internal state based on the provided inputs and current configuration.
+     */
     public void updateComputedDimensions() {
         int scaledSize = (int) (BASE_ITEM_SIZE * scale);
         if (this.getWidth() <= 0) {
@@ -120,6 +156,13 @@ public class ItemElement extends BaseUIElement {
         }
     }
 
+    /**
+     * Renders this component using the current layout and rendering context.
+     * @param graphics the rendering context used to issue draw commands
+     * @param mouseX the mouse X position in screen coordinates
+     * @param mouseY the mouse Y position in screen coordinates
+     * @param partialTick the interpolation value for smooth frame rendering
+     */
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         if (menuIndex >= 0) {
@@ -170,18 +213,34 @@ public class ItemElement extends BaseUIElement {
         }
     }
 
+    /**
+     * Updates the item stack setting used by this instance in subsequent operations.
+     * @param stack the stack input used by this operation
+     */
     public void setItemStack(ItemStack stack) {
         this.itemStack = stack;
     }
 
+    /**
+     * Returns the current item stack stored on this instance.
+     * @return the current item stack value
+     */
     public ItemStack getItemStack() {
         return itemStack != null ? itemStack : ItemStack.EMPTY;
     }
 
+    /**
+     * Updates the show count setting used by this instance in subsequent operations.
+     * @param show true to enable show; false to disable it
+     */
     public void setShowCount(boolean show) {
         this.showCount = show;
     }
 
+    /**
+     * Updates the scale setting used by this instance in subsequent operations.
+     * @param scale the numeric scale value used during computation
+     */
     public void setScale(float scale) {
         this.scale = scale;
         markLayoutDirty();

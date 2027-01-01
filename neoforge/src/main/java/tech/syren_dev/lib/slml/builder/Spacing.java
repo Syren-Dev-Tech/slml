@@ -11,7 +11,7 @@ public class Spacing {
     private int left;
 
     /**
-     * Default constructor - all zeros
+     * Creates a new Spacing instance and initializes the internal state required for safe use by callers.
      */
     public Spacing() {
         this.top = 0;
@@ -21,7 +21,8 @@ public class Spacing {
     }
 
     /**
-     * Constructor with all edges equal
+     * Creates a new Spacing instance and initializes the internal state required for safe use by callers.
+     * @param all the numeric all value used during computation
      */
     public Spacing(int all) {
         this.top = all;
@@ -31,7 +32,9 @@ public class Spacing {
     }
 
     /**
-     * Constructor with vertical and horizontal
+     * Creates a new Spacing instance and initializes the internal state required for safe use by callers.
+     * @param vertical the numeric vertical value used during computation
+     * @param horizontal the numeric horizontal value used during computation
      */
     public Spacing(int vertical, int horizontal) {
         this.top = vertical;
@@ -41,7 +44,11 @@ public class Spacing {
     }
 
     /**
-     * Constructor with all edges
+     * Creates a new Spacing instance and initializes the internal state required for safe use by callers.
+     * @param top the numeric top value used during computation
+     * @param right the numeric right value used during computation
+     * @param bottom the numeric bottom value used during computation
+     * @param left the numeric left value used during computation
      */
     public Spacing(int top, int right, int bottom, int left) {
         this.top = top;
@@ -51,11 +58,9 @@ public class Spacing {
     }
 
     /**
-     * Parse spacing from CSS-like syntax:
-     * "10" → all edges 10
-     * "10 20" → top/bottom 10, left/right 20
-     * "10 20 30" → top 10, left/right 20, bottom 30
-     * "10 20 30 40" → top 10, right 20, bottom 30, left 40
+     * Parses the provided input value into the internal type expected by this API.
+     * @param value the value to assign, parse, or otherwise process
+     * @return the parsed value produced from the provided input
      */
     public static Spacing parse(Object value) {
         if (value == null) {
@@ -94,7 +99,12 @@ public class Spacing {
         throw new IllegalArgumentException("Invalid spacing format: " + value);
     }
 
-    // Getters and setters
+    
+    /**
+     * Returns the current top stored on this instance.
+     * @param getHorizontal( the get horizontal( input used by this operation
+     * @return the current top value
+     */
     public int getTop() { return top; }
     public int getRight() { return right; }
     public int getBottom() { return bottom; }
@@ -113,19 +123,25 @@ public class Spacing {
     }
 
     /**
-     * Get total vertical spacing (top + bottom)
+     * Returns the current vertical stored on this instance.
+     * @return the current vertical value
      */
     public int getVertical() {
         return top + bottom;
     }
 
     /**
-     * Create a copy of this spacing
+     * Creates and returns a copy of the current value state.
+     * @return the computed result produced by this operation
      */
     public Spacing copy() {
         return new Spacing(top, right, bottom, left);
     }
 
+    /**
+     * Builds a readable representation of the current object state for logging and debugging.
+     * @return a readable string describing the current object state
+     */
     @Override
     public String toString() {
         if (top == bottom && right == left) {

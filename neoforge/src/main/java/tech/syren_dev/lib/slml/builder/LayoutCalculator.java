@@ -6,86 +6,80 @@ import java.util.Map;
 import tech.syren_dev.lib.slml.elements.base.BaseUIElement;
 
 /**
- * Responsible for calculating layout information for UI elements.
- * Performs a two-pass layout calculation:
- * 1. Intrinsic pass: Calculate natural size from children (bottom-up)
- * 2. Layout pass: Resolve percentages and calculate final positions (top-down)
+ * Responsible for calculating layout information for UI elements. Performs a two-pass layout calculation: 1. Intrinsic pass: Calculate natural size from children (bottom-up) 2. Layout pass: Resolve percentages and calculate final positions (top-down)
  */
 public class LayoutCalculator {
 
     private final Map<BaseUIElement, BoundingBox> layoutCache;
-    private boolean isDirty;
 
+    /**
+     * Creates a new LayoutCalculator instance and initializes the internal state required for safe use by callers.
+     */
     public LayoutCalculator() {
         this.layoutCache = new HashMap<>();
-        this.isDirty = true;
     }
 
     /**
-     * Mark the layout as dirty, requiring recalculation.
-     * Call this whenever an element's properties change.
+     * Marks state as dirty so dependent layout or caches are recomputed later.
      */
     public void markDirty() {
-        isDirty = true;
         layoutCache.clear();
     }
 
     /**
-     * Calculate layout for the given element and all its descendants.
-     * This performs both intrinsic sizing (bottom-up) and position calculation (top-down).
-     * 
-     * @param element The root element to calculate layout for
-     * @param parentAvailableWidth Available width from parent (or screen width for root)
-     * @param parentAvailableHeight Available height from parent (or screen height for root)
-     * @return The calculated BoundingBox for this element
+     * Calculates a derived result using the provided values and existing state.
+     * @param element the element input used by this operation
+     * @param parentAvailableWidth the numeric parent available width value used during computation
+     * @param parentAvailableHeight the numeric parent available height value used during computation
+     * @return the computed result produced by this operation
      */
     public BoundingBox calculateLayout(BaseUIElement element, int parentAvailableWidth, int parentAvailableHeight) {
         if (layoutCache.containsKey(element)) {
             return layoutCache.get(element);
         }
 
-        // Step 1: Calculate intrinsic size (content size from children)
+        
         int intrinsicWidth = calculateIntrinsicWidth(element);
         int intrinsicHeight = calculateIntrinsicHeight(element);
 
-        // Step 2: Resolve element's own dimensions (accounting for percentages and auto)
+        
         Dimension elementWidth = element.getWidthDimension();
         Dimension elementHeight = element.getHeightDimension();
 
         int resolvedWidth = resolveWidth(element, elementWidth, intrinsicWidth, parentAvailableWidth);
         int resolvedHeight = resolveHeight(element, elementHeight, intrinsicHeight, parentAvailableHeight);
 
-        // Step 3: Resolve element's position (accounting for percentages)
+        
         Dimension elementX = element.getXDimension();
         Dimension elementY = element.getYDimension();
 
         int resolvedX = resolvePosition(elementX, parentAvailableWidth);
         int resolvedY = resolvePosition(elementY, parentAvailableHeight);
 
-        // Step 4: Apply calculated dimensions back to element
+        
         element.setX(resolvedX);
         element.setY(resolvedY);
         element.setWidth(resolvedWidth);
         element.setHeight(resolvedHeight);
 
-        // Step 5: Create the bounding box with margin and padding applied
+        
         BoundingBox bbox = new BoundingBox(resolvedX, resolvedY, resolvedWidth, resolvedHeight, element.getPadding());
 
-        // Step 5: Recursively calculate layout for children
+        
         layoutChildren(element, bbox);
 
-        // Cache the result
+        
         layoutCache.put(element, bbox);
         return bbox;
     }
 
     /**
-     * Calculate the intrinsic width (natural width based on content/children).
-     * If the element has an explicit width, returns 0 (not auto-sized).
-     * Otherwise, returns the sum of children widths + their margins.
+     * Calculates a derived result using the provided values and existing state.
+     * @param element the element input used by this operation
+     * @return the computed result produced by this operation
      */
     private int calculateIntrinsicWidth(BaseUIElement element) {
-        // If width is explicitly set and not auto, no intrinsic calculation needed
+        
         Dimension widthDim = element.getWidthDimension();
         if (!widthDim.isAuto() && !widthDim.isPercentage()) {
             return 0;
@@ -96,8 +90,8 @@ public class LayoutCalculator {
             return 0;
         }
 
-        // For simple flow, sum up all children widths
-        // This is a basic implementation - more complex layouts (flex, grid) would override this
+        
+        
         int maxWidth = 0;
         for (BaseUIElement child : children) {
             int childWidth = calculateIntrinsicWidth(child);
@@ -110,12 +104,12 @@ public class LayoutCalculator {
     }
 
     /**
-     * Calculate the intrinsic height (natural height based on content/children).
-     * If the element has an explicit height, returns 0 (not auto-sized).
-     * Otherwise, returns the sum of children heights + their margins.
+     * Calculates a derived result using the provided values and existing state.
+     * @param element the element input used by this operation
+     * @return the computed result produced by this operation
      */
     private int calculateIntrinsicHeight(BaseUIElement element) {
-        // If height is explicitly set and not auto, no intrinsic calculation needed
+        
         Dimension heightDim = element.getHeightDimension();
         if (!heightDim.isAuto() && !heightDim.isPercentage()) {
             return 0;
@@ -126,8 +120,8 @@ public class LayoutCalculator {
             return 0;
         }
 
-        // For simple vertical flow, sum up all children heights
-        // This is a basic implementation - more complex layouts (flex, grid) would override this
+        
+        
         int totalHeight = 0;
         for (BaseUIElement child : children) {
             int childHeight = calculateIntrinsicHeight(child);
@@ -138,46 +132,56 @@ public class LayoutCalculator {
     }
 
     /**
-     * Resolve the width dimension for an element.
-     * Handles auto, percentage, and absolute values.
+     * Resolves and returns a computed value from runtime context.
+     * @param element the element input used by this operation
+     * @param widthDim the width dim input used by this operation
+     * @param intrinsicWidth the numeric intrinsic width value used during computation
+     * @param parentAvailableWidth the numeric parent available width value used during computation
+     * @return the computed result produced by this operation
      */
     private int resolveWidth(BaseUIElement element, Dimension widthDim, int intrinsicWidth, int parentAvailableWidth) {
         if (widthDim.isAuto()) {
-            // Use intrinsic width from children
+            
             return intrinsicWidth;
         } else if (widthDim.isPercentage()) {
-            // Calculate percentage of parent
+            
             int percentageWidth = widthDim.resolve(parentAvailableWidth);
-            // If we have intrinsic content and it's larger, use that
+            
             return Math.max(percentageWidth, intrinsicWidth);
         } else {
-            // Absolute value
+            
             return widthDim.getAbsoluteValue();
         }
     }
 
     /**
-     * Resolve the height dimension for an element.
-     * Handles auto, percentage, and absolute values.
+     * Resolves and returns a computed value from runtime context.
+     * @param element the element input used by this operation
+     * @param heightDim the height dim input used by this operation
+     * @param intrinsicHeight the numeric intrinsic height value used during computation
+     * @param parentAvailableHeight the numeric parent available height value used during computation
+     * @return the computed result produced by this operation
      */
     private int resolveHeight(BaseUIElement element, Dimension heightDim, int intrinsicHeight, int parentAvailableHeight) {
         if (heightDim.isAuto()) {
-            // Use intrinsic height from children
+            
             return intrinsicHeight;
         } else if (heightDim.isPercentage()) {
-            // Calculate percentage of parent
+            
             int percentageHeight = heightDim.resolve(parentAvailableHeight);
-            // If we have intrinsic content and it's larger, use that
+            
             return Math.max(percentageHeight, intrinsicHeight);
         } else {
-            // Absolute value
+            
             return heightDim.getAbsoluteValue();
         }
     }
 
     /**
-     * Resolve a position dimension (x or y).
-     * Handles percentage and absolute values.
+     * Resolves and returns a computed value from runtime context.
+     * @param posDim the pos dim input used by this operation
+     * @param parentAvailableSize the numeric parent available size value used during computation
+     * @return the computed result produced by this operation
      */
     private int resolvePosition(Dimension posDim, int parentAvailableSize) {
         if (posDim.isPercentage()) {
@@ -188,7 +192,9 @@ public class LayoutCalculator {
     }
 
     /**
-     * Calculate layout for all children of the given element.
+     * Performs the layout children operation for this instance.
+     * @param parent the parent input used by this operation
+     * @param parentBox the parent box input used by this operation
      */
     private void layoutChildren(BaseUIElement parent, BoundingBox parentBox) {
         int contentWidth = parentBox.getContentWidth();
@@ -200,13 +206,13 @@ public class LayoutCalculator {
 
         List<BaseUIElement> children = parent.getChildren();
         for (BaseUIElement child : children) {
-            // Calculate child layout within parent's content box
-            BoundingBox childBox = calculateLayout(child, contentWidth, contentHeight);
             
-            // Position child relative to parent if not explicitly positioned
+            BoundingBox childBox = calculateLayout(child, contentWidth, contentHeight);
+
+            
             Dimension childX = child.getXDimension();
             if (childX.getAbsoluteValue() == 0 && !childX.isPercentage()) {
-                // Child position not set, use flow layout (stack vertically)
+                
                 child.setPosition(contentX, currentY);
                 currentY += childBox.getHeight();
             }
@@ -214,14 +220,16 @@ public class LayoutCalculator {
     }
 
     /**
-     * Get the cached bounding box for an element (after layout calculation).
+     * Returns the current layout stored on this instance.
+     * @param element the element input used by this operation
+     * @return the current layout value
      */
     public BoundingBox getLayout(BaseUIElement element) {
         return layoutCache.get(element);
     }
 
     /**
-     * Clear the layout cache.
+     * Clears the current state and resets any cached values tied to it.
      */
     public void clear() {
         layoutCache.clear();

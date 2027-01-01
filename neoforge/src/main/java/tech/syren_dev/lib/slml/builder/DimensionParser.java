@@ -11,21 +11,19 @@ import org.slf4j.LoggerFactory;
 public class DimensionParser {
     private static final Logger LOGGER = LoggerFactory.getLogger("SLML:DimensionParser");
 
+    /**
+     * Creates a new DimensionParser instance and initializes the internal state required for safe use by callers.
+     */
     private DimensionParser() {
-        /* This utility class should not be instantiated */
+        
     }
 
     /**
-     * Parse a dimension value from an XML element attribute.
-     * Looks for the given attribute and parses it as a dimension.
-     * Returns a default dimension if the attribute is not present.
-     *
-     * Supports: "100" (pixels), "50%" (percentage), "auto" (auto-size)
-     *
-     * @param xmlElement The XML element to parse from
-     * @param attrName The attribute name to look for
-     * @param defaultValue The default value if attribute is not present
-     * @return A Dimension object
+     * Parses the provided input value into the internal type expected by this API.
+     * @param xmlElement the XML element that provides source attributes and child nodes
+     * @param attrName the string value representing attr name
+     * @param defaultValue the numeric default value value used during computation
+     * @return the parsed value produced from the provided input
      */
     public static Dimension parseDimensionFromXml(Element xmlElement, String attrName, int defaultValue) {
         String value = xmlElement.getAttribute(attrName);
@@ -35,15 +33,15 @@ public class DimensionParser {
         }
 
         try {
-            // Handle auto keyword
+            
             if ("auto".equalsIgnoreCase(value)) {
                 return Dimension.parse("auto");
             }
-            // Try parsing as integer first
+            
             if (value.matches("^-?\\d+$")) {
                 return Dimension.parse(Integer.parseInt(value));
             }
-            // Otherwise parse as percentage or other format
+            
             return Dimension.parse(value);
         } catch (Exception e) {
             LOGGER.warn("Failed to parse dimension for attribute '{}': value='{}', using default {}", attrName, value, defaultValue);
@@ -52,30 +50,28 @@ public class DimensionParser {
     }
 
     /**
-     * Parse a dimension value from an XML element attribute, defaulting to auto-sizing.
-     * This variant is used for width/height where auto-sizing from content is the default behavior.
-     *
-     * @param xmlElement The XML element to parse from
-     * @param attrName The attribute name to look for
-     * @return A Dimension object (auto if not specified, explicit if specified)
+     * Parses the provided input value into the internal type expected by this API.
+     * @param xmlElement the XML element that provides source attributes and child nodes
+     * @param attrName the string value representing attr name
+     * @return the parsed value produced from the provided input
      */
     public static Dimension parseDimensionFromXmlAutoDefault(Element xmlElement, String attrName) {
         String value = xmlElement.getAttribute(attrName);
         if (value.isEmpty()) {
-            // DEFAULT TO AUTO for width/height when not specified
+            
             return Dimension.parse("auto");
         }
 
         try {
-            // Handle auto keyword
+            
             if ("auto".equalsIgnoreCase(value)) {
                 return Dimension.parse("auto");
             }
-            // Try parsing as integer first
+            
             if (value.matches("^-?\\d+$")) {
                 return Dimension.parse(Integer.parseInt(value));
             }
-            // Otherwise parse as percentage or other format
+            
             return Dimension.parse(value);
         } catch (Exception e) {
             LOGGER.warn("Failed to parse dimension for attribute '{}': value='{}', defaulting to auto", attrName, value);
@@ -84,14 +80,13 @@ public class DimensionParser {
     }
 
     /**
-     * Parse all dimensional properties (x, y, width, height) from an XML element.
-     *
-     * @param xmlElement The XML element to parse from
-     * @param defaultX Default X position
-     * @param defaultY Default Y position
-     * @param defaultWidth Default width
-     * @param defaultHeight Default height
-     * @return An array of [x, y, width, height] Dimensions
+     * Parses the provided input value into the internal type expected by this API.
+     * @param xmlElement the XML element that provides source attributes and child nodes
+     * @param defaultX the numeric default x value used during computation
+     * @param defaultY the numeric default y value used during computation
+     * @param defaultWidth the numeric default width value used during computation
+     * @param defaultHeight the numeric default height value used during computation
+     * @return the parsed value produced from the provided input
      */
     public static Dimension[] parseAllDimensionsFromXml(Element xmlElement, int defaultX, int defaultY, int defaultWidth, int defaultHeight) {
         return new Dimension[] {
@@ -103,19 +98,18 @@ public class DimensionParser {
     }
 
     /**
-     * Parse all dimensional properties (x, y, width, height) from an XML element, with width/height defaulting to auto.
-     *
-     * @param xmlElement The XML element to parse from
-     * @param defaultX Default X position
-     * @param defaultY Default Y position
-     * @return An array of [x, y, width, height] Dimensions
+     * Parses the provided input value into the internal type expected by this API.
+     * @param xmlElement the XML element that provides source attributes and child nodes
+     * @param defaultX the numeric default x value used during computation
+     * @param defaultY the numeric default y value used during computation
+     * @return the parsed value produced from the provided input
      */
     public static Dimension[] parseAllDimensionsFromXmlWithAutoDefaults(Element xmlElement, int defaultX, int defaultY) {
         return new Dimension[] {
             parseDimensionFromXml(xmlElement, "x", defaultX),
             parseDimensionFromXml(xmlElement, "y", defaultY),
-            parseDimensionFromXmlAutoDefault(xmlElement, "width"),  // DEFAULT TO AUTO
-            parseDimensionFromXmlAutoDefault(xmlElement, "height")   // DEFAULT TO AUTO
+            parseDimensionFromXmlAutoDefault(xmlElement, "width"),  
+            parseDimensionFromXmlAutoDefault(xmlElement, "height")   
         };
     }
 }

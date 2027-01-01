@@ -3,28 +3,41 @@ package tech.syren_dev.lib.slml.elements;
 import tech.syren_dev.lib.slml.builder.Dimension;
 import tech.syren_dev.lib.slml.elements.base.ContainerBase;
 import net.minecraft.client.gui.GuiGraphics;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.w3c.dom.Element;
 
 /**
  * A part/section element that acts as a container. Minimal implementation during refactoring.
  */
 public class PartElement extends ContainerBase {
-    private static final Logger LOGGER = LoggerFactory.getLogger("SLML:PartElement");
     private String partId;
 
+    /**
+     * Creates a new PartElement instance and initializes the internal state required for safe use by callers.
+     * @param x the horizontal coordinate in pixels
+     * @param y the vertical coordinate in pixels
+     * @param width the width in pixels for the target region
+     * @param height the height in pixels for the target region
+     */
     public PartElement(int x, int y, int width, int height) {
         super(x, y, width, height);
     }
 
     /**
-     * Constructor for PartElement using Dimension objects (allowing percentages).
+     * Creates a new PartElement instance and initializes the internal state required for safe use by callers.
+     * @param x the horizontal coordinate in pixels
+     * @param y the vertical coordinate in pixels
+     * @param width the width in pixels for the target region
+     * @param height the height in pixels for the target region
      */
     public PartElement(Dimension x, Dimension y, Dimension width, Dimension height) {
         super(x, y, width, height);
     }
 
+    /**
+     * Creates and returns an instance from the provided xml source data.
+     * @param xmlElement the XML element that provides source attributes and child nodes
+     * @return the computed result produced by this operation
+     */
     public static PartElement fromXml(Element xmlElement) {
         String id = xmlElement.getAttribute("id");
         PartElement part = new PartElement(0, 0, 100, 100);
@@ -32,9 +45,12 @@ public class PartElement extends ContainerBase {
         return part;
     }
 
+    /**
+     * Updates internal state based on the provided inputs and current configuration.
+     */
     public void updateComputedDimensionsLocal() {
-        // Local helper method for dimension updates
-        // Ensure dimensions are never 0
+        
+        
         if (this.getWidth() <= 0) {
             this.setWidth(100);
         }
@@ -43,20 +59,30 @@ public class PartElement extends ContainerBase {
         }
     }
 
+    /**
+     * Renders this component using the current layout and rendering context.
+     * @param graphics the rendering context used to issue draw commands
+     * @param mouseX the mouse X position in screen coordinates
+     * @param mouseY the mouse Y position in screen coordinates
+     * @param partialTick the interpolation value for smooth frame rendering
+     */
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        // Call parent render which handles children
+        
         super.render(graphics, mouseX, mouseY, partialTick);
     }
 
+    /**
+     * Returns the current part id stored on this instance.
+     * @return the current part id value
+     */
     public String getPartId() {
         return partId;
     }
 
     /**
-     * Sets the part identifier.
-     *
-     * @param partId The part ID to set
+     * Updates the part id setting used by this instance in subsequent operations.
+     * @param partId the identifier for part
      */
     public void setPartId(String partId) {
         this.partId = partId;

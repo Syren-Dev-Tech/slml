@@ -17,12 +17,11 @@ public class MouseEvent extends Event {
     public static final int BUTTON_MIDDLE = 2;
 
     /**
-     * Create a mouse event.
-     *
-     * @param type The event type (e.g., "click", "mousedown", "mouseup", "mousemove")
-     * @param clientX The X coordinate of the mouse cursor
-     * @param clientY The Y coordinate of the mouse cursor
-     * @param button The mouse button (0 = left, 1 = right, 2 = middle)
+     * Creates a new MouseEvent instance and initializes the internal state required for safe use by callers.
+     * @param type the string value representing type
+     * @param clientX the numeric client x value used during computation
+     * @param clientY the numeric client y value used during computation
+     * @param button the mouse button index associated with this input
      */
     public MouseEvent(String type, double clientX, double clientY, int button) {
         super(type);
@@ -32,61 +31,73 @@ public class MouseEvent extends Event {
     }
 
     /**
-     * Get the X coordinate of the mouse cursor (client coordinates).
+     * Returns the current client x stored on this instance.
+     * @return the current client x value
      */
     public double getClientX() {
         return clientX;
     }
 
     /**
-     * Get the Y coordinate of the mouse cursor (client coordinates).
+     * Returns the current client y stored on this instance.
+     * @return the current client y value
      */
     public double getClientY() {
         return clientY;
     }
 
     /**
-     * Get the mouse button that triggered this event.
+     * Returns the current button stored on this instance.
+     * @return the current button value
      */
     public int getButton() {
         return button;
     }
 
     /**
-     * Get the number of clicks in rapid succession.
+     * Returns the current click count stored on this instance.
+     * @return the current click count value
      */
     public int getClickCount() {
         return clickCount;
     }
 
     /**
-     * Set the click count (useful for detecting double-clicks).
+     * Updates the click count setting used by this instance in subsequent operations.
+     * @param count the numeric count value used during computation
      */
     public void setClickCount(int count) {
         this.clickCount = count;
     }
 
     /**
-     * Check if the left mouse button is pressed.
+     * Checks whether left button is currently enabled or satisfied.
+     * @return true if the requested condition is met; otherwise, false
      */
     public boolean isLeftButton() {
         return button == BUTTON_LEFT;
     }
 
     /**
-     * Check if the right mouse button is pressed.
+     * Checks whether right button is currently enabled or satisfied.
+     * @return true if the requested condition is met; otherwise, false
      */
     public boolean isRightButton() {
         return button == BUTTON_RIGHT;
     }
 
     /**
-     * Check if the middle mouse button is pressed.
+     * Checks whether middle button is currently enabled or satisfied.
+     * @return true if the requested condition is met; otherwise, false
      */
     public boolean isMiddleButton() {
         return button == BUTTON_MIDDLE;
     }
 
+    /**
+     * Builds a readable representation of the current object state for logging and debugging.
+     * @return a readable string describing the current object state
+     */
     @Override
     public String toString() {
         return getClass().getSimpleName() + " { type='" + getType() + "', client=(" + clientX + "," + clientY + "), button=" + button + ", clicks=" + clickCount + " }";

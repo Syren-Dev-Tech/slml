@@ -109,7 +109,7 @@ public interface UIElement {
      */
     boolean onKeyboardEvent(KeyboardEvent event);
 
-    // ============ Flexbox Properties ============
+    
 
     /**
      * Get the flex grow factor for this element.
@@ -149,9 +149,8 @@ public interface UIElement {
     Constants.AlignSelfValue getAlignSelf();
 
     /**
-     * Get the align-self alignment as a string value. Convenience method for getting the raw string value.
-     *
-     * @return The align-self value as a string, or null if not set
+     * Returns the current align self as string stored on this instance.
+     * @return the current align self as string value
      */
     default String getAlignSelfAsString() {
         Constants.AlignSelfValue value = getAlignSelf();
@@ -164,13 +163,14 @@ public interface UIElement {
     void setAlignSelf(String alignSelf);
 
     /**
-     * Set the align-self alignment for this element using an enum. Convenience method for type-safe alignment setting.
+     * Updates the align self setting used by this instance in subsequent operations.
+     * @param alignSelf the align self input used by this operation
      */
     default void setAlignSelf(Constants.AlignSelfValue alignSelf) {
         setAlignSelf(alignSelf != null ? alignSelf.value : null);
     }
 
-    // ============ Grid Properties ============
+    
 
     /**
      * Get the grid-column placement for this element. Format: "1", "1/3", "1/span 2", "span 2", or {{placeholder}} See {@link Constants.PROP_GRID_COLUMN} for property name.
@@ -200,9 +200,8 @@ public interface UIElement {
     Constants.JustifySelfValue getJustifySelf();
 
     /**
-     * Get the justify-self alignment as a string value. Convenience method for getting the raw string value.
-     *
-     * @return The justify-self value as a string, or null if not set
+     * Returns the current justify self as string stored on this instance.
+     * @return the current justify self as string value
      */
     default String getJustifySelfAsString() {
         Constants.JustifySelfValue value = getJustifySelf();
@@ -215,7 +214,8 @@ public interface UIElement {
     void setJustifySelf(String justifySelf);
 
     /**
-     * Set the justify-self alignment for this element using an enum. Convenience method for type-safe alignment setting.
+     * Updates the justify self setting used by this instance in subsequent operations.
+     * @param justifySelf the justify self input used by this operation
      */
     default void setJustifySelf(Constants.JustifySelfValue justifySelf) {
         setJustifySelf(justifySelf != null ? justifySelf.value : null);

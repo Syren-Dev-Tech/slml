@@ -19,12 +19,16 @@ public class UIDebugger {
     private boolean showIds = false;
     private final UIBuilder builder;
 
+    /**
+     * Creates a new UIDebugger instance and initializes the internal state required for safe use by callers.
+     * @param builder the UI builder used to resolve and manage UI elements
+     */
     public UIDebugger(UIBuilder builder) {
         this.builder = builder;
     }
 
     /**
-     * Enable debugging output
+     * Enables this behavior so it is active for future interactions.
      */
     public void enable() {
         this.enabled = true;
@@ -32,14 +36,14 @@ public class UIDebugger {
     }
 
     /**
-     * Disable debugging output
+     * Disables this behavior so it is no longer active.
      */
     public void disable() {
         this.enabled = false;
     }
 
     /**
-     * Enable visual bounds rendering
+     * Enables this behavior so it is active for future interactions.
      */
     public void enableBoundsRendering() {
         this.showBounds = true;
@@ -47,7 +51,7 @@ public class UIDebugger {
     }
 
     /**
-     * Enable ID label rendering
+     * Enables this behavior so it is active for future interactions.
      */
     public void enableIdRendering() {
         this.showIds = true;
@@ -55,7 +59,7 @@ public class UIDebugger {
     }
 
     /**
-     * Log the complete element hierarchy
+     * Performs the log hierarchy operation for this instance.
      */
     public void logHierarchy() {
         if (builder == null || builder.getRootContainer() == null) {
@@ -68,6 +72,11 @@ public class UIDebugger {
         LOGGER.debug("=== END HIERARCHY ===");
     }
 
+    /**
+     * Performs the log element hierarchy operation for this instance.
+     * @param element the element input used by this operation
+     * @param depth the numeric depth value used during computation
+     */
     private void logElementHierarchy(UIElement element, int depth) {
         String indent = "  ".repeat(depth);
         String id = element.getId() != null ? " [" + element.getId() + "]" : "";
@@ -84,7 +93,10 @@ public class UIDebugger {
     }
 
     /**
-     * Validate that all elements are within screen bounds
+     * Validates the current state and enforces the expected constraints.
+     * @param screenWidth the available screen width in pixels
+     * @param screenHeight the available screen height in pixels
+     * @return true if the requested condition is met; otherwise, false
      */
     public boolean validateBounds(int screenWidth, int screenHeight) {
         if (builder == null || builder.getRootContainer() == null) {
@@ -99,6 +111,14 @@ public class UIDebugger {
         return valid;
     }
 
+    /**
+     * Validates the current state and enforces the expected constraints.
+     * @param element the element input used by this operation
+     * @param screenWidth the available screen width in pixels
+     * @param screenHeight the available screen height in pixels
+     * @param depth the numeric depth value used during computation
+     * @return true if the requested condition is met; otherwise, false
+     */
     private boolean validateElementBounds(UIElement element, int screenWidth, int screenHeight, int depth) {
         String indent = "  ".repeat(depth);
         String elementId = getElementId(element);
@@ -119,10 +139,25 @@ public class UIDebugger {
         return elementValid;
     }
 
+    /**
+     * Returns the current element id stored on this instance.
+     * @param element the element input used by this operation
+     * @return the current element id value
+     */
     private String getElementId(UIElement element) {
         return element.getId() != null ? element.getId() : "(unnamed)";
     }
 
+    /**
+     * Checks whether element within bounds is currently enabled or satisfied.
+     * @param x the horizontal coordinate in pixels
+     * @param y the vertical coordinate in pixels
+     * @param width the width in pixels for the target region
+     * @param height the height in pixels for the target region
+     * @param screenWidth the available screen width in pixels
+     * @param screenHeight the available screen height in pixels
+     * @return true if the requested condition is met; otherwise, false
+     */
     private boolean isElementWithinBounds(int x, int y, int width, int height, int screenWidth, int screenHeight) {
         boolean xValid = x >= 0 && x < screenWidth;
         boolean yValid = y >= 0 && y < screenHeight;
@@ -131,6 +166,14 @@ public class UIDebugger {
         return xValid && yValid && widthValid && heightValid;
     }
 
+    /**
+     * Performs the log element bounds status operation for this instance.
+     * @param element the element input used by this operation
+     * @param elementValid true to enable element valid; false to disable it
+     * @param indent the string value representing indent
+     * @param elementId the identifier for element
+     * @param bounds the bounds input used by this operation
+     */
     private void logElementBoundsStatus(UIElement element, boolean elementValid, String indent, String elementId, BoundsInfo bounds) {
         String id = element.getId() != null ? " [" + element.getId() + "]" : "";
         String status = elementValid ? "OK" : "XX";
@@ -143,6 +186,12 @@ public class UIDebugger {
         }
     }
 
+    /**
+     * Performs the log bounds violations operation for this instance.
+     * @param indent the string value representing indent
+     * @param elementId the identifier for element
+     * @param bounds the bounds input used by this operation
+     */
     private void logBoundsViolations(String indent, String elementId, BoundsInfo bounds) {
         if (bounds.x < 0 || bounds.x >= bounds.screenWidth) {
             LOGGER.warn("{}  [{}] X position {} is outside bounds [0, {})", indent, elementId, bounds.x, bounds.screenWidth);
@@ -166,6 +215,15 @@ public class UIDebugger {
         int screenWidth;
         int screenHeight;
 
+        /**
+         * Creates a new BoundsInfo instance and initializes the internal state required for safe use by callers.
+         * @param x the horizontal coordinate in pixels
+         * @param y the vertical coordinate in pixels
+         * @param width the width in pixels for the target region
+         * @param height the height in pixels for the target region
+         * @param screenWidth the available screen width in pixels
+         * @param screenHeight the available screen height in pixels
+         */
         BoundsInfo(int x, int y, int width, int height, int screenWidth, int screenHeight) {
             this.x = x;
             this.y = y;
@@ -176,6 +234,16 @@ public class UIDebugger {
         }
     }
 
+    /**
+     * Validates the current state and enforces the expected constraints.
+     * @param container the container input used by this operation
+     * @param screenWidth the available screen width in pixels
+     * @param screenHeight the available screen height in pixels
+     * @param depth the numeric depth value used during computation
+     * @param elementId the identifier for element
+     * @param indent the string value representing indent
+     * @return true if the requested condition is met; otherwise, false
+     */
     private boolean validateContainerChildren(ContainerBase container, int screenWidth, int screenHeight, int depth, String elementId, String indent) {
         boolean isScrollable = hasScrollableContent(container);
         if (isScrollable) {
@@ -192,7 +260,9 @@ public class UIDebugger {
     }
 
     /**
-     * Check if a container has content that exceeds its visible bounds (requires scrolling)
+     * Checks whether this instance currently has scrollable content available.
+     * @param container the container input used by this operation
+     * @return true if the requested condition is met; otherwise, false
      */
     private boolean hasScrollableContent(ContainerBase container) {
         int containerHeight = container.getHeight();
@@ -206,7 +276,7 @@ public class UIDebugger {
     }
 
     /**
-     * Verify element sizes and positions are correct
+     * Performs the verify layout consistency operation for this instance.
      */
     public void verifyLayoutConsistency() {
         if (builder == null || builder.getRootContainer() == null) {
@@ -219,21 +289,26 @@ public class UIDebugger {
         LOGGER.debug("=== END VERIFICATION ===");
     }
 
+    /**
+     * Performs the verify element operation for this instance.
+     * @param element the element input used by this operation
+     * @param depth the numeric depth value used during computation
+     */
     private void verifyElement(UIElement element, int depth) {
         String indent = "  ".repeat(depth);
         String id = element.getId() != null ? " [" + element.getId() + "]" : "";
 
-        // Check for zero dimensions (common issue)
+        
         if (element.getWidth() <= 0 || element.getHeight() <= 0) {
             LOGGER.warn("{}{}{} has zero dimensions: {}×{}", indent, element.getClass().getSimpleName(), id, element.getWidth(), element.getHeight());
         }
 
-        // Check for negative positions
+        
         if (element.getX() < 0 || element.getY() < 0) {
             LOGGER.warn("{}{}{} has negative position: ({}, {})", indent, element.getClass().getSimpleName(), id, element.getX(), element.getY());
         }
 
-        // Log element info
+        
         LOGGER.debug("{}{}{}  Position: ({}, {}) Size: {}×{}", indent, element.getClass().getSimpleName(), id, element.getX(), element.getY(), element.getWidth(), element.getHeight());
 
         if (element instanceof ContainerBase container) {
@@ -245,7 +320,8 @@ public class UIDebugger {
     }
 
     /**
-     * Find an element and print its details
+     * Performs the inspect element operation for this instance.
+     * @param elementId the identifier for element
      */
     public void inspectElement(String elementId) {
         if (builder == null) {
@@ -280,7 +356,10 @@ public class UIDebugger {
     }
 
     /**
-     * Render debug overlays (bounds, IDs, etc)
+     * Renders this component using the current layout and rendering context.
+     * @param graphics the rendering context used to issue draw commands
+     * @param screenWidth the available screen width in pixels
+     * @param screenHeight the available screen height in pixels
      */
     public void render(GuiGraphics graphics, int screenWidth, int screenHeight) {
         if (!enabled) {
@@ -296,13 +375,20 @@ public class UIDebugger {
         }
     }
 
+    /**
+     * Renders this component using the current layout and rendering context.
+     * @param graphics the rendering context used to issue draw commands
+     * @param element the element input used by this operation
+     * @param screenWidth the available screen width in pixels
+     * @param screenHeight the available screen height in pixels
+     */
     private void renderBounds(GuiGraphics graphics, UIElement element, int screenWidth, int screenHeight) {
         int x = element.getX();
         int y = element.getY();
         int width = element.getWidth();
         int height = element.getHeight();
 
-        // Skip if out of bounds
+        
         if (x + width < 0 || x > screenWidth || y + height < 0 || y > screenHeight) {
             if (element instanceof ContainerBase container) {
                 for (UIElement child : container.getChildren()) {
@@ -312,22 +398,22 @@ public class UIDebugger {
             return;
         }
 
-        // Draw element bounds in different colors based on type
+        
         int color;
         if (element instanceof ContainerBase) {
-            color = 0xFF0000FF; // Blue for containers
+            color = 0xFF0000FF; 
         } else if (element instanceof ButtonElement) {
-            color = 0xFF00FF00; // Green for buttons
+            color = 0xFF00FF00; 
         } else if (element instanceof TextElement) {
-            color = 0xFFFFFF00; // Yellow for text
+            color = 0xFFFFFF00; 
         } else {
-            color = 0xFFFF00FF; // Magenta for others
+            color = 0xFFFF00FF; 
         }
 
-        // Draw hollow rectangle
+        
         drawHollowRect(graphics, x, y, x + width, y + height, color, 1);
 
-        // Recurse for children
+        
         if (element instanceof ContainerBase container) {
             for (UIElement child : container.getChildren()) {
                 renderBounds(graphics, child, screenWidth, screenHeight);
@@ -335,15 +421,20 @@ public class UIDebugger {
         }
     }
 
+    /**
+     * Renders this component using the current layout and rendering context.
+     * @param graphics the rendering context used to issue draw commands
+     * @param element the element input used by this operation
+     */
     private void renderIds(GuiGraphics graphics, UIElement element) {
         if (element.getId() != null && !element.getId().isEmpty()) {
-            // Draw ID label
+            
             int x = element.getX() + 2;
             int y = element.getY() + 2;
             graphics.drawString(null, element.getId(), x, y, 0xFFFFFFFF);
         }
 
-        // Recurse for children
+        
         if (element instanceof ContainerBase container) {
             for (UIElement child : container.getChildren()) {
                 renderIds(graphics, child);
@@ -351,19 +442,30 @@ public class UIDebugger {
         }
     }
 
+    /**
+     * Performs the draw hollow rect operation for this instance.
+     * @param graphics the rendering context used to issue draw commands
+     * @param x1 the numeric x1 value used during computation
+     * @param y1 the numeric y1 value used during computation
+     * @param x2 the numeric x2 value used during computation
+     * @param y2 the numeric y2 value used during computation
+     * @param color the numeric color value used during computation
+     * @param width the width in pixels for the target region
+     */
     private void drawHollowRect(GuiGraphics graphics, int x1, int y1, int x2, int y2, int color, int width) {
-        // Top
+        
         graphics.fill(x1, y1, x2, y1 + width, color);
-        // Bottom
+        
         graphics.fill(x1, y2 - width, x2, y2, color);
-        // Left
+        
         graphics.fill(x1, y1, x1 + width, y2, color);
-        // Right
+        
         graphics.fill(x2 - width, y1, x2, y2, color);
     }
 
     /**
-     * Log rendering performance
+     * Performs the log render time operation for this instance.
+     * @param nanoTime the numeric nano time value used during computation
      */
     public void logRenderTime(long nanoTime) {
         if (!enabled) {
@@ -372,12 +474,12 @@ public class UIDebugger {
 
         double millis = nanoTime / 1_000_000.0;
         if (millis > 5.0) {
-            LOGGER.warn("Slow render: {}ms", String.format("%.2f", millis)); // NOSONAR - Allowed
+            LOGGER.warn("Slow render: {}ms", String.format("%.2f", millis)); 
         }
     }
 
     /**
-     * Dump complete layout structure for verification
+     * Performs the dump layout operation for this instance.
      */
     public void dumpLayout() {
         if (builder == null || builder.getRootContainer() == null) {
@@ -390,6 +492,11 @@ public class UIDebugger {
         LOGGER.debug("=== END DUMP ===");
     }
 
+    /**
+     * Performs the dump element operation for this instance.
+     * @param element the element input used by this operation
+     * @param depth the numeric depth value used during computation
+     */
     private void dumpElement(UIElement element, int depth) {
         String indent = "  ".repeat(depth);
         StringBuilder sb = new StringBuilder();
@@ -410,7 +517,7 @@ public class UIDebugger {
             sb.append(" children=").append(container.getChildren().size());
         }
 
-        LOGGER.debug(sb.toString()); // NOSONAR - Allowed
+        LOGGER.debug(sb.toString()); 
 
         if (element instanceof ContainerBase container) {
             for (UIElement child : container.getChildren()) {

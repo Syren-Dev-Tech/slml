@@ -15,7 +15,8 @@ public class Dimension {
     private final boolean isAuto;
 
     /**
-     * Constructor for absolute dimension (pixels).
+     * Creates a new Dimension instance and initializes the internal state required for safe use by callers.
+     * @param absoluteValue the absolute pixel value for this dimension
      */
     private Dimension(int absoluteValue) {
         this.absoluteValue = absoluteValue;
@@ -25,7 +26,8 @@ public class Dimension {
     }
 
     /**
-     * Constructor for percentage dimension.
+     * Creates a new Dimension instance and initializes the internal state required for safe use by callers.
+     * @param percentageValue the percentage value used to resolve against a parent size
      */
     private Dimension(float percentageValue) {
         this.absoluteValue = 0;
@@ -35,7 +37,8 @@ public class Dimension {
     }
 
     /**
-     * Constructor for auto dimension.
+     * Creates a new Dimension instance and initializes the internal state required for safe use by callers.
+     * @param isAuto true to enable auto; false to disable it
      */
     private Dimension(boolean isAuto) {
         this.absoluteValue = 0;
@@ -45,15 +48,9 @@ public class Dimension {
     }
 
     /**
-     * Parse a dimension from various input formats. Accepts:
-     * - Integer: 100
-     * - String percentage: "50%", "50.5%"
-     * - String integer: "100"
-     * - String auto: "auto"
-     *
-     * @param value The value to parse (int, float, or String)
-     * @return A new Dimension object
-     * @throws IllegalArgumentException if the format is invalid
+     * Parses the provided input value into the internal type expected by this API.
+     * @param value the value to assign, parse, or otherwise process
+     * @return the parsed value produced from the provided input
      */
     public static Dimension parse(Object value) {
         if (value == null) {
@@ -93,13 +90,9 @@ public class Dimension {
     }
 
     /**
-     * Get the computed pixel value given a parent dimension.
-     * If this dimension is absolute, returns the absolute value.
-     * If this dimension is percentage, returns (percentage / 100) * parentValue.
-     * If this dimension is auto, returns 0 (must be computed based on content).
-     *
-     * @param parentValue The parent dimension in pixels (used for percentage calculation)
-     * @return The computed pixel value
+     * Resolves and returns a computed value from runtime context.
+     * @param parentValue the parent dimension in pixels used for percentage resolution
+     * @return the computed result produced by this operation
      */
     public int resolve(int parentValue) {
         if (isAuto) {
@@ -113,33 +106,41 @@ public class Dimension {
     }
 
     /**
-     * Check if this dimension is a percentage value.
+     * Checks whether percentage is currently enabled or satisfied.
+     * @return true if the requested condition is met; otherwise, false
      */
     public boolean isPercentage() {
         return isPercentage;
     }
 
     /**
-     * Check if this dimension is auto.
+     * Checks whether auto is currently enabled or satisfied.
+     * @return true if the requested condition is met; otherwise, false
      */
     public boolean isAuto() {
         return isAuto;
     }
 
     /**
-     * Get the percentage value (only valid if isPercentage() is true).
+     * Returns the current percentage value stored on this instance.
+     * @return the current percentage value value
      */
     public float getPercentageValue() {
         return percentageValue;
     }
 
     /**
-     * Get the absolute value (only valid if isPercentage() is false).
+     * Returns the current absolute value stored on this instance.
+     * @return the current absolute value value
      */
     public int getAbsoluteValue() {
         return absoluteValue;
     }
 
+    /**
+     * Builds a readable representation of the current object state for logging and debugging.
+     * @return a readable string describing the current object state
+     */
     @Override
     public String toString() {
         if (isAuto) {

@@ -18,6 +18,14 @@ public class TextInputElement extends InputElement {
     protected int maxLength;
     protected int cursorPosition;
 
+    /**
+     * Creates a new TextInputElement instance and initializes the internal state required for safe use by callers.
+     * @param x the horizontal coordinate in pixels
+     * @param y the vertical coordinate in pixels
+     * @param width the width in pixels for the target region
+     * @param height the height in pixels for the target region
+     * @param font the font renderer used to measure and draw text
+     */
     public TextInputElement(int x, int y, int width, int height, Font font) {
         super(x, y, width, height, font);
         this.value = new StringBuilder();
@@ -26,6 +34,14 @@ public class TextInputElement extends InputElement {
         this.cursorPosition = 0;
     }
 
+    /**
+     * Creates a new TextInputElement instance and initializes the internal state required for safe use by callers.
+     * @param x the horizontal coordinate in pixels
+     * @param y the vertical coordinate in pixels
+     * @param width the width in pixels for the target region
+     * @param height the height in pixels for the target region
+     * @param font the font renderer used to measure and draw text
+     */
     public TextInputElement(Dimension x, Dimension y, Dimension width, Dimension height, Font font) {
         super(x, y, width, height, font);
         this.value = new StringBuilder();
@@ -35,10 +51,13 @@ public class TextInputElement extends InputElement {
     }
 
     /**
-     * Create a TextInputElement from an XML element. Expected XML attributes: x, y, width, height, placeholder (optional), maxLength (optional)
+     * Creates and returns an instance from the provided xml source data.
+     * @param xmlElement the XML element that provides source attributes and child nodes
+     * @param font the font renderer used to measure and draw text
+     * @return the computed result produced by this operation
      */
     public static TextInputElement fromXml(Element xmlElement, Font font) {
-        // Parse dimensions using DimensionParser to support percentages
+        
         Dimension[] dims = DimensionParser.parseAllDimensionsFromXml(xmlElement, 0, 0, 100, 20);
         Dimension x = dims[0];
         Dimension y = dims[1];
@@ -57,44 +76,49 @@ public class TextInputElement extends InputElement {
             try {
                 input.maxLength = Integer.parseInt(maxLengthStr);
             } catch (NumberFormatException e) {
-                // Use default
+                
             }
         }
 
         return input;
     }
 
+    /**
+     * Updates the placeholder setting used by this instance in subsequent operations.
+     * @param placeholder the string value representing placeholder
+     */
     public void setPlaceholder(String placeholder) {
         this.placeholder = placeholder;
     }
 
     /**
-     * Gets the placeholder text for the input field.
-     *
-     * @return the placeholder text
+     * Returns the current placeholder stored on this instance.
+     * @return the current placeholder value
      */
     public String getPlaceholder() {
         return placeholder;
     }
 
     /**
-     * Sets the maximum number of characters for the input field.
-     *
-     * @param maxLength the maximum length
+     * Updates the max length setting used by this instance in subsequent operations.
+     * @param maxLength the numeric max length value used during computation
      */
     public void setMaxLength(int maxLength) {
         this.maxLength = maxLength;
     }
 
+    /**
+     * Returns the current value stored on this instance.
+     * @return the current value value
+     */
     @Override
     public String getValue() {
         return value.toString();
     }
 
     /**
-     * Sets the value of the input field.
-     *
-     * @param value the value to set
+     * Updates the value setting used by this instance in subsequent operations.
+     * @param value the value to assign, parse, or otherwise process
      */
     @Override
     public void setValue(String value) {
@@ -103,10 +127,9 @@ public class TextInputElement extends InputElement {
     }
 
     /**
-     * Handles keyboard events for the input field.
-     *
-     * @param event the keyboard event
-     * @return true if the event was handled
+     * Handles a lifecycle or input callback and performs associated state updates.
+     * @param event the event payload containing input metadata and state
+     * @return true if the requested condition is met; otherwise, false
      */
     @Override
     public boolean onKeyboardEvent(KeyboardEvent event) {
@@ -144,9 +167,8 @@ public class TextInputElement extends InputElement {
     }
 
     /**
-     * Adds a character to the input field.
-     *
-     * @param ch the character to add
+     * Adds the provided value to this object and updates dependent state.
+     * @param ch the character to append or process for input state
      */
     public void addCharacter(char ch) {
         if (focused && value.length() < maxLength && isPrintableChar(ch)) {
@@ -155,13 +177,25 @@ public class TextInputElement extends InputElement {
         }
     }
 
+    /**
+     * Checks whether printable char is currently enabled or satisfied.
+     * @param ch the character to append or process for input state
+     * @return true if the requested condition is met; otherwise, false
+     */
     private boolean isPrintableChar(char ch) {
         return ch >= 32 && ch < 127;
     }
 
+    /**
+     * Renders this component using the current layout and rendering context.
+     * @param graphics the rendering context used to issue draw commands
+     * @param mouseX the mouse X position in screen coordinates
+     * @param mouseY the mouse Y position in screen coordinates
+     * @param partialTick the interpolation value for smooth frame rendering
+     */
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        // Draw background
+        
         int x = this.getX();
         int y = this.getY();
         int width = this.getWidth();
@@ -173,7 +207,7 @@ public class TextInputElement extends InputElement {
         }
         graphics.fill(x, y, x + width, y + height, bgColor);
 
-        // Draw border
+        
         if (renderStyle.hasBorderColor()) {
             int borderWeight = renderStyle.getBorderWeight();
             int borderColor = renderStyle.getBorderColor();
@@ -186,7 +220,7 @@ public class TextInputElement extends InputElement {
             }
         }
 
-        // Draw text
+        
         String displayText = value.isEmpty() ? placeholder : value.toString();
         int textColor = value.isEmpty() ? 0xFF888888 : textStyle.getColor();
         graphics.pose().pushPose();
@@ -196,7 +230,7 @@ public class TextInputElement extends InputElement {
             graphics.pose().popPose();
         }
 
-        // Draw cursor if focused
+        
         if (focused) {
             int cursorX = x + 4 + font.width(value.substring(0, Math.min(cursorPosition, value.length())));
             graphics.fill(cursorX, y + 2, cursorX + 1, y + height - 2, 0xFFFFFFFF);

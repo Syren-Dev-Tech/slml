@@ -23,15 +23,41 @@ public class ButtonElement extends LabelElement {
     private boolean active = true;
     private boolean vanilla = false;
 
+    /**
+     * Creates a new ButtonElement instance and initializes the internal state required for safe use by callers.
+     * @param role the string value representing role
+     * @param x the horizontal coordinate in pixels
+     * @param y the vertical coordinate in pixels
+     * @param width the width in pixels for the target region
+     * @param height the height in pixels for the target region
+     * @param label the string value representing label
+     * @param font the font renderer used to measure and draw text
+     */
     public ButtonElement(String role, int x, int y, int width, int height, String label, Font font) {
         this(role, Dimension.parse(x), Dimension.parse(y), Dimension.parse(width), Dimension.parse(height), label, font);
     }
 
+    /**
+     * Creates a new ButtonElement instance and initializes the internal state required for safe use by callers.
+     * @param role the string value representing role
+     * @param x the horizontal coordinate in pixels
+     * @param y the vertical coordinate in pixels
+     * @param width the width in pixels for the target region
+     * @param height the height in pixels for the target region
+     * @param label the string value representing label
+     * @param font the font renderer used to measure and draw text
+     */
     public ButtonElement(String role, Dimension x, Dimension y, Dimension width, Dimension height, String label, Font font) {
         super(x, y, width, height, label, font);
         this.role = role;
     }
 
+    /**
+     * Creates and returns an instance from the provided xml source data.
+     * @param xmlElement the XML element that provides source attributes and child nodes
+     * @param font the font renderer used to measure and draw text
+     * @return the computed result produced by this operation
+     */
     public static ButtonElement fromXml(Element xmlElement, Font font) {
         Dimension x = DimensionParser.parseDimensionFromXml(xmlElement, "x", 0);
         Dimension y = DimensionParser.parseDimensionFromXml(xmlElement, "y", 0);
@@ -57,16 +83,31 @@ public class ButtonElement extends LabelElement {
         return button;
     }
 
+    /**
+     * Computes and returns the preferred width operation for this instance.
+     * @return the computed result produced by this operation
+     */
     @Override
     protected int preferredWidth() {
         return Math.max(100, labelStyle.width(font, label) + Math.max(16, getPadding().getHorizontal()));
     }
 
+    /**
+     * Computes and returns the minimum height operation for this instance.
+     * @return the computed result produced by this operation
+     */
     @Override
     protected int minimumHeight() {
         return vanilla ? 20 : 0;
     }
 
+    /**
+     * Renders this component using the current layout and rendering context.
+     * @param graphics the rendering context used to issue draw commands
+     * @param mouseX the mouse X position in screen coordinates
+     * @param mouseY the mouse Y position in screen coordinates
+     * @param partialTick the interpolation value for smooth frame rendering
+     */
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         hovered = mouseX >= getX() && mouseX < getX() + getWidth() && mouseY >= getY() && mouseY < getY() + getHeight();
@@ -91,20 +132,37 @@ public class ButtonElement extends LabelElement {
         );
     }
 
+    /**
+     * Returns the current label stored on this instance.
+     * @return the current label value
+     */
     public String getLabel() {
         return label;
     }
 
+    /**
+     * Updates the label setting used by this instance in subsequent operations.
+     * @param label the string value representing label
+     */
     public void setLabel(String label) {
         this.label = label;
         updateComputedDimensions();
         markLayoutDirty();
     }
 
+    /**
+     * Updates the on click callback setting used by this instance in subsequent operations.
+     * @param callback the callback to invoke when the associated lifecycle event occurs
+     */
     public void setOnClickCallback(Runnable callback) {
         this.onClickCallback = callback;
     }
 
+    /**
+     * Handles a lifecycle or input callback and performs associated state updates.
+     * @param event the event payload containing input metadata and state
+     * @return true if the requested condition is met; otherwise, false
+     */
     @Override
     public boolean onMouseEvent(MouseEvent event) {
         String buttonId = getId() != null ? getId() : "(unnamed)";
@@ -146,10 +204,18 @@ public class ButtonElement extends LabelElement {
         return true;
     }
 
+    /**
+     * Checks whether active is currently enabled or satisfied.
+     * @return true if the requested condition is met; otherwise, false
+     */
     public boolean isActive() {
         return active;
     }
 
+    /**
+     * Updates the active setting used by this instance in subsequent operations.
+     * @param active true to enable active; false to disable it
+     */
     public void setActive(boolean active) {
         this.active = active;
     }

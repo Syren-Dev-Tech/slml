@@ -13,10 +13,9 @@ public final class ProgressElement extends BaseUIElement {
     private double fraction;
 
     /**
-     * Creates a progress element from XML attributes.
-     *
-     * @param xml source XML element
-     * @param solid true to render as a solid shape, false to render as a progress bar
+     * Creates a new ProgressElement instance and initializes the internal state required for safe use by callers.
+     * @param xml the XML value containing source values to parse
+     * @param solid true to enable solid; false to disable it
      */
     public ProgressElement(Element xml, boolean solid) {
         super(
@@ -31,6 +30,13 @@ public final class ProgressElement extends BaseUIElement {
         }
     }
 
+    /**
+     * Computes and returns the number operation for this instance.
+     * @param xml the XML value containing source values to parse
+     * @param key the key used to look up or store associated values
+     * @param fallback the numeric fallback value used during computation
+     * @return the computed result produced by this operation
+     */
     private static double number(Element xml, String key, double fallback) {
         try {
             return Double.parseDouble(xml.getAttribute(key));
@@ -40,22 +46,29 @@ public final class ProgressElement extends BaseUIElement {
     }
 
     /**
-     * Sets current progress.
-     *
-     * @param value current value
-     * @param max maximum value
+     * Updates the progress setting used by this instance in subsequent operations.
+     * @param value the value to assign, parse, or otherwise process
+     * @param max the numeric max value used during computation
      */
     public void setProgress(double value, double max) {
         fraction = max > 0 && Double.isFinite(value) ? Math.clamp(value / max, 0, 1) : 0;
     }
 
     /**
-     * @return normalized progress fraction in [0, 1]
+     * Returns the current fraction stored on this instance.
+     * @return the current fraction value
      */
     public double getFraction() {
         return fraction;
     }
 
+    /**
+     * Renders this component using the current layout and rendering context.
+     * @param g the g input used by this operation
+     * @param mouseX the mouse X position in screen coordinates
+     * @param mouseY the mouse Y position in screen coordinates
+     * @param partialTick the interpolation value for smooth frame rendering
+     */
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         var style = getRenderStyle();

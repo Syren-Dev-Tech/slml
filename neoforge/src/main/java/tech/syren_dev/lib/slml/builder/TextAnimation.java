@@ -12,6 +12,14 @@ final class TextAnimation {
 
     private record Track(String effect, double duration, double delay, double dx, double dy) {
     }
+    /**
+     * Computes and returns the frame operation for this instance.
+     * @param text the string value representing text
+     * @param color the numeric color value used during computation
+     * @param x the horizontal coordinate in pixels
+     * @param y the vertical coordinate in pixels
+     * @return the computed result produced by this operation
+     */
     record Frame(String text, int color, int x, int y) {
     }
 
@@ -21,6 +29,10 @@ final class TextAnimation {
     private Pattern revealUnit;
     private int[] boundaries;
 
+    /**
+     * Creates a new TextAnimation instance and initializes the internal state required for safe use by callers.
+     * @param source the string value representing source
+     */
     TextAnimation(String source) {
         for (String spec : source.split(",")) {
             String[] parts = spec.trim().toLowerCase(Locale.ROOT).split("\\s+");
@@ -49,11 +61,16 @@ final class TextAnimation {
                     tracks.add(new Track(parts[0], duration, delay, distance * Math.cos(Math.toRadians(angle)), distance * Math.sin(Math.toRadians(angle))));
                 }
             } catch (NumberFormatException ignored) {
-                // A malformed track should not hide the label or suppress other tracks.
+                
             }
         }
     }
 
+    /**
+     * Computes and returns the milliseconds operation for this instance.
+     * @param value the value to assign, parse, or otherwise process
+     * @return the computed result produced by this operation
+     */
     private static double milliseconds(String value) {
         if (value.endsWith("ms"))
             return Double.parseDouble(value.substring(0, value.length() - 2));
@@ -62,6 +79,13 @@ final class TextAnimation {
         return Double.parseDouble(value);
     }
 
+    /**
+     * Computes and returns the sample operation for this instance.
+     * @param text the string value representing text
+     * @param color the numeric color value used during computation
+     * @param now the numeric now value used during computation
+     * @return the computed result produced by this operation
+     */
     Frame sample(String text, int color, long now) {
         if (!text.equals(previous)) {
             start = now;

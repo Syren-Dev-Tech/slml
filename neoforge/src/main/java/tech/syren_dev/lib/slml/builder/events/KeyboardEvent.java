@@ -17,12 +17,11 @@ public class KeyboardEvent extends Event {
     public static final int META = 8;
 
     /**
-     * Create a keyboard event.
-     *
-     * @param type The event type (e.g., "keydown", "keyup", "keypress")
-     * @param keyCode The key code (Minecraft GLFW key code)
-     * @param scanCode The scan code (platform-specific key code)
-     * @param modifiers Bit flags for modifier keys (SHIFT, CTRL, ALT, META)
+     * Creates a new KeyboardEvent instance and initializes the internal state required for safe use by callers.
+     * @param type the string value representing type
+     * @param keyCode the numeric key code value used during computation
+     * @param scanCode the numeric scan code value used during computation
+     * @param modifiers the numeric modifiers value used during computation
      */
     public KeyboardEvent(String type, int keyCode, int scanCode, int modifiers) {
         super(type);
@@ -32,54 +31,65 @@ public class KeyboardEvent extends Event {
     }
 
     /**
-     * Get the key code (Minecraft GLFW key code).
+     * Returns the current key code stored on this instance.
+     * @return the current key code value
      */
     public int getKeyCode() {
         return keyCode;
     }
 
     /**
-     * Get the scan code (platform-specific key code).
+     * Returns the current scan code stored on this instance.
+     * @return the current scan code value
      */
     public int getScanCode() {
         return scanCode;
     }
 
     /**
-     * Get the modifier key flags.
+     * Returns the current modifiers stored on this instance.
+     * @return the current modifiers value
      */
     public int getModifiers() {
         return modifiers;
     }
 
     /**
-     * Check if the Shift key is pressed.
+     * Checks whether shift pressed is currently enabled or satisfied.
+     * @return true if the requested condition is met; otherwise, false
      */
     public boolean isShiftPressed() {
         return (modifiers & SHIFT) != 0;
     }
 
     /**
-     * Check if the Ctrl/Control key is pressed.
+     * Checks whether ctrl pressed is currently enabled or satisfied.
+     * @return true if the requested condition is met; otherwise, false
      */
     public boolean isCtrlPressed() {
         return (modifiers & CTRL) != 0;
     }
 
     /**
-     * Check if the Alt key is pressed.
+     * Checks whether alt pressed is currently enabled or satisfied.
+     * @return true if the requested condition is met; otherwise, false
      */
     public boolean isAltPressed() {
         return (modifiers & ALT) != 0;
     }
 
     /**
-     * Check if the Meta/Command key is pressed.
+     * Checks whether meta pressed is currently enabled or satisfied.
+     * @return true if the requested condition is met; otherwise, false
      */
     public boolean isMetaPressed() {
         return (modifiers & META) != 0;
     }
 
+    /**
+     * Builds a readable representation of the current object state for logging and debugging.
+     * @return a readable string describing the current object state
+     */
     @Override
     public String toString() {
         return getClass().getSimpleName() + " { type='" + getType() + "', keyCode=" + keyCode + ", scanCode=" + scanCode + ", modifiers=0x" + Integer.toHexString(modifiers) + " }";

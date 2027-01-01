@@ -17,9 +17,34 @@ import java.io.InputStream;
 import java.util.*;
 
 /**
- * Main UI builder that loads and manages UI layouts.
- * Supports template placeholders and responsive rendering.
- * Layout files are parsed from XML and converted to UI elements.
+ * High-level entry point for building, rendering, and interacting with an SLML UI tree.
+ *
+ * <p>The typical lifecycle is:
+ * <ol>
+ *   <li>Create the builder with a {@link Font} (and optionally an {@link XMLLayoutParser}).</li>
+ *   <li>Load a layout via {@link #loadFromXml(Element, int, int, double)} or a resource-based load method.</li>
+ *   <li>Provide runtime values with {@link #setPlaceholder(String, String)} / {@link #setPlaceholders(Map)}.</li>
+ *   <li>Call {@link #applyPlaceholders()} before the first render (or after placeholder changes).</li>
+ *   <li>Forward render and input events from your screen each frame.</li>
+ * </ol>
+ *
+ * <p>Example:
+ * <pre>{@code
+ * XMLAwareLayoutLoader loader = new XMLAwareLayoutLoader();
+ * loader.setPlaceholder("player_name", player.getName().getString());
+ *
+ * UIBuilder builder = new UIBuilder(font, loader.getXmlParser());
+ * Element root = loader.loadLayoutAsElement(ResourceLocation.fromNamespaceAndPath("modid", "ui/example"));
+ *
+ * if (root != null && builder.loadFromXml(root, width, height, minecraft.getWindow().getGuiScale())) {
+ *     builder.applyPlaceholders();
+ * }
+ *
+ * builder.render(graphics, mouseX, mouseY, partialTick);
+ *
+ * builder.onMouseEvent(new MouseEvent("click", mouseX, mouseY, button));
+ * builder.onScrollEvent(new ScrollEvent(mouseX, mouseY, horizontalScroll, verticalScroll));
+ * }</pre>
  */
 public class UIBuilder {
     private static final Logger LOGGER = LoggerFactory.getLogger("SLML:UIBuilder");
@@ -32,9 +57,12 @@ public class UIBuilder {
     private XMLLayoutParser xmlParser;
 
     /**
-     * Constructs a new UIBuilder.
+     * Creates a builder that can load and render layouts, without a shared XML parser.
      *
-     * @param font The Minecraft Font renderer
+     * <p>Use this constructor when you only need direct XML loading and do not need datasource
+     * mutation through {@link #setDataSource(String, Object)}.
+     *
+     * @param font Minecraft font renderer used for text measurement and draw operations
      */
     public UIBuilder(Font font) {
         this.font = font;
@@ -44,10 +72,13 @@ public class UIBuilder {
     }
 
     /**
-     * Constructs a new UIBuilder with an XMLLayoutParser for datasource management.
+     * Creates a builder backed by a shared {@link XMLLayoutParser} instance.
      *
-     * @param font       The Minecraft Font renderer
-     * @param xmlParser  The XMLLayoutParser instance for datasource operations
+     * <p>This enables runtime datasource updates through {@link #setDataSource(String, Object)}
+     * and allows parser-level placeholder/datasource behavior to be reused across screens.
+     *
+     * @param font Minecraft font renderer used for text measurement and draw operations
+     * @param xmlParser parser instance used for datasource and layout-related runtime state
      */
     public UIBuilder(Font font, XMLLayoutParser xmlParser) {
         this.font = font;
@@ -57,22 +88,28 @@ public class UIBuilder {
     }
 
     /**
-     * Sets the XMLLayoutParser for datasource operations.
+     * Replaces the parser used for datasource operations.
      *
-     * @param xmlParser The XMLLayoutParser instance
+     * <p>This is primarily needed when the builder is created without a parser and you later
+     * want to call datasource APIs such as {@link #setDataSource(String, Object)}.
+     *
+     * @param xmlParser parser to use for datasource reads/writes
      */
     public void setXMLLayoutParser(XMLLayoutParser xmlParser) {
         this.xmlParser = xmlParser;
     }
 
     /**
-     * Load a UI definition from a data pack JSON file. Supports both packaged resources and data pack overrides.
+     * Loads a layout from packaged resources/data packs and initializes the UI tree.
      *
-     * @param resourceLocation The resource location of the JSON file
-     * @param screenWidth      The screen width
-     * @param screenHeight     The screen height
-     * @param guiScale         The GUI scale
-     * @return true if loaded successfully
+     * <p>The method resolves {@code data/<namespace>/<path>.xml}, parses it, creates the root
+     * container, applies layout sizing rules, registers element IDs, and validates bounds.
+     *
+     * @param resourceLocation namespaced path to the layout (without {@code .xml} extension)
+     * @param screenWidth current screen width in pixels
+     * @param screenHeight current screen height in pixels
+     * @param guiScale active GUI scale at load time
+     * @return {@code true} when layout parsing and tree initialization succeed
      */
     public boolean loadFromDatapack(ResourceLocation resourceLocation, int screenWidth, int screenHeight, double guiScale) {
         try {
@@ -90,6 +127,18 @@ public class UIBuilder {
         }
     }
 
+    /**
+     * Attempts to resolve and parse a layout XML file from the classpath.
+     *
+     * <p>If found, the parsed element is passed to {@link #loadFromXml(Element, int, int, double)}.
+     *
+     * @param loader class loader used to read packaged resources
+     * @param resourceLocation namespaced path to the layout resource
+     * @param screenWidth current screen width in pixels
+     * @param screenHeight current screen height in pixels
+     * @param guiScale active GUI scale at load time
+     * @return {@code true} when a classpath layout is found and initialized successfully
+     */
     private boolean loadFromClasspathResources(ClassLoader loader, ResourceLocation resourceLocation, int screenWidth, int screenHeight, double guiScale) {
         try {
             String xmlResourcePath = String.format("data/%s/%s.xml", resourceLocation.getNamespace(), resourceLocation.getPath());
@@ -110,20 +159,22 @@ public class UIBuilder {
                 }
             }
         } catch (Exception e) {
-            // Failed to load from classpath resources
+            
         }
         return false;
     }
 
     /**
-     * Load a UI definition from a data pack JSON file via ResourceManager. This allows data packs to override or provide UI layouts.
+     * Loads a layout using resource-manager semantics.
      *
-     * @param resourceManager  The Minecraft ResourceManager
-     * @param resourceLocation The resource location of the JSON file
-     * @param screenWidth      The screen width
-     * @param screenHeight     The screen height
-     * @param guiScale         The GUI scale
-     * @return true if loaded successfully
+     * <p>Current implementation delegates to {@link #loadFromDatapack(ResourceLocation, int, int, double)}.
+     *
+     * @param resourceManager currently unused resource manager hook for future integration
+     * @param resourceLocation namespaced path to the layout
+     * @param screenWidth current screen width in pixels
+     * @param screenHeight current screen height in pixels
+     * @param guiScale active GUI scale at load time
+     * @return {@code true} when the layout loads successfully
      */
     public boolean loadFromResourceManager(Object resourceManager, ResourceLocation resourceLocation, int screenWidth, int screenHeight, double guiScale) {
         try {
@@ -135,13 +186,22 @@ public class UIBuilder {
     }
 
     /**
-     * Load UI from a parsed XML Element (XML-first design). This is the new primary method for loading UI layouts.
+     * Builds the runtime UI tree from a parsed XML root element.
      *
-     * @param rootElement  The root XML element
-     * @param screenWidth  The screen width
-     * @param screenHeight The screen height
-     * @param guiScale     The GUI scale
-     * @return true if loaded successfully
+     * <p>Work performed in order:
+     * <ol>
+     *   <li>Reset element lookup state and create a fresh {@link UIContext}.</li>
+     *   <li>Create the root container from XML (using parser-aware mode when available).</li>
+     *   <li>Normalize root dimensions to screen bounds and run flex layout resolution.</li>
+     *   <li>Register all reachable elements by ID for fast lookup.</li>
+     *   <li>Run debug bound validation.</li>
+     * </ol>
+     *
+     * @param rootElement parsed root XML element (already style-expanded if needed)
+     * @param screenWidth current screen width in pixels
+     * @param screenHeight current screen height in pixels
+     * @param guiScale active GUI scale used to populate context metadata
+     * @return {@code true} if the UI tree is fully initialized and ready to render
      */
     public boolean loadFromXml(Element rootElement, int screenWidth, int screenHeight, double guiScale) {
         try {
@@ -184,9 +244,9 @@ public class UIBuilder {
     }
 
     /**
-     * Register all elements in the tree for lookup.
+     * Walks the UI tree and records elements by ID for fast lookup.
      *
-     * @param element The element to register.
+     * @param element current tree node being visited
      */
     private void registerElements(UIElement element) {
         if (element != null && element.getId() != null) {
@@ -204,21 +264,31 @@ public class UIBuilder {
     }
 
     /**
-     * Set a placeholder value that will be used in template strings.
+     * Sets or replaces a single placeholder value in the active UI context.
      *
-     * @param key   The placeholder key.
-     * @param value The value to substitute.
+     * @param key placeholder key used in template tokens (without braces)
+     * @param value replacement text for the placeholder token
      */
     public void setPlaceholder(String key, String value) {
+        setPlaceholderValue(key, value);
+    }
+
+    /**
+     * Sets or replaces a single placeholder value in the active UI context.
+     *
+     * @param key placeholder key used in template tokens (without braces)
+     * @param value replacement value (string, number, boolean, JSON-like structure, or list)
+     */
+    public void setPlaceholderValue(String key, Object value) {
         if (context != null) {
             context.setPlaceholder(key, value);
         }
     }
 
     /**
-     * Set multiple placeholders at once.
+     * Replaces the full placeholder map in the active UI context.
      *
-     * @param placeholders A map of placeholder keys and values.
+     * @param placeholders key/value map used for {@code {{key}}} token replacement
      */
     public void setPlaceholders(Map<String, String> placeholders) {
         if (context != null) {
@@ -227,7 +297,21 @@ public class UIBuilder {
     }
 
     /**
-     * Apply placeholders to text elements with template syntax.
+     * Replaces the full placeholder map in the active UI context.
+     *
+     * @param placeholders key/value map used for {@code {{key}}} token replacement
+     */
+    public void setPlaceholderValues(Map<String, ?> placeholders) {
+        if (context != null) {
+            context.setPlaceholders(placeholders);
+        }
+    }
+
+    /**
+     * Applies current placeholder values to all text nodes in the loaded UI tree.
+     *
+     * <p>Template tokens use the {@code {{key}}} format and are replaced using values in
+     * {@link UIContext#getPlaceholders()}.
      */
     public void applyPlaceholders() {
         if (rootContainer != null && context != null) {
@@ -235,13 +319,15 @@ public class UIBuilder {
         }
     }
 
+    /**
+     * Recursively applies placeholder replacement to the given subtree.
+     *
+     * @param element subtree root to process
+     */
     private void applyPlaceholdersToElement(UIElement element) {
         if (element instanceof TextElement text) {
-            String currentText = text.getText();
-            for (java.util.Map.Entry<String, String> entry : context.getPlaceholders().entrySet()) {
-                currentText = currentText.replace("{{" + entry.getKey() + "}}", entry.getValue());
-            }
-            text.setText(currentText);
+            String renderedText = PlaceholderEngine.render(text.getText(), context.getPlaceholders());
+            text.setText(renderedText);
         } else if (element instanceof ContainerBase container) {
             for (UIElement child : container.getChildren()) {
                 applyPlaceholdersToElement(child);
@@ -250,10 +336,10 @@ public class UIBuilder {
     }
 
     /**
-     * Find an element by ID in the UI tree.
+     * Finds a previously registered UI element by its ID.
      *
-     * @param id The element ID.
-     * @return The element, or null if not found.
+     * @param id element ID from XML
+     * @return matching element, or {@code null} if ID is blank or not present
      */
     public UIElement getElementById(String id) {
         if (id == null || id.isEmpty()) {
@@ -263,11 +349,11 @@ public class UIBuilder {
     }
 
     /**
-     * Get all elements of a specific type.
+     * Returns all registered elements assignable to the requested type.
      *
-     * @param c The class of the elements to find.
-     * @param <T> The type of elements.
-     * @return A list of elements of type T.
+     * @param c target element class
+     * @param <T> concrete UI element type requested
+     * @return list of matching elements (possibly empty)
      */
     @SuppressWarnings("unchecked")
     public <T extends UIElement> List<T> getElementsByType(Class<T> c) {
@@ -283,12 +369,12 @@ public class UIBuilder {
     }
 
     /**
-     * Render the entire UI.
+     * Renders the loaded UI tree.
      *
-     * @param graphics The Minecraft GuiGraphics instance.
-     * @param mouseX   The mouse X coordinate.
-     * @param mouseY   The mouse Y coordinate.
-     * @param partialTick The partial tick.
+     * @param graphics draw context supplied by Minecraft for the current frame
+     * @param mouseX mouse X position in screen coordinates
+     * @param mouseY mouse Y position in screen coordinates
+     * @param partialTick frame interpolation value
      */
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         if (rootContainer != null) {
@@ -297,10 +383,10 @@ public class UIBuilder {
     }
 
     /**
-     * Handle mouse events using the event-based API.
+     * Dispatches a mouse event into the root UI event target.
      *
-     * @param event The mouse event.
-     * @return true if the event was consumed.
+     * @param event normalized mouse event containing pointer coordinates and button state
+     * @return {@code true} when the event is consumed by any element in the tree
      */
     public boolean onMouseEvent(MouseEvent event) {
         if (rootContainer != null && rootContainer instanceof UIEventTarget target) {
@@ -310,10 +396,10 @@ public class UIBuilder {
     }
 
     /**
-     * Handle scroll events using the event-based API.
+     * Dispatches a scroll event into the root UI event target.
      *
-     * @param event The scroll event.
-     * @return true if the event was consumed.
+     * @param event normalized wheel/scroll event containing deltas and cursor position
+     * @return {@code true} when the event is consumed by any element in the tree
      */
     public boolean onScrollEvent(ScrollEvent event) {
         if (rootContainer != null && rootContainer instanceof UIEventTarget target) {
@@ -324,10 +410,10 @@ public class UIBuilder {
     }
 
     /**
-     * Handle keyboard events using the event-based API.
+     * Dispatches a keyboard event into the root UI event target.
      *
-     * @param event The keyboard event.
-     * @return true if the event was consumed.
+     * @param event normalized key event including key code, scan code, and modifiers
+     * @return {@code true} when the event is consumed by any element in the tree
      */
     public boolean onKeyboardEvent(KeyboardEvent event) {
         if (rootContainer != null && rootContainer instanceof UIEventTarget target) {
@@ -338,9 +424,11 @@ public class UIBuilder {
     }
 
     /**
-     * Handle character input for text fields.
+     * Forwards typed character input to text-input elements.
      *
-     * @param ch The character typed.
+     * <p>This is separate from key events and is intended for printable character entry.
+     *
+     * @param ch typed character
      */
     public void charTyped(char ch) {
         if (rootContainer != null) {
@@ -348,6 +436,12 @@ public class UIBuilder {
         }
     }
 
+    /**
+     * Recursively forwards a typed character into eligible text inputs.
+     *
+     * @param element current node being visited
+     * @param ch typed character
+     */
     private void charTypedInElement(UIElement element, char ch) {
         if (element instanceof TextInputElement input) {
             input.addCharacter(ch);
@@ -359,11 +453,11 @@ public class UIBuilder {
     }
 
     /**
-     * Update screen dimensions on window resize.
+     * Updates context and root sizing after a resize event.
      *
-     * @param screenWidth  The new screen width.
-     * @param screenHeight The new screen height.
-     * @param guiScale     The new GUI scale.
+     * @param screenWidth updated screen width in pixels
+     * @param screenHeight updated screen height in pixels
+     * @param guiScale updated GUI scale factor
      */
     public void updateScreenDimensions(int screenWidth, int screenHeight, double guiScale) {
         if (context != null) {
@@ -378,51 +472,59 @@ public class UIBuilder {
     }
 
     /**
-     * @return The root container.
+     * Returns the root container of the currently loaded UI tree.
+     *
+     * @return root container, or {@code null} when no layout is loaded
      */
     public ContainerBase getRootContainer() {
         return rootContainer;
     }
 
     /**
-     * @return The UI context.
+     * Returns the active rendering/context metadata for this builder.
+     *
+     * @return current UI context, or {@code null} before loading a layout
      */
     public UIContext getContext() {
         return context;
     }
 
     /**
-     * @return The debugger for this builder.
+     * Returns the debugger utility associated with this builder instance.
+     *
+     * @return debugger helper used for validation and diagnostics
      */
     public UIDebugger getDebugger() {
         return debugger;
     }
 
     /**
-     * Set data for a datasource. Alias for setDataSource.
+     * Convenience alias for {@link #setDataSource(String, Object)}.
      *
-     * @param datasourceId The id of the datasource.
-     * @param data         The JSON array data.
+     * @param datasourceId datasource ID declared in XML
+     * @param data datasource payload
      */
     public void updateDataSource(String datasourceId, Object data) {
         setDataSource(datasourceId, data);
     }
 
     /**
-     * Set data for a datasource. Alias for setDataSource for compatibility.
+     * Convenience alias for {@link #setDataSource(String, Object)}.
      *
-     * @param datasourceId The id of the datasource.
-     * @param data         The JSON array data.
+     * @param datasourceId datasource ID declared in XML
+     * @param data datasource payload
      */
     public void setData(String datasourceId, Object data) {
         setDataSource(datasourceId, data);
     }
 
     /**
-     * Set data for a datasource.
+     * Replaces a datasource payload on the bound XML parser.
      *
-     * @param datasourceId The id of the datasource.
-     * @param data         The JSON array data.
+     * <p>The payload must be a {@code JsonArray}; invalid input is rejected with a log error.
+     *
+     * @param datasourceId datasource ID declared in layout XML
+     * @param data datasource payload; expected type is {@code com.google.gson.JsonArray}
      */
     public void setDataSource(String datasourceId, Object data) {
         if (xmlParser == null) {
@@ -440,10 +542,10 @@ public class UIBuilder {
     }
 
     /**
-     * Get a datasource by id. Returns the JSON array associated with the datasource.
+     * Returns the currently cached datasource for the given ID.
      *
-     * @param datasourceId The id of the datasource.
-     * @return The JsonArray, or null if not found.
+     * @param datasourceId datasource ID declared in layout XML
+     * @return datasource array for the ID, or {@code null} if parser/ID is unavailable
      */
     public com.google.gson.JsonArray getDatasource(String datasourceId) {
         if (xmlParser == null) {

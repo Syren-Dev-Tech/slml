@@ -17,12 +17,11 @@ public class ScrollEvent extends Event {
     public static final int DIRECTION_DOWN = 1;
 
     /**
-     * Create a scroll event.
-     *
-     * @param clientX The X coordinate of the mouse cursor
-     * @param clientY The Y coordinate of the mouse cursor
-     * @param deltaX The horizontal scroll amount (positive = right, negative = left)
-     * @param deltaY The vertical scroll amount (positive = down, negative = up)
+     * Creates a new ScrollEvent instance and initializes the internal state required for safe use by callers.
+     * @param clientX the numeric client x value used during computation
+     * @param clientY the numeric client y value used during computation
+     * @param deltaX the numeric delta x value used during computation
+     * @param deltaY the numeric delta y value used during computation
      */
     public ScrollEvent(double clientX, double clientY, double deltaX, double deltaY) {
         super("wheel");
@@ -34,68 +33,81 @@ public class ScrollEvent extends Event {
     }
 
     /**
-     * Get the X coordinate of the mouse cursor (client coordinates).
+     * Returns the current client x stored on this instance.
+     * @return the current client x value
      */
     public double getClientX() {
         return clientX;
     }
 
     /**
-     * Get the Y coordinate of the mouse cursor (client coordinates).
+     * Returns the current client y stored on this instance.
+     * @return the current client y value
      */
     public double getClientY() {
         return clientY;
     }
 
     /**
-     * Get the horizontal scroll delta.
+     * Returns the current delta x stored on this instance.
+     * @return the current delta x value
      */
     public double getDeltaX() {
         return deltaX;
     }
 
     /**
-     * Get the vertical scroll delta.
+     * Returns the current delta y stored on this instance.
+     * @return the current delta y value
      */
     public double getDeltaY() {
         return deltaY;
     }
 
     /**
-     * Get the Z-axis scroll delta (for 3D scrolling, usually 0).
+     * Returns the current delta z stored on this instance.
+     * @return the current delta z value
      */
     public double getDeltaZ() {
         return deltaZ;
     }
 
     /**
-     * Check if scrolling up (negative deltaY).
+     * Checks whether scrolling up is currently enabled or satisfied.
+     * @return true if the requested condition is met; otherwise, false
      */
     public boolean isScrollingUp() {
         return deltaY < 0;
     }
 
     /**
-     * Check if scrolling down (positive deltaY).
+     * Checks whether scrolling down is currently enabled or satisfied.
+     * @return true if the requested condition is met; otherwise, false
      */
     public boolean isScrollingDown() {
         return deltaY > 0;
     }
 
     /**
-     * Check if scrolling left (negative deltaX).
+     * Checks whether scrolling left is currently enabled or satisfied.
+     * @return true if the requested condition is met; otherwise, false
      */
     public boolean isScrollingLeft() {
         return deltaX < 0;
     }
 
     /**
-     * Check if scrolling right (positive deltaX).
+     * Checks whether scrolling right is currently enabled or satisfied.
+     * @return true if the requested condition is met; otherwise, false
      */
     public boolean isScrollingRight() {
         return deltaX > 0;
     }
 
+    /**
+     * Builds a readable representation of the current object state for logging and debugging.
+     * @return a readable string describing the current object state
+     */
     @Override
     public String toString() {
         return getClass().getSimpleName() + " { type='" + getType() + "', client=(" + clientX + "," + clientY + "), delta=(" + deltaX + "," + deltaY + ") }";

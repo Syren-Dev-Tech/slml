@@ -24,7 +24,11 @@ import java.util.Map;
 import java.util.function.Function;
 
 /**
- * A custom Minecraft screen that uses SLML for layout and rendering. It supports XML layouts, placeholder substitution, and custom event callbacks.
+ * Screen implementation that hosts an SLML layout and forwards Minecraft input/render lifecycle events.
+ *
+ * <p>Callers typically provide placeholders and optional init/close callbacks before opening the
+ * screen. During {@link #init()}, the layout is resolved, converted into a {@link UIBuilder},
+ * placeholder replacement is applied, and event handlers are wired.
  */
 public class CustomScreen extends Screen {
     private static final Logger LOGGER = LoggerFactory.getLogger("SLML:CustomScreen");
@@ -33,7 +37,7 @@ public class CustomScreen extends Screen {
 
     private final ResourceLocation layoutLocation;
     private UIBuilder uiBuilder;
-    private final Map<String, String> placeholders;
+    private final Map<String, Object> placeholders;
     private final Boolean pauseScreen;
 
     private Function<Minecraft, Boolean> doOnClosure;
@@ -41,12 +45,12 @@ public class CustomScreen extends Screen {
     private boolean doDebugging = false;
 
     /**
-     * Creates a new CustomScreen.
+     * Creates a screen bound to a specific SLML layout resource.
      *
-     * @param player The player who owns this screen.
-     * @param namespace The namespace for the layout resource.
-     * @param layout The path to the layout XML file (relative to namespace:ui/).
-     * @param isPauseScreen Whether the screen should pause the game.
+     * @param player player that owns this UI session
+     * @param namespace resource namespace containing the layout
+     * @param layout layout file path relative to {@code ui/} (without extension)
+     * @param isPauseScreen whether opening this screen should pause world simulation
      */
     public CustomScreen(Player player, String namespace, String layout, Boolean isPauseScreen) {
         super(Component.empty());
@@ -58,67 +62,95 @@ public class CustomScreen extends Screen {
     }
 
     /**
-     * Creates a new CustomScreen without pausing the game.
+     * Creates a non-pausing screen bound to a specific SLML layout resource.
      *
-     * @param player The player who owns this screen.
-     * @param namespace The namespace for the layout resource.
-     * @param layout The path to the layout XML file (relative to namespace:ui/).
+     * @param player player that owns this UI session
+     * @param namespace resource namespace containing the layout
+     * @param layout layout file path relative to {@code ui/} (without extension)
      */
     public CustomScreen(Player player, String namespace, String layout) {
         this(player, namespace, layout, false);
     }
 
+    /**
+     * Enables verbose UI debugging overlays and hierarchy diagnostics for this screen.
+     */
     public void enableDebugging() {
         this.doDebugging = true;
     }
 
     /**
-     * Sets a callback to be executed when the screen is closed.
+     * Sets a callback invoked from {@link #onClose()} before the screen is dismissed.
      *
-     * @param callback A function that takes the Minecraft instance and returns true if the closure was handled.
+     * @param callback function receiving the current {@link Minecraft} instance
      */
     public void setOnCloseCallback(Function<Minecraft, Boolean> callback) {
         this.doOnClosure = callback;
     }
 
     /**
-     * Sets a callback to be executed during screen initialization. This is called before the layout is loaded, allowing for dynamic datasource injection.
+     * Sets a callback invoked during initialization after the builder is created.
      *
-     * @param callback A function that takes the UIBuilder and returns true if initialization was successful.
+     * <p>This hook is useful for supplying datasource content or element wiring before first render.
+     *
+     * @param callback function receiving the active {@link UIBuilder}
      */
     public void setOnInitCallback(Function<UIBuilder, Boolean> callback) {
         this.doOnInit = callback;
     }
 
     /**
-     * Defines a placeholder value to be substituted in the layout.
+     * Registers a placeholder token value used during layout text/style replacement.
      *
-     * @param key The placeholder key (e.g., "userName").
-     * @param value The value to substitute (e.g., "John Doe").
+     * @param key placeholder key used in layout templates (without braces)
+     * @param value replacement value injected for the key
      */
     public void definePlaceholder(String key, String value) {
         this.placeholders.put(key, value);
     }
 
     /**
-     * @return The player associated with this screen.
+     * Registers a placeholder token value used during layout text/style replacement.
+     *
+     * @param key placeholder key used in layout templates (without braces)
+     * @param value replacement value injected for the key
+     */
+    public void definePlaceholderValue(String key, Object value) {
+        this.placeholders.put(key, value);
+    }
+
+    /**
+     * Returns the player associated with this screen session.
+     *
+     * @return owning player
      */
     public Player getPlayer() {
         return this.player;
     }
 
     /**
-     * @return The UIBuilder used to render this screen.
+     * Returns the UI builder currently driving this screen.
+     *
+     * @return initialized builder, or {@code null} before {@link #init()} completes
      */
     public UIBuilder getUIBuilder() {
         return this.uiBuilder;
     }
 
+    /**
+     * Checks whether pause screen is currently enabled or satisfied.
+     * @return true if the requested condition is met; otherwise, false
+     */
     @Override
     public boolean isPauseScreen() {
         return this.pauseScreen;
     }
 
+    /**
+     * Initializes the SLML layout, builder, placeholders, and debug/event wiring.
+     *
+     * <p>If layout loading fails, the screen stays open but does not render custom UI content.
+     */
     @Override
     protected void init() {
         super.init();
@@ -126,8 +158,7 @@ public class CustomScreen extends Screen {
         try {
             XMLAwareLayoutLoader xmlLoader = new XMLAwareLayoutLoader();
 
-            Map<String, Object> placeholdersAsObjects = new HashMap<>(placeholders);
-            xmlLoader.setPlaceholders(placeholdersAsObjects);
+            xmlLoader.setPlaceholders(new HashMap<>(placeholders));
 
             org.w3c.dom.Element layoutElement = xmlLoader.loadLayoutAsElement(layoutLocation);
 
@@ -171,6 +202,13 @@ public class CustomScreen extends Screen {
         }
     }
 
+    /**
+     * Renders this component using the current layout and rendering context.
+     * @param guiGraphics the GUI rendering context used to issue draw commands
+     * @param mouseX the mouse X position in screen coordinates
+     * @param mouseY the mouse Y position in screen coordinates
+     * @param partialTick the interpolation value for smooth frame rendering
+     */
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         if (this.uiBuilder == null) {
@@ -182,6 +220,15 @@ public class CustomScreen extends Screen {
         this.uiBuilder.render(guiGraphics, mouseX, mouseY, partialTick);
     }
 
+    /**
+     * Forwards wheel input to the SLML event system, then falls back to default handling.
+     *
+     * @param mouseX mouse X position in screen coordinates
+     * @param mouseY mouse Y position in screen coordinates
+     * @param horizontalScroll horizontal wheel delta
+     * @param verticalScroll vertical wheel delta
+     * @return {@code true} when consumed by SLML or vanilla screen handling
+     */
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double horizontalScroll, double verticalScroll) {
         if (this.uiBuilder != null) {
@@ -194,6 +241,14 @@ public class CustomScreen extends Screen {
         return super.mouseScrolled(mouseX, mouseY, horizontalScroll, verticalScroll);
     }
 
+    /**
+     * Forwards mouse click input to the SLML event system, then falls back to default handling.
+     *
+     * @param mouseX mouse X position in screen coordinates
+     * @param mouseY mouse Y position in screen coordinates
+     * @param button GLFW mouse button index
+     * @return {@code true} when consumed by SLML or vanilla screen handling
+     */
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (uiBuilder != null) {
@@ -207,7 +262,7 @@ public class CustomScreen extends Screen {
     }
 
     /**
-     * Apply placeholder values from the placeholders map to the UI layout. This updates text elements with actual game data.
+     * Applies all registered placeholders to text and style values in the loaded tree.
      */
     private void applyPlaceholders() {
         try {
@@ -223,17 +278,19 @@ public class CustomScreen extends Screen {
         }
     }
 
+    /**
+     * Re-parses a container style string after placeholder substitution.
+     *
+     * @param container container whose render style should be replaced
+     * @param style current render style containing the original style string
+     */
     private void applyPlaceholdersToRenderStyle(ContainerBase container, RenderStyle style) {
         String originalStyle = style.getOriginalStyleString();
         if (originalStyle == null || originalStyle.isEmpty()) {
             return;
         }
 
-        String replacedStyle = originalStyle;
-        for (Map.Entry<String, String> placeholder : placeholders.entrySet()) {
-            String search = "{{" + placeholder.getKey() + "}}";
-            replacedStyle = replacedStyle.replace(search, placeholder.getValue() != null ? placeholder.getValue() : "");
-        }
+        String replacedStyle = PlaceholderEngine.render(originalStyle, placeholders);
 
         if (!replacedStyle.equals(originalStyle)) {
             RenderStyle newStyle = RenderStyle.fromString(replacedStyle);
@@ -241,15 +298,17 @@ public class CustomScreen extends Screen {
         }
     }
 
+    /**
+     * Recursively applies placeholder replacement to each element in the UI tree.
+     *
+     * @param element current tree node being visited
+     */
     private void applyPlaceholdersRecursive(UIElement element) {
         if (element instanceof TextElement text) {
             String originalText = text.getText();
             String newText = originalText;
 
-            for (Map.Entry<String, String> placeholder : placeholders.entrySet()) {
-                String search = "{{" + placeholder.getKey() + "}}";
-                newText = newText.replace(search, placeholder.getValue() != null ? placeholder.getValue() : "");
-            }
+            newText = PlaceholderEngine.render(newText, placeholders);
 
             if (!newText.equals(originalText)) {
                 text.setText(newText);
@@ -258,10 +317,7 @@ public class CustomScreen extends Screen {
             String originalLabel = button.getLabel();
             String newLabel = originalLabel;
 
-            for (Map.Entry<String, String> placeholder : placeholders.entrySet()) {
-                String search = "{{" + placeholder.getKey() + "}}";
-                newLabel = newLabel.replace(search, placeholder.getValue() != null ? placeholder.getValue() : "");
-            }
+            newLabel = PlaceholderEngine.render(newLabel, placeholders);
 
             if (!newLabel.equals(originalLabel)) {
                 button.setLabel(newLabel);
@@ -272,12 +328,8 @@ public class CustomScreen extends Screen {
             String originalItemNbt = itemName.getItemNbt();
             String newItemNbt = originalItemNbt;
 
-            for (Map.Entry<String, String> placeholder : placeholders.entrySet()) {
-                String search = "{{" + placeholder.getKey() + "}}";
-                String replacement = placeholder.getValue() != null ? placeholder.getValue() : "";
-                newItemId = newItemId.replace(search, replacement);
-                newItemNbt = newItemNbt.replace(search, replacement);
-            }
+            newItemId = PlaceholderEngine.render(newItemId, placeholders);
+            newItemNbt = PlaceholderEngine.render(newItemNbt, placeholders);
 
             if (!newItemId.equals(originalItemId)) {
                 itemName.setItemId(newItemId);
@@ -304,6 +356,9 @@ public class CustomScreen extends Screen {
         }
     }
 
+    /**
+     * Updates the up event handlers setting used by this instance in subsequent operations.
+     */
     private void setupEventHandlers() {
         List<ButtonElement> buttons = uiBuilder.getElementsByType(ButtonElement.class);
 
@@ -320,6 +375,9 @@ public class CustomScreen extends Screen {
         }
     }
 
+    /**
+     * Handles a lifecycle or input callback and performs associated state updates.
+     */
     @Override
     public void onClose() {
         LOGGER.trace("Closing screen");

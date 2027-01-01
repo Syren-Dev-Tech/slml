@@ -13,10 +13,19 @@ import org.slf4j.LoggerFactory;
 public class SpacingParser {
     private static final Logger LOGGER = LoggerFactory.getLogger("SLML:SpacingParser");
 
+    /**
+     * Creates a new SpacingParser instance and initializes the internal state required for safe use by callers.
+     */
     private SpacingParser() {
-        /* Utility class */
+        
     }
 
+    /**
+     * Computes and returns the with style spacing operation for this instance.
+     * @param original the original input used by this operation
+     * @param prefix the string value representing prefix
+     * @return the computed result produced by this operation
+     */
     private static Element withStyleSpacing(Element original, String prefix) {
         Element copy = (Element) original.cloneNode(false);
         java.util.Map<String, String> values = new java.util.HashMap<>();
@@ -38,17 +47,19 @@ public class SpacingParser {
     }
 
     /**
-     * Parse padding from XML element. Supports formats: - padding="10" → all sides 10 - padding="10 20" → vertical 10, horizontal 20 - padding="10 20 30 40" → top right bottom left - paddingTop, paddingRight, etc. → individual sides
+     * Parses the provided input value into the internal type expected by this API.
+     * @param xmlElement the XML element that provides source attributes and child nodes
+     * @return the parsed value produced from the provided input
      */
     public static Spacing parsePaddingFromXml(Element xmlElement) {
-        // Check for unified "padding" attribute first
+        
         xmlElement = withStyleSpacing(xmlElement, "padding");
         String paddingStr = xmlElement.getAttribute(Constants.PROP_PADDING);
         if (!paddingStr.isEmpty()) {
             return Spacing.parse(paddingStr);
         }
 
-        // Check for individual padding attributes
+        
         int top = parseIntAttribute(xmlElement, Constants.PROP_PADDING_TOP, 0);
         int right = parseIntAttribute(xmlElement, Constants.PROP_PADDING_RIGHT, 0);
         int bottom = parseIntAttribute(xmlElement, Constants.PROP_PADDING_BOTTOM, 0);
@@ -62,17 +73,19 @@ public class SpacingParser {
     }
 
     /**
-     * Parse margin from XML element. Supports formats: - margin="10" → all sides 10 - margin="10 20" → vertical 10, horizontal 20 - margin="10 20 30 40" → top right bottom left - marginTop, marginRight, etc. → individual sides
+     * Parses the provided input value into the internal type expected by this API.
+     * @param xmlElement the XML element that provides source attributes and child nodes
+     * @return the parsed value produced from the provided input
      */
     public static Spacing parseMarginFromXml(Element xmlElement) {
-        // Check for unified "margin" attribute first
+        
         xmlElement = withStyleSpacing(xmlElement, "margin");
         String marginStr = xmlElement.getAttribute(Constants.PROP_MARGIN);
         if (!marginStr.isEmpty()) {
             return Spacing.parse(marginStr);
         }
 
-        // Check for individual margin attributes
+        
         int top = parseIntAttribute(xmlElement, Constants.PROP_MARGIN_TOP, 0);
         int right = parseIntAttribute(xmlElement, Constants.PROP_MARGIN_RIGHT, 0);
         int bottom = parseIntAttribute(xmlElement, Constants.PROP_MARGIN_BOTTOM, 0);
@@ -86,7 +99,9 @@ public class SpacingParser {
     }
 
     /**
-     * Apply padding and margin to a UI element from XML.
+     * Applies the requested transformation to this object and related child state.
+     * @param xmlElement the XML element that provides source attributes and child nodes
+     * @param element the element input used by this operation
      */
     public static void applySpacingToElementFromXml(Element xmlElement, UIElement element) {
         if (!(element instanceof BaseUIElement base)) {
@@ -105,10 +120,9 @@ public class SpacingParser {
     }
 
     /**
-     * Parse padding and margin from CSS-like style string. Supports: "padding:10;margin:5" or "padding:5 10 15 20;margin:2"
-     *
-     * @param styleStr CSS-like style string
-     * @return A Spacing object for padding, or null/empty if not found
+     * Parses the provided input value into the internal type expected by this API.
+     * @param styleStr the string value describing style
+     * @return the parsed value produced from the provided input
      */
     public static Spacing parsePaddingFromXmlStyle(String styleStr) {
         if (styleStr == null || styleStr.isEmpty()) {
@@ -139,10 +153,9 @@ public class SpacingParser {
     }
 
     /**
-     * Parse margin from CSS-like style string. Supports: "padding:10;margin:5" or "margin:5 10 15 20"
-     *
-     * @param styleStr CSS-like style string
-     * @return A Spacing object for margin, or null/empty if not found
+     * Parses the provided input value into the internal type expected by this API.
+     * @param styleStr the string value describing style
+     * @return the parsed value produced from the provided input
      */
     public static Spacing parseMarginFromXmlStyle(String styleStr) {
         if (styleStr == null || styleStr.isEmpty()) {
@@ -173,7 +186,11 @@ public class SpacingParser {
     }
 
     /**
-     * Parse a single integer attribute from XML element.
+     * Parses the provided input value into the internal type expected by this API.
+     * @param xmlElement the XML element that provides source attributes and child nodes
+     * @param attrName the string value representing attr name
+     * @param defaultValue the numeric default value value used during computation
+     * @return the parsed value produced from the provided input
      */
     private static int parseIntAttribute(Element xmlElement, String attrName, int defaultValue) {
         String value = xmlElement.getAttribute(attrName);

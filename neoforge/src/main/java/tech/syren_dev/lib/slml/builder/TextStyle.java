@@ -23,7 +23,7 @@ public class TextStyle {
     private boolean obfuscated;
 
     /**
-     * Constructs a new TextStyle with default values.
+     * Creates a new TextStyle instance and initializes the internal state required for safe use by callers.
      */
     public TextStyle() {
         this.color = DEFAULT_COLOR;
@@ -37,10 +37,9 @@ public class TextStyle {
     }
 
     /**
-     * Creates a TextStyle from a JSON object.
-     *
-     * @param json The JSON object containing style properties.
-     * @return A new TextStyle instance.
+     * Creates and returns an instance from the provided json source data.
+     * @param json the JSON object containing source values to parse
+     * @return the computed result produced by this operation
      */
     public static TextStyle fromJson(JsonObject json) {
         TextStyle style = new TextStyle();
@@ -82,11 +81,9 @@ public class TextStyle {
     }
 
     /**
-     * Parses a hex color string into an integer.
-     * Supports formats like "#RRGGBB" or "RRGGBB" or "AARRGGBB".
-     *
-     * @param colorStr The hex color string.
-     * @return The integer representation of the color.
+     * Parses the provided input value into the internal type expected by this API.
+     * @param colorStr the string value describing color
+     * @return the parsed value produced from the provided input
      */
     public static int parseHexColor(String colorStr) {
         if (colorStr.startsWith("#")) {
@@ -103,121 +100,136 @@ public class TextStyle {
     }
 
     /**
-     * @return The text color.
+     * Returns the current color stored on this instance.
+     * @return the current color value
      */
     public int getColor() {
         return color;
     }
 
     /**
-     * @param color The text color to set.
+     * Updates the color setting used by this instance in subsequent operations.
+     * @param color the numeric color value used during computation
      */
     public void setColor(int color) {
         this.color = color;
     }
 
     /**
-     * @return The text size.
+     * Returns the current size stored on this instance.
+     * @return the current size value
      */
     public int getSize() {
         return size;
     }
 
     /**
-     * @param size The text size to set.
+     * Updates the size setting used by this instance in subsequent operations.
+     * @param size the numeric size value used during computation
      */
     public void setSize(int size) {
         this.size = size;
     }
 
     /**
-     * @return The font resource location.
+     * Returns the current font stored on this instance.
+     * @return the current font value
      */
     public String getFont() {
         return font;
     }
 
     /**
-     * @param font The font resource location to set.
+     * Updates the font setting used by this instance in subsequent operations.
+     * @param font the font renderer used to measure and draw text
      */
     public void setFont(String font) {
         this.font = font;
     }
 
     /**
-     * @return True if bold is enabled.
+     * Checks whether bold is currently enabled or satisfied.
+     * @return true if the requested condition is met; otherwise, false
      */
     public boolean isBold() {
         return bold;
     }
 
     /**
-     * @param bold True to enable bold.
+     * Updates the bold setting used by this instance in subsequent operations.
+     * @param bold true to enable bold; false to disable it
      */
     public void setBold(boolean bold) {
         this.bold = bold;
     }
 
     /**
-     * @return True if italic is enabled.
+     * Checks whether italic is currently enabled or satisfied.
+     * @return true if the requested condition is met; otherwise, false
      */
     public boolean isItalic() {
         return italic;
     }
 
     /**
-     * @param italic True to enable italic.
+     * Updates the italic setting used by this instance in subsequent operations.
+     * @param italic true to enable italic; false to disable it
      */
     public void setItalic(boolean italic) {
         this.italic = italic;
     }
 
     /**
-     * @return True if underline is enabled.
+     * Checks whether underline is currently enabled or satisfied.
+     * @return true if the requested condition is met; otherwise, false
      */
     public boolean isUnderline() {
         return underline;
     }
 
     /**
-     * @param underline True to enable underline.
+     * Updates the underline setting used by this instance in subsequent operations.
+     * @param underline true to enable underline; false to disable it
      */
     public void setUnderline(boolean underline) {
         this.underline = underline;
     }
 
     /**
-     * @return True if strikethrough is enabled.
+     * Checks whether strikethrough is currently enabled or satisfied.
+     * @return true if the requested condition is met; otherwise, false
      */
     public boolean isStrikethrough() {
         return strikethrough;
     }
 
     /**
-     * @param strikethrough True to enable strikethrough.
+     * Updates the strikethrough setting used by this instance in subsequent operations.
+     * @param strikethrough true to enable strikethrough; false to disable it
      */
     public void setStrikethrough(boolean strikethrough) {
         this.strikethrough = strikethrough;
     }
 
     /**
-     * @return True if obfuscated is enabled.
+     * Checks whether obfuscated is currently enabled or satisfied.
+     * @return true if the requested condition is met; otherwise, false
      */
     public boolean isObfuscated() {
         return obfuscated;
     }
 
     /**
-     * @param obfuscated True to enable obfuscation.
+     * Updates the obfuscated setting used by this instance in subsequent operations.
+     * @param obfuscated true to enable obfuscated; false to disable it
      */
     public void setObfuscated(boolean obfuscated) {
         this.obfuscated = obfuscated;
     }
 
     /**
-     * Builds a Minecraft formatting code string based on the current style.
-     *
-     * @return A string containing the formatting codes (e.g., "§l§o").
+     * Builds and returns a derived value from the supplied parameters.
+     * @return the computed result produced by this operation
      */
     public String buildFormattingCode() {
         StringBuilder code = new StringBuilder("§");

@@ -22,9 +22,8 @@ public abstract class Event {
     private short eventPhase = NONE;
 
     /**
-     * Create a new event of the specified type.
-     *
-     * @param type The event type (e.g., "click", "scroll", "keydown")
+     * Creates a new Event instance and initializes the internal state required for safe use by callers.
+     * @param type the string value representing type
      */
     protected Event(String type) {
         this.type = type;
@@ -32,89 +31,103 @@ public abstract class Event {
     }
 
     /**
-     * Get the event type (e.g., "click", "scroll", "keydown").
+     * Returns the current type stored on this instance.
+     * @return the current type value
      */
     public String getType() {
         return type;
     }
 
     /**
-     * Get the timestamp when this event was created.
+     * Returns the current timestamp stored on this instance.
+     * @return the current timestamp value
      */
     public long getTimestamp() {
         return timestamp;
     }
 
     /**
-     * Get the element that this event was originally dispatched on.
+     * Returns the current target stored on this instance.
+     * @return the current target value
      */
     public UIEventTarget getTarget() {
         return target;
     }
 
     /**
-     * Set the target element. This should be called by the event dispatcher.
+     * Updates the target setting used by this instance in subsequent operations.
+     * @param target the target input used by this operation
      */
     public void setTarget(UIEventTarget target) {
         this.target = target;
     }
 
     /**
-     * Get the element currently handling this event (may be different from target due to delegation).
+     * Returns the current current target stored on this instance.
+     * @return the current current target value
      */
     public UIEventTarget getCurrentTarget() {
         return currentTarget;
     }
 
     /**
-     * Set the current target element. This should be called by the event dispatcher.
+     * Updates the current target setting used by this instance in subsequent operations.
+     * @param currentTarget the current target input used by this operation
      */
     public void setCurrentTarget(UIEventTarget currentTarget) {
         this.currentTarget = currentTarget;
     }
 
     /**
-     * Get the current phase of the event (CAPTURING_PHASE, AT_TARGET, BUBBLING_PHASE, or NONE).
+     * Returns the current event phase stored on this instance.
+     * @return the current event phase value
      */
     public short getEventPhase() {
         return eventPhase;
     }
 
     /**
-     * Set the event phase. This should be called by the event dispatcher.
+     * Updates the event phase setting used by this instance in subsequent operations.
+     * @param phase the numeric phase value used during computation
      */
     public void setEventPhase(short phase) {
         this.eventPhase = phase;
     }
 
     /**
-     * Stop the event from bubbling up the DOM tree.
+     * Performs the stop propagation operation for this instance.
      */
     public void stopPropagation() {
         propagationStopped = true;
     }
 
     /**
-     * Check if propagation has been stopped.
+     * Checks whether propagation stopped is currently enabled or satisfied.
+     * @return true if the requested condition is met; otherwise, false
      */
     public boolean isPropagationStopped() {
         return propagationStopped;
     }
 
     /**
-     * Prevent the default action associated with this event.
+     * Performs the prevent default operation for this instance.
      */
     public void preventDefault() {
         defaultPrevented = true;
     }
 
     /**
-     * Check if the default action has been prevented.
+     * Checks whether default prevented is currently enabled or satisfied.
+     * @return true if the requested condition is met; otherwise, false
      */
     public boolean isDefaultPrevented() {
         return defaultPrevented;
     }
 
+    /**
+     * Builds a readable representation of the current object state for logging and debugging.
+     * @return a readable string describing the current object state
+     */
     @Override
     public String toString() {
         return getClass().getSimpleName() + " { type='" + type + "', timestamp=" + timestamp + " }";

@@ -18,22 +18,32 @@ public class GridTrackDefinition {
 
     public static class GridTrack {
         public enum TrackType {
-            PIXELS, // 100px
-            PERCENTAGE, // 50%
-            FRACTION, // 2fr
-            AUTO // auto
+            PIXELS, 
+            PERCENTAGE, 
+            FRACTION, 
+            AUTO 
         }
 
         public final TrackType type;
-        public final int value; // For PIXELS: pixels, For FRACTION: fraction count
-        public final double percent; // For PERCENTAGE: percentage value
+        public final int value; 
+        public final double percent; 
 
+        /**
+         * Creates a new GridTrack instance and initializes the internal state required for safe use by callers.
+         * @param type the type input used by this operation
+         * @param value the value to assign, parse, or otherwise process
+         * @param percent the numeric percent value used during computation
+         */
         GridTrack(TrackType type, int value, double percent) {
             this.type = type;
             this.value = value;
             this.percent = percent;
         }
 
+        /**
+         * Builds a readable representation of the current object state for logging and debugging.
+         * @return a readable string describing the current object state
+         */
         @Override
         public String toString() {
             return switch (type) {
@@ -45,12 +55,20 @@ public class GridTrackDefinition {
         }
     }
 
+    /**
+     * Creates a new GridTrackDefinition instance and initializes the internal state required for safe use by callers.
+     * @param definition the string value representing definition
+     */
     public GridTrackDefinition(String definition) {
         this.originalDefinition = definition != null ? definition : "auto";
         this.tracks = new ArrayList<>();
         parseDefinition(this.originalDefinition);
     }
 
+    /**
+     * Parses the provided input value into the internal type expected by this API.
+     * @param definition the string value representing definition
+     */
     private void parseDefinition(String definition) {
         if (definition == null || definition.trim().isEmpty()) {
             tracks.add(new GridTrack(GridTrack.TrackType.AUTO, 0, 0));
@@ -59,12 +77,12 @@ public class GridTrackDefinition {
 
         String trimmed = definition.trim();
 
-        // Handle repeat() syntax: repeat(3, 1fr) or repeat(auto-fill, minmax(100px, 1fr))
-        // Check if entire definition is a single repeat() or if there are multiple items
+        
+        
         if (trimmed.contains("repeat(")) {
             parseWithRepeat(trimmed);
         } else {
-            // Parse space-separated tracks
+            
             String[] parts = trimmed.split("\\s+");
             for (String part : parts) {
                 if (!part.isEmpty()) {
@@ -76,9 +94,13 @@ public class GridTrackDefinition {
         LOGGER.trace("Parsed grid definition '{}' into {} tracks: {}", definition, tracks.size(), tracks);
     }
 
+    /**
+     * Parses the provided input value into the internal type expected by this API.
+     * @param definition the string value representing definition
+     */
     private void parseWithRepeat(String definition) {
-        // Handle definitions that contain repeat() syntax
-        // Could be: "repeat(3, 1fr)" or "repeat(3, 1fr) 2fr" or "100px repeat(2, 1fr) 100px"
+        
+        
 
         int pos = 0;
         RepeatContext ctx = new RepeatContext();
@@ -103,6 +125,9 @@ public class GridTrackDefinition {
         int repeatEnd = -1;
         boolean repeatFound = false;
 
+        /**
+         * Performs the reset operation for this instance.
+         */
         void reset() {
             depth = 0;
             repeatStart = -1;
@@ -111,6 +136,13 @@ public class GridTrackDefinition {
         }
     }
 
+    /**
+     * Handles the provided input event and updates state when necessary.
+     * @param definition the string value representing definition
+     * @param i the numeric i value used during computation
+     * @param c the c input used by this operation
+     * @param ctx the ctx input used by this operation
+     */
     private void handleCharacter(String definition, int i, char c, RepeatContext ctx) {
         if (c == '(') {
             if (ctx.depth == 0 && isRepeatKeyword(definition, i)) {
@@ -126,22 +158,40 @@ public class GridTrackDefinition {
         }
     }
 
+    /**
+     * Checks whether repeat keyword is currently enabled or satisfied.
+     * @param definition the string value representing definition
+     * @param parenPos the numeric paren pos value used during computation
+     * @return true if the requested condition is met; otherwise, false
+     */
     private boolean isRepeatKeyword(String definition, int parenPos) {
         int start = Math.max(0, parenPos - 6);
         return definition.substring(start, parenPos).endsWith("repeat");
     }
 
+    /**
+     * Performs the process repeat block operation for this instance.
+     * @param definition the string value representing definition
+     * @param pos the numeric pos value used during computation
+     * @param ctx the ctx input used by this operation
+     */
     private void processRepeatBlock(String definition, int pos, RepeatContext ctx) {
-        // Process tokens before repeat
+        
         if (ctx.repeatStart > pos) {
             parseTokensBefore(definition, pos, ctx.repeatStart);
         }
 
-        // Parse the repeat() block
+        
         String repeatBlock = definition.substring(ctx.repeatStart, ctx.repeatEnd + 1);
         parseRepeatSyntax(repeatBlock);
     }
 
+    /**
+     * Parses the provided input value into the internal type expected by this API.
+     * @param definition the string value representing definition
+     * @param start the numeric start value used during computation
+     * @param end the numeric end value used during computation
+     */
     private void parseTokensBefore(String definition, int start, int end) {
         String before = definition.substring(start, end).trim();
         if (!before.isEmpty()) {
@@ -149,6 +199,11 @@ public class GridTrackDefinition {
         }
     }
 
+    /**
+     * Performs the process remaining tokens operation for this instance.
+     * @param definition the string value representing definition
+     * @param pos the numeric pos value used during computation
+     */
     private void processRemainingTokens(String definition, int pos) {
         if (pos < definition.length()) {
             String after = definition.substring(pos).trim();
@@ -158,6 +213,10 @@ public class GridTrackDefinition {
         }
     }
 
+    /**
+     * Parses the provided input value into the internal type expected by this API.
+     * @param tokenString the string value representing token string
+     */
     private void parseTokens(String tokenString) {
         String[] parts = tokenString.split("\\s+");
         for (String part : parts) {
@@ -167,12 +226,16 @@ public class GridTrackDefinition {
         }
     }
 
+    /**
+     * Parses the provided input value into the internal type expected by this API.
+     * @param repeatSyntax the string value representing repeat syntax
+     */
     private void parseRepeatSyntax(String repeatSyntax) {
-        // Parse: repeat(count, track-list)
-        // count: integer or "auto-fill" or "auto-fit"
-        // track-list: space-separated tracks like "1fr" or "100px 2fr 100px"
+        
+        
+        
 
-        // Find the matching parentheses
+        
         int openParen = repeatSyntax.indexOf('(');
         int closeParen = findMatchingParen(repeatSyntax, openParen);
 
@@ -182,10 +245,10 @@ public class GridTrackDefinition {
             return;
         }
 
-        // Extract content between parentheses
+        
         String content = repeatSyntax.substring(openParen + 1, closeParen).trim();
 
-        // Find the comma that separates count from track-list
+        
         int commaPos = findUnnestedComma(content);
         if (commaPos < 0) {
             LOGGER.warn("Invalid repeat syntax (no comma): {}", repeatSyntax);
@@ -198,8 +261,8 @@ public class GridTrackDefinition {
 
         int count;
         if ("auto-fill".equalsIgnoreCase(countStr) || "auto-fit".equalsIgnoreCase(countStr)) {
-            // For now, treat auto-fill/auto-fit as flexible count
-            count = 1; // Will be expanded during layout
+            
+            count = 1; 
             LOGGER.trace("auto-fill/auto-fit repeat: treating as flexible");
         } else {
             try {
@@ -211,8 +274,8 @@ public class GridTrackDefinition {
             }
         }
 
-        // Parse the track list
-        // Could be multiple space-separated tracks
+        
+        
         String[] subTracks = trackStr.split("\\s+");
         for (int i = 0; i < count; i++) {
             for (String subTrack : subTracks) {
@@ -226,7 +289,10 @@ public class GridTrackDefinition {
     }
 
     /**
-     * Find the closing parenthesis that matches the opening one at startPos.
+     * Finds and returns the first matching value for the requested criteria.
+     * @param str the string value representing str
+     * @param startPos the numeric start pos value used during computation
+     * @return the matching matching paren value, or null when no match is available
      */
     private int findMatchingParen(String str, int startPos) {
         if (startPos < 0 || startPos >= str.length() || str.charAt(startPos) != '(') {
@@ -245,11 +311,13 @@ public class GridTrackDefinition {
                 }
             }
         }
-        return -1; // No matching closing paren
+        return -1; 
     }
 
     /**
-     * Find the first comma that is not inside nested parentheses.
+     * Finds and returns the first matching value for the requested criteria.
+     * @param str the string value representing str
+     * @return the matching unnested comma value, or null when no match is available
      */
     private int findUnnestedComma(String str) {
         int depth = 0;
@@ -266,6 +334,10 @@ public class GridTrackDefinition {
         return -1;
     }
 
+    /**
+     * Parses the provided input value into the internal type expected by this API.
+     * @param track the string value representing track
+     */
     private void parseTrack(String track) {
         track = track.trim();
 
@@ -304,7 +376,7 @@ public class GridTrackDefinition {
             }
         }
 
-        // Try to parse as plain number (assume pixels)
+        
         try {
             int pxValue = Integer.parseInt(track);
             tracks.add(new GridTrack(GridTrack.TrackType.PIXELS, pxValue, 0));
@@ -315,11 +387,10 @@ public class GridTrackDefinition {
     }
 
     /**
-     * Compute actual pixel sizes for tracks given available space.
-     *
-     * @param availableSpace Total space available for all tracks
-     * @param gapSize Gap between tracks
-     * @return Array of pixel widths for each track
+     * Computes and returns the compute pixel sizes operation for this instance.
+     * @param availableSpace the numeric available space value used during computation
+     * @param gapSize the numeric gap size value used during computation
+     * @return the computed result produced by this operation
      */
     public int[] computePixelSizes(int availableSpace, int gapSize) {
         if (tracks.isEmpty()) {
@@ -335,7 +406,7 @@ public class GridTrackDefinition {
         int fractionTotal = 0;
         int[] autoIndices = new int[tracks.size()];
 
-        // First pass: calculate fixed sizes and count auto/fraction
+        
         TrackMetrics metrics = computeFirstPass(sizes, autoIndices, availableForTracks);
         autoCount = metrics.autoCount;
         pixelUsed = metrics.pixelUsed;
@@ -343,17 +414,24 @@ public class GridTrackDefinition {
 
         int remainingSpace = availableForTracks - pixelUsed;
 
-        // Second pass: distribute remaining space to fraction tracks
+        
         remainingSpace = distributeFractionTracks(sizes, remainingSpace, fractionTotal);
 
-        // Third pass: distribute remaining space to auto tracks
+        
         distributeAutoTracks(sizes, autoIndices, autoCount, remainingSpace, availableForTracks);
 
-            LOGGER.trace("Computed track sizes: availableSpace={}, gapSize={}, sizes={}", availableSpace, gapSize, Arrays.toString(sizes));
+        LOGGER.trace("Computed track sizes: availableSpace={}, gapSize={}, sizes={}", availableSpace, gapSize, Arrays.toString(sizes));
 
         return sizes;
     }
 
+    /**
+     * Computes and returns the compute first pass operation for this instance.
+     * @param sizes the sizes input used by this operation
+     * @param autoIndices the auto indices input used by this operation
+     * @param availableForTracks the numeric available for tracks value used during computation
+     * @return the computed result produced by this operation
+     */
     private TrackMetrics computeFirstPass(int[] sizes, int[] autoIndices, int availableForTracks) {
         TrackMetrics metrics = new TrackMetrics();
         for (int i = 0; i < tracks.size(); i++) {
@@ -381,6 +459,13 @@ public class GridTrackDefinition {
         return metrics;
     }
 
+    /**
+     * Computes and returns the distribute fraction tracks operation for this instance.
+     * @param sizes the sizes input used by this operation
+     * @param remainingSpace the numeric remaining space value used during computation
+     * @param fractionTotal the numeric fraction total value used during computation
+     * @return the computed result produced by this operation
+     */
     private int distributeFractionTracks(int[] sizes, int remainingSpace, int fractionTotal) {
         if (fractionTotal > 0 && remainingSpace > 0) {
             int fractionPixel = remainingSpace / fractionTotal;
@@ -394,6 +479,14 @@ public class GridTrackDefinition {
         return remainingSpace;
     }
 
+    /**
+     * Performs the distribute auto tracks operation for this instance.
+     * @param sizes the sizes input used by this operation
+     * @param autoIndices the auto indices input used by this operation
+     * @param autoCount the numeric auto count value used during computation
+     * @param remainingSpace the numeric remaining space value used during computation
+     * @param availableForTracks the numeric available for tracks value used during computation
+     */
     private void distributeAutoTracks(int[] sizes, int[] autoIndices, int autoCount, int remainingSpace, int availableForTracks) {
         if (autoCount > 0 && remainingSpace > 0) {
             int autoSize = remainingSpace / autoCount;
@@ -414,14 +507,26 @@ public class GridTrackDefinition {
         int fractionTotal = 0;
     }
 
+    /**
+     * Returns the current tracks stored on this instance.
+     * @return the current tracks value
+     */
     public List<GridTrack> getTracks() {
         return Collections.unmodifiableList(tracks);
     }
 
+    /**
+     * Returns the current track count stored on this instance.
+     * @return the current track count value
+     */
     public int getTrackCount() {
         return tracks.size();
     }
 
+    /**
+     * Builds a readable representation of the current object state for logging and debugging.
+     * @return a readable string describing the current object state
+     */
     @Override
     public String toString() {
         return "GridTrackDefinition{" + "definition='" + originalDefinition + '\'' + ", tracks=" + tracks + '}';

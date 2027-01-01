@@ -9,6 +9,7 @@ import tech.syren_dev.lib.slml.builder.Dimension;
 import tech.syren_dev.lib.slml.builder.DimensionParser;
 import tech.syren_dev.lib.slml.builder.Spacing;
 import tech.syren_dev.lib.slml.builder.UIElementFactory;
+import tech.syren_dev.lib.slml.builder.PlaceholderEngine;
 import tech.syren_dev.lib.slml.builder.events.*;
 import tech.syren_dev.lib.slml.helpers.Constants;
 import net.minecraft.client.gui.GuiGraphics;
@@ -30,8 +31,8 @@ public class ContainerBase extends BaseUIElement {
 
     private static final Logger LOGGER = LoggerFactory.getLogger("SLML:ContainerElement");
 
-    // Children list for flex layout (can contain UIElement objects)
-    // This is separate from BaseUIElement's children list which is for the new layout system
+    
+    
     private final List<UIElement> flexChildren = new ArrayList<>();
 
     private int scrollY;
@@ -41,23 +42,23 @@ public class ContainerBase extends BaseUIElement {
     private int contentHeight;
     private static final int SCROLL_SPEED = 10;
 
-    // Computed dimensions for flex layout (resolved from Dimension objects)
-    // These are the actual int pixel values used by the flex layout system
+    
+    
     private int computedWidth = 0;
     private int computedHeight = 0;
     private int computedX = 0;
     private int computedY = 0;
 
     /**
-     * Resolve and cache computed dimensions from Dimension objects. Call this whenever dimensions might have changed.
+     * Updates internal state based on the provided inputs and current configuration.
      */
     public void updateComputedDimensions() {
-        // Store current dimensions as computed values
-        // For auto-sized elements, these start at 0 but will be updated by autoSizeContainer
+        
+        
         computedX = getX();
         computedY = getY();
-        // Only update computed dimensions if they haven't been set by autoSizeContainer yet
-        // If computedWidth/Height are non-zero, they were set by autoSizeContainer and should be preserved
+        
+        
         if (computedWidth == 0) {
             computedWidth = getWidth();
         }
@@ -67,45 +68,58 @@ public class ContainerBase extends BaseUIElement {
     }
 
     /**
-     * Get the computed width for flex layout use. This is the actual width after auto-sizing calculations.
+     * Returns the current width stored on this instance.
+     * @return the current width value
      */
     @Override
     public int getWidth() {
         return !getWidthDimension().isPercentage() && super.getWidth() == 0 ? computedWidth : super.getWidth();
     }
 
+    /**
+     * Returns the current height stored on this instance.
+     * @return the current height value
+     */
     @Override
     public int getHeight() {
         return !getHeightDimension().isPercentage() && super.getHeight() == 0 ? computedHeight : super.getHeight();
     }
 
+    /**
+     * Returns the current computed width stored on this instance.
+     * @return the current computed width value
+     */
     public int getComputedWidth() {
         return getWidth();
     }
 
     /**
-     * Get the computed height for flex layout use. This is the actual height after auto-sizing calculations.
+     * Returns the current computed height stored on this instance.
+     * @return the current computed height value
      */
     public int getComputedHeight() {
         return getHeight();
     }
 
     /**
-     * Get the computed X for flex layout use.
+     * Returns the current computed x stored on this instance.
+     * @return the current computed x value
      */
     private int getComputedX() {
         return computedX != 0 ? computedX : getX();
     }
 
     /**
-     * Get the computed Y for flex layout use.
+     * Returns the current computed y stored on this instance.
+     * @return the current computed y value
      */
     private int getComputedY() {
         return computedY != 0 ? computedY : getY();
     }
 
     /**
-     * Set the computed getComputedWidth() (from auto-sizing).
+     * Updates the computed width setting used by this instance in subsequent operations.
+     * @param width the width in pixels for the target region
      */
     private void setComputedWidth(int width) {
         this.computedWidth = width;
@@ -113,21 +127,22 @@ public class ContainerBase extends BaseUIElement {
     }
 
     /**
-     * Set the computed getComputedHeight() (from auto-sizing).
+     * Updates the computed height setting used by this instance in subsequent operations.
+     * @param height the height in pixels for the target region
      */
     private void setComputedHeight(int height) {
         this.computedHeight = height;
         setHeight(height);
     }
 
-    // Flex layout configuration from XML <flexLayout> element
+    
     public FlexLayoutConfig flexLayout;
     public final Map<UIElement, ChildFlowFlags> childFlowFlags = new IdentityHashMap<>();
 
-    // Grid layout configuration from XML <gridLayout> element
+    
     public GridLayoutConfig gridLayout;
 
-    // Flex layout configuration from XML <flexLayout> element
+    
     protected static class FlexLayoutConfig {
         Constants.FlexDirectionValue direction = Constants.FlexDirectionValue.COLUMN;
         Constants.JustifyContentValue justify = Constants.JustifyContentValue.FLEX_START;
@@ -136,8 +151,8 @@ public class ContainerBase extends BaseUIElement {
         Constants.FlexWrapValue wrap = Constants.FlexWrapValue.NOWRAP;
 
         int gap = 0;
-        int rowGap = -1; // -1 means inherit gap
-        int columnGap = -1; // -1 means inherit gap
+        int rowGap = -1; 
+        int columnGap = -1; 
         int paddingTop = 0;
         int paddingRight = 0;
         int paddingBottom = 0;
@@ -148,12 +163,24 @@ public class ContainerBase extends BaseUIElement {
         final boolean autoX;
         final boolean autoY;
 
+        /**
+         * Creates a new ChildFlowFlags instance and initializes the internal state required for safe use by callers.
+         * @param autoX true to enable auto x; false to disable it
+         * @param autoY true to enable auto y; false to disable it
+         */
         ChildFlowFlags(boolean autoX, boolean autoY) {
             this.autoX = autoX;
             this.autoY = autoY;
         }
     }
 
+    /**
+     * Creates a new ContainerBase instance and initializes the internal state required for safe use by callers.
+     * @param x the horizontal coordinate in pixels
+     * @param y the vertical coordinate in pixels
+     * @param width the width in pixels for the target region
+     * @param height the height in pixels for the target region
+     */
     public ContainerBase(int x, int y, int width, int height) {
         super(x, y, width, height);
 
@@ -164,6 +191,13 @@ public class ContainerBase extends BaseUIElement {
         this.gridLayout = null;
     }
 
+    /**
+     * Creates a new ContainerBase instance and initializes the internal state required for safe use by callers.
+     * @param x the horizontal coordinate in pixels
+     * @param y the vertical coordinate in pixels
+     * @param width the width in pixels for the target region
+     * @param height the height in pixels for the target region
+     */
     public ContainerBase(Dimension x, Dimension y, Dimension width, Dimension height) {
         super(x, y, width, height);
 
@@ -175,7 +209,10 @@ public class ContainerBase extends BaseUIElement {
     }
 
     /**
-     * Create a ContainerElement from an XML element. Expected XML child elements: flexLayout, gridLayout, flexChildren
+     * Creates and returns an instance from the provided xml source data.
+     * @param xmlElement the XML element that provides source attributes and child nodes
+     * @param font the font renderer used to measure and draw text
+     * @return the computed result produced by this operation
      */
     public static ContainerBase fromXml(Element xmlElement, Font font) {
         if (xmlElement == xmlElement.getOwnerDocument().getDocumentElement()) {
@@ -193,17 +230,27 @@ public class ContainerBase extends BaseUIElement {
         parseGridLayout(xmlElement, container);
         loadContainerChildren(xmlElement, font, container);
 
-        // DO NOT call applyFlowLayout() here - container dimensions may not be computed yet!
-        // It will be called in render() when layout is calculated.
-        // Calling it now with potentially incorrect dimensions causes incorrect child positioning.
+        
+        
+        
         return container;
     }
 
+    /**
+     * Creates and returns a configured object using the provided inputs.
+     * @param xmlElement the XML element that provides source attributes and child nodes
+     * @return the computed result produced by this operation
+     */
     private static ContainerBase createContainerWithDimensions(Element xmlElement) {
         Dimension[] dims = DimensionParser.parseAllDimensionsFromXmlWithAutoDefaults(xmlElement, 0, 0);
         return new ContainerBase(dims[0], dims[1], dims[2], dims[3]);
     }
 
+    /**
+     * Parses the provided input value into the internal type expected by this API.
+     * @param xmlElement the XML element that provides source attributes and child nodes
+     * @param container the container input used by this operation
+     */
     private static void parseContainerId(Element xmlElement, ContainerBase container) {
         String id = xmlElement.getAttribute(Constants.PROP_ID);
         if (!id.isEmpty()) {
@@ -212,11 +259,23 @@ public class ContainerBase extends BaseUIElement {
         }
     }
 
+    /**
+     * Parses the provided input value into the internal type expected by this API.
+     * @param xmlElement the XML element that provides source attributes and child nodes
+     * @param container the container input used by this operation
+     */
     private static void parseFlexGrow(Element xmlElement, ContainerBase container) {
         parseFlexGrowAttribute(xmlElement, container, Constants.PROP_FLEX_GROW_INTERNAL, "Container " + Constants.PROP_FLEX_GROW_INTERNAL + " set: {}");
         parseFlexGrowAttribute(xmlElement, container, Constants.PROP_FLEX_GROW, "Container " + Constants.PROP_FLEX_GROW + " set: {}");
     }
 
+    /**
+     * Parses the provided input value into the internal type expected by this API.
+     * @param xmlElement the XML element that provides source attributes and child nodes
+     * @param container the container input used by this operation
+     * @param attrName the string value representing attr name
+     * @param logMsg the string value representing log msg
+     */
     private static void parseFlexGrowAttribute(Element xmlElement, ContainerBase container, String attrName, String logMsg) {
         String flexGrowStr = xmlElement.getAttribute(attrName);
         if (!flexGrowStr.isEmpty()) {
@@ -230,6 +289,11 @@ public class ContainerBase extends BaseUIElement {
         }
     }
 
+    /**
+     * Parses the provided input value into the internal type expected by this API.
+     * @param xmlElement the XML element that provides source attributes and child nodes
+     * @param container the container input used by this operation
+     */
     private static void parseRenderStyle(Element xmlElement, ContainerBase container) {
         String styleStr = xmlElement.getAttribute(Constants.PROP_STYLE);
         if (!styleStr.isEmpty()) {
@@ -239,6 +303,11 @@ public class ContainerBase extends BaseUIElement {
         }
     }
 
+    /**
+     * Parses the provided input value into the internal type expected by this API.
+     * @param xmlElement the XML element that provides source attributes and child nodes
+     * @param container the container input used by this operation
+     */
     private static void parseFlexLayout(Element xmlElement, ContainerBase container) {
         Element flexLayoutElem = getFirstChildElementByName(xmlElement, "flexLayout");
         if (flexLayoutElem != null) {
@@ -249,6 +318,11 @@ public class ContainerBase extends BaseUIElement {
         }
     }
 
+    /**
+     * Parses the provided input value into the internal type expected by this API.
+     * @param xmlElement the XML element that provides source attributes and child nodes
+     * @param container the container input used by this operation
+     */
     private static void parseFlexLayoutAttributes(Element xmlElement, ContainerBase container) {
         if (container.flexLayout == null) {
             container.flexLayout = new FlexLayoutConfig();
@@ -263,21 +337,41 @@ public class ContainerBase extends BaseUIElement {
         parseFlexLayoutPaddingFromStyle(xmlElement, container);
     }
 
+    /**
+     * Parses the provided input value into the internal type expected by this API.
+     * @param xmlElement the XML element that provides source attributes and child nodes
+     * @param container the container input used by this operation
+     */
     private static void parseFlexDirection(Element xmlElement, ContainerBase container) {
         String flexDir = XMLLayoutParser.flexDirection(xmlElement);
         container.flexLayout.direction = Constants.FlexDirectionValue.fromString(flexDir);
     }
 
+    /**
+     * Parses the provided input value into the internal type expected by this API.
+     * @param xmlElement the XML element that provides source attributes and child nodes
+     * @param container the container input used by this operation
+     */
     private static void parseJustifyContent(Element xmlElement, ContainerBase container) {
         String justify = xmlElement.getAttribute(Constants.PROP_JUSTIFY_CONTENT);
         container.flexLayout.justify = Constants.JustifyContentValue.fromString(justify);
     }
 
+    /**
+     * Parses the provided input value into the internal type expected by this API.
+     * @param xmlElement the XML element that provides source attributes and child nodes
+     * @param container the container input used by this operation
+     */
     private static void parseAlignItems(Element xmlElement, ContainerBase container) {
         String alignItems = xmlElement.getAttribute(Constants.PROP_ALIGN_ITEMS);
         container.flexLayout.alignItems = Constants.AlignItemsValue.fromString(alignItems);
     }
 
+    /**
+     * Parses the provided input value into the internal type expected by this API.
+     * @param xmlElement the XML element that provides source attributes and child nodes
+     * @param container the container input used by this operation
+     */
     private static void parseAlignContent(Element xmlElement, ContainerBase container) {
         String alignContent = xmlElement.getAttribute(Constants.PROP_ALIGN_CONTENT);
         if (alignContent.isEmpty()) {
@@ -286,12 +380,25 @@ public class ContainerBase extends BaseUIElement {
         container.flexLayout.alignContent = Constants.AlignContentValue.fromString(alignContent);
     }
 
+    /**
+     * Parses the provided input value into the internal type expected by this API.
+     * @param xmlElement the XML element that provides source attributes and child nodes
+     * @param container the container input used by this operation
+     */
     private static void parseGapAttributes(Element xmlElement, ContainerBase container) {
         parseGapAttribute(xmlElement, container, Constants.PROP_GAP, "gap", "Container gap set: {}");
         parseGapAttribute(xmlElement, container, Constants.PROP_ROW_GAP, "rowGap", null);
         parseGapAttribute(xmlElement, container, Constants.PROP_COLUMN_GAP, "columnGap", null);
     }
 
+    /**
+     * Parses the provided input value into the internal type expected by this API.
+     * @param xmlElement the XML element that provides source attributes and child nodes
+     * @param container the container input used by this operation
+     * @param attrName the string value representing attr name
+     * @param fieldName the string value representing field name
+     * @param logMsg the string value representing log msg
+     */
     private static void parseGapAttribute(Element xmlElement, ContainerBase container, String attrName, String fieldName, String logMsg) {
         String gapStr = xmlElement.getAttribute(attrName);
         if (!gapStr.isEmpty()) {
@@ -310,6 +417,12 @@ public class ContainerBase extends BaseUIElement {
         }
     }
 
+    /**
+     * Updates the gap field setting used by this instance in subsequent operations.
+     * @param flexLayout the flex layout input used by this operation
+     * @param fieldName the string value representing field name
+     * @param value the value to assign, parse, or otherwise process
+     */
     private static void setGapField(FlexLayoutConfig flexLayout, String fieldName, int value) {
         switch (fieldName) {
             case "gap" -> flexLayout.gap = value;
@@ -318,6 +431,11 @@ public class ContainerBase extends BaseUIElement {
         }
     }
 
+    /**
+     * Parses the provided input value into the internal type expected by this API.
+     * @param xmlElement the XML element that provides source attributes and child nodes
+     * @param container the container input used by this operation
+     */
     private static void parseFlexWrap(Element xmlElement, ContainerBase container) {
         String wrap = xmlElement.getAttribute(Constants.PROP_FLEX_WRAP);
         if (wrap.isEmpty()) {
@@ -326,13 +444,18 @@ public class ContainerBase extends BaseUIElement {
         container.flexLayout.wrap = Constants.FlexWrapValue.fromString(wrap);
     }
 
+    /**
+     * Parses the provided input value into the internal type expected by this API.
+     * @param xmlElement the XML element that provides source attributes and child nodes
+     * @param container the container input used by this operation
+     */
     private static void parseFlexLayoutPaddingFromStyle(Element xmlElement, ContainerBase container) {
         String styleStr = xmlElement.getAttribute(Constants.PROP_STYLE);
         if (styleStr.isEmpty() || container.flexLayout == null) {
             return;
         }
 
-        // Extract padding value from style string (format: "padding:8" or "padding:8 4" etc.)
+        
         String paddingPattern = "padding:\\s*(\\d+(?:\\s+\\d+)*)";
         java.util.regex.Pattern pattern = java.util.regex.Pattern.compile(paddingPattern);
         java.util.regex.Matcher matcher = pattern.matcher(styleStr);
@@ -343,14 +466,14 @@ public class ContainerBase extends BaseUIElement {
 
             try {
                 if (parts.length == 1) {
-                    // All sides are the same
+                    
                     int padding = Integer.parseInt(parts[0]);
                     container.flexLayout.paddingTop = padding;
                     container.flexLayout.paddingRight = padding;
                     container.flexLayout.paddingBottom = padding;
                     container.flexLayout.paddingLeft = padding;
                 } else if (parts.length == 2) {
-                    // Vertical and horizontal
+                    
                     int vertical = Integer.parseInt(parts[0]);
                     int horizontal = Integer.parseInt(parts[1]);
                     container.flexLayout.paddingTop = vertical;
@@ -358,7 +481,7 @@ public class ContainerBase extends BaseUIElement {
                     container.flexLayout.paddingLeft = horizontal;
                     container.flexLayout.paddingRight = horizontal;
                 } else if (parts.length == 4) {
-                    // Top, right, bottom, left
+                    
                     container.flexLayout.paddingTop = Integer.parseInt(parts[0]);
                     container.flexLayout.paddingRight = Integer.parseInt(parts[1]);
                     container.flexLayout.paddingBottom = Integer.parseInt(parts[2]);
@@ -371,6 +494,11 @@ public class ContainerBase extends BaseUIElement {
         }
     }
 
+    /**
+     * Parses the provided input value into the internal type expected by this API.
+     * @param xmlElement the XML element that provides source attributes and child nodes
+     * @param container the container input used by this operation
+     */
     private static void parseGridLayout(Element xmlElement, ContainerBase container) {
         Element gridLayoutElem = getFirstChildElementByName(xmlElement, "gridLayout");
         if (gridLayoutElem != null) {
@@ -379,6 +507,12 @@ public class ContainerBase extends BaseUIElement {
         }
     }
 
+    /**
+     * Loads and prepares runtime data from the provided source context.
+     * @param xmlElement the XML element that provides source attributes and child nodes
+     * @param font the font renderer used to measure and draw text
+     * @param container the container input used by this operation
+     */
     private static void loadContainerChildren(Element xmlElement, Font font, ContainerBase container) {
         NodeList childNodes = xmlElement.getChildNodes();
         LOGGER.trace("Found {} child nodes", childNodes.getLength());
@@ -395,6 +529,13 @@ public class ContainerBase extends BaseUIElement {
         LOGGER.trace("Successfully loaded {} child elements", childCount);
     }
 
+    /**
+     * Computes and returns the process container child operation for this instance.
+     * @param childElem the child elem input used by this operation
+     * @param font the font renderer used to measure and draw text
+     * @param container the container input used by this operation
+     * @return true if the requested condition is met; otherwise, false
+     */
     private static boolean processContainerChild(Element childElem, Font font, ContainerBase container) {
         String tagName = childElem.getTagName();
         Constants.ElementTag tag = Constants.ElementTag.fromString(tagName);
@@ -415,6 +556,12 @@ public class ContainerBase extends BaseUIElement {
         return true;
     }
 
+    /**
+     * Applies the requested transformation to this object and related child state.
+     * @param childElem the child elem input used by this operation
+     * @param container the container input used by this operation
+     * @param child the child input used by this operation
+     */
     private static void applyGridPlacementIfNeeded(Element childElem, ContainerBase container, UIElement child) {
         if (!(child instanceof BaseUIElement baseChild) || container.gridLayout == null) {
             return;
@@ -430,6 +577,12 @@ public class ContainerBase extends BaseUIElement {
         }
     }
 
+    /**
+     * Adds the provided value to this object and updates dependent state.
+     * @param childElem the child elem input used by this operation
+     * @param container the container input used by this operation
+     * @param child the child input used by this operation
+     */
     private static void addChildToContainer(Element childElem, ContainerBase container, UIElement child) {
         boolean autoX = container.flexLayout != null && childElem.getAttribute(Constants.PROP_X).isEmpty();
         boolean autoY = container.flexLayout != null && childElem.getAttribute(Constants.PROP_Y).isEmpty();
@@ -437,19 +590,18 @@ public class ContainerBase extends BaseUIElement {
     }
 
     /**
-     * Load a container from XML Element with XMLLayoutParser for handling <repeated> and <layout> elements. This overload should be used when the layout contains <repeated> or <layout> elements that need expansion.
-     *
-     * @param xmlElement The XML element to parse
-     * @param font The font renderer
-     * @param xmlParser The XML layout parser with datasources
-     * @return The parsed container element
+     * Creates and returns an instance from the provided xml source data.
+     * @param xmlElement the XML element that provides source attributes and child nodes
+     * @param font the font renderer used to measure and draw text
+     * @param xmlParser the xml parser input used by this operation
+     * @return the computed result produced by this operation
      */
     public static ContainerBase fromXml(Element xmlElement, Font font, XMLLayoutParser xmlParser) {
-        // Resolve values before typed attributes and label measurements are parsed.
+        
         if (xmlParser != null && !xmlParser.getPlaceholders().isEmpty()) {
             xmlElement = (Element) xmlElement.cloneNode(true);
             tech.syren_dev.lib.slml.builder.xml.StyleSheet.apply(xmlElement);
-            substituteXmlAttributePlaceholders(xmlElement, convertPlaceholdersToStrings(xmlParser));
+            substituteXmlAttributePlaceholders(xmlElement, getPlaceholderValues(xmlParser));
         }
         ContainerBase container = fromXml(xmlElement, font);
 
@@ -458,11 +610,11 @@ public class ContainerBase extends BaseUIElement {
             return null;
         }
 
-        // Now recursively process <repeated> and <layout> elements throughout the tree
+        
         if (xmlParser != null) {
             try {
                 processRepeatedElementsRecursive(xmlElement, font, xmlParser, container);
-                // CRITICAL: After adding repeated children, mark all containers as dirty to recalculate flex layout
+                
                 markAllContainersDirty(container);
                 LOGGER.trace("Marked all containers dirty after processing repeated elements");
             } catch (Exception e) {
@@ -474,7 +626,8 @@ public class ContainerBase extends BaseUIElement {
     }
 
     /**
-     * Recursively mark all containers as layout-dirty to force flex layout recalculation. This is needed after adding repeated elements so parent containers can recalculate with the new children.
+     * Marks state as dirty so dependent layout or caches are recomputed later.
+     * @param element the element input used by this operation
      */
     private static void markAllContainersDirty(BaseUIElement element) {
         if (element instanceof ContainerBase container) {
@@ -490,7 +643,11 @@ public class ContainerBase extends BaseUIElement {
     }
 
     /**
-     * Recursively process <repeated> and <layout> elements in a container and all its XML child elements.
+     * Performs the process repeated elements recursive operation for this instance.
+     * @param xmlElement the XML element that provides source attributes and child nodes
+     * @param font the font renderer used to measure and draw text
+     * @param xmlParser the xml parser input used by this operation
+     * @param container the container input used by this operation
      */
     private static void processRepeatedElementsRecursive(Element xmlElement, Font font, XMLLayoutParser xmlParser, ContainerBase container) {
         NodeList childNodes = xmlElement.getChildNodes();
@@ -502,7 +659,11 @@ public class ContainerBase extends BaseUIElement {
     }
 
     /**
-     * Process a single XML child element, handling repeated, layout, and container elements.
+     * Performs the process xml child operation for this instance.
+     * @param childElem the child elem input used by this operation
+     * @param font the font renderer used to measure and draw text
+     * @param xmlParser the xml parser input used by this operation
+     * @param container the container input used by this operation
      */
     private static void processXmlChild(Element childElem, Font font, XMLLayoutParser xmlParser, ContainerBase container) {
         String tagName = childElem.getTagName();
@@ -529,7 +690,11 @@ public class ContainerBase extends BaseUIElement {
     }
 
     /**
-     * Process a child container element, recursing if necessary.
+     * Performs the process child container operation for this instance.
+     * @param childElem the child elem input used by this operation
+     * @param font the font renderer used to measure and draw text
+     * @param xmlParser the xml parser input used by this operation
+     * @param container the container input used by this operation
      */
     private static void processChildContainer(Element childElem, Font font, XMLLayoutParser xmlParser, ContainerBase container) {
         String childId = childElem.getAttribute("id");
@@ -545,7 +710,10 @@ public class ContainerBase extends BaseUIElement {
     }
 
     /**
-     * Find a child container by ID in the given container's children list.
+     * Finds and returns the first matching value for the requested criteria.
+     * @param container the container input used by this operation
+     * @param id the string value representing id
+     * @return the matching child container by id value, or null when no match is available
      */
     private static ContainerBase findChildContainerById(ContainerBase container, String id) {
         if (container.flexChildren == null || container.flexChildren.isEmpty()) {
@@ -560,7 +728,11 @@ public class ContainerBase extends BaseUIElement {
     }
 
     /**
-     * Process a <repeated datasource="id"> element and add expanded children to the container. Supports both <layout> elements and direct UI flexChildren.
+     * Performs the process repeated element operation for this instance.
+     * @param repeatedElem the repeated elem input used by this operation
+     * @param font the font renderer used to measure and draw text
+     * @param xmlParser the xml parser input used by this operation
+     * @param container the container input used by this operation
      */
     private static void processRepeatedElement(Element repeatedElem, Font font, XMLLayoutParser xmlParser, ContainerBase container) {
         String datasourceId = repeatedElem.getAttribute(Constants.PROP_DATASOURCE);
@@ -578,7 +750,9 @@ public class ContainerBase extends BaseUIElement {
     }
 
     /**
-     * Validate datasource ID is present and non-empty.
+     * Validates the current state and enforces the expected constraints.
+     * @param datasourceId the identifier for datasource
+     * @return true if the requested condition is met; otherwise, false
      */
     private static boolean validateDatasourceId(String datasourceId) {
         if (datasourceId == null || datasourceId.isEmpty()) {
@@ -590,7 +764,11 @@ public class ContainerBase extends BaseUIElement {
     }
 
     /**
-     * Validate datasource exists and is non-empty.
+     * Validates the current state and enforces the expected constraints.
+     * @param datasource the datasource input used by this operation
+     * @param datasourceId the identifier for datasource
+     * @param xmlParser the xml parser input used by this operation
+     * @return true if the requested condition is met; otherwise, false
      */
     private static boolean validateDatasource(com.google.gson.JsonArray datasource, String datasourceId, XMLLayoutParser xmlParser) {
         if (datasource == null) {
@@ -608,7 +786,12 @@ public class ContainerBase extends BaseUIElement {
     }
 
     /**
-     * Expand all datasource items and process their child elements.
+     * Performs the expand repeated items operation for this instance.
+     * @param repeatedElem the repeated elem input used by this operation
+     * @param font the font renderer used to measure and draw text
+     * @param xmlParser the xml parser input used by this operation
+     * @param container the container input used by this operation
+     * @param datasource the datasource input used by this operation
      */
     private static void expandRepeatedItems(Element repeatedElem, Font font, XMLLayoutParser xmlParser, ContainerBase container, com.google.gson.JsonArray datasource) {
         for (int itemIdx = 0; itemIdx < datasource.size(); itemIdx++) {
@@ -618,7 +801,13 @@ public class ContainerBase extends BaseUIElement {
     }
 
     /**
-     * Process all child elements for a single repeated item.
+     * Performs the process repeated item children operation for this instance.
+     * @param repeatedElem the repeated elem input used by this operation
+     * @param font the font renderer used to measure and draw text
+     * @param xmlParser the xml parser input used by this operation
+     * @param container the container input used by this operation
+     * @param itemElement the item element input used by this operation
+     * @param itemIdx the numeric item idx value used during computation
      */
     private static void processRepeatedItemChildren(Element repeatedElem, Font font, XMLLayoutParser xmlParser, ContainerBase container, com.google.gson.JsonElement itemElement, int itemIdx) {
         NodeList childNodes = repeatedElem.getChildNodes();
@@ -630,7 +819,13 @@ public class ContainerBase extends BaseUIElement {
     }
 
     /**
-     * Process a single child element in a repeated context.
+     * Performs the process repeated child operation for this instance.
+     * @param childElem the child elem input used by this operation
+     * @param font the font renderer used to measure and draw text
+     * @param xmlParser the xml parser input used by this operation
+     * @param container the container input used by this operation
+     * @param itemElement the item element input used by this operation
+     * @param itemIdx the numeric item idx value used during computation
      */
     private static void processRepeatedChild(Element childElem, Font font, XMLLayoutParser xmlParser, ContainerBase container, com.google.gson.JsonElement itemElement, int itemIdx) {
         String childTagName = childElem.getTagName().toLowerCase();
@@ -644,20 +839,28 @@ public class ContainerBase extends BaseUIElement {
             processRepeatedLayout(childElem, font, xmlParser, container, itemElement, itemIdx);
         } else {
             Element copy = (Element) childElem.cloneNode(true);
-            substituteXmlAttributePlaceholders(copy, convertPlaceholdersToStrings(createItemParser(xmlParser, itemElement)));
+            substituteXmlAttributePlaceholders(copy, getPlaceholderValues(createItemParser(xmlParser, itemElement)));
             processRepeatedDirectElement(copy, font, container, itemElement);
         }
     }
 
     /**
-     * Check if child element should be skipped in repeated context.
+     * Computes and returns the should skip repeated child operation for this instance.
+     * @param childTag the child tag input used by this operation
+     * @return true if the requested condition is met; otherwise, false
      */
     private static boolean shouldSkipRepeatedChild(Constants.ElementTag childTag) {
         return childTag.equals(Constants.ElementTag.DATASOURCE) || childTag.equals(Constants.ElementTag.REPEATED);
     }
 
     /**
-     * Process a layout element in repeated context.
+     * Performs the process repeated layout operation for this instance.
+     * @param childElem the child elem input used by this operation
+     * @param font the font renderer used to measure and draw text
+     * @param xmlParser the xml parser input used by this operation
+     * @param container the container input used by this operation
+     * @param itemElement the item element input used by this operation
+     * @param itemIdx the numeric item idx value used during computation
      */
     private static void processRepeatedLayout(Element childElem, Font font, XMLLayoutParser xmlParser, ContainerBase container, com.google.gson.JsonElement itemElement, int itemIdx) {
         String layoutRef = childElem.getTextContent().trim();
@@ -673,7 +876,11 @@ public class ContainerBase extends BaseUIElement {
     }
 
     /**
-     * Process a direct UI element in repeated context.
+     * Performs the process repeated direct element operation for this instance.
+     * @param childElem the child elem input used by this operation
+     * @param font the font renderer used to measure and draw text
+     * @param container the container input used by this operation
+     * @param itemElement the item element input used by this operation
      */
     private static void processRepeatedDirectElement(Element childElem, Font font, ContainerBase container, com.google.gson.JsonElement itemElement) {
         logItemPlaceholders(itemElement);
@@ -689,7 +896,8 @@ public class ContainerBase extends BaseUIElement {
     }
 
     /**
-     * Log placeholders from item element.
+     * Performs the log item placeholders operation for this instance.
+     * @param itemElement the item element input used by this operation
      */
     private static void logItemPlaceholders(com.google.gson.JsonElement itemElement) {
         if (itemElement.isJsonObject()) {
@@ -705,7 +913,10 @@ public class ContainerBase extends BaseUIElement {
     }
 
     /**
-     * Add a repeated child element to container with auto-positioning if needed.
+     * Adds the provided value to this object and updates dependent state.
+     * @param container the container input used by this operation
+     * @param childElement the child element input used by this operation
+     * @param childElem the child elem input used by this operation
      */
     private static void addRepeatedChildToContainer(ContainerBase container, UIElement childElement, Element childElem) {
         boolean autoX = container.flexLayout != null && childElem.getAttribute("x").isEmpty();
@@ -714,7 +925,11 @@ public class ContainerBase extends BaseUIElement {
     }
 
     /**
-     * Process a <layout>path/to/layout</layout> element and add it to the container.
+     * Performs the process layout element operation for this instance.
+     * @param layoutElem the layout elem input used by this operation
+     * @param font the font renderer used to measure and draw text
+     * @param xmlParser the xml parser input used by this operation
+     * @param container the container input used by this operation
      */
     private static void processLayoutElement(Element layoutElem, Font font, XMLLayoutParser xmlParser, ContainerBase container) {
         String layoutRef = layoutElem.getTextContent().trim();
@@ -726,7 +941,7 @@ public class ContainerBase extends BaseUIElement {
         LOGGER.trace("Processing single <layout> element: {}", layoutRef);
         UIElement layoutElement = loadLayoutElement(layoutRef, font, xmlParser);
         if (layoutElement != null) {
-            // Allow flex/grid layout to auto-position this child if no x/y specified
+            
             boolean autoX = container.flexLayout != null && layoutElem.getAttribute("x").isEmpty();
             boolean autoY = container.flexLayout != null && layoutElem.getAttribute("y").isEmpty();
             container.addChild(layoutElement, autoX, autoY);
@@ -735,7 +950,11 @@ public class ContainerBase extends BaseUIElement {
     }
 
     /**
-     * Load a layout file and create UIElements from it. The layout reference format is: "namespace:path" or "namespace:path/to/layout"
+     * Loads and prepares runtime data from the provided source context.
+     * @param layoutRef the string value representing layout ref
+     * @param font the font renderer used to measure and draw text
+     * @param xmlParser the xml parser input used by this operation
+     * @return the computed result produced by this operation
      */
     private static UIElement loadLayoutElement(String layoutRef, Font font, XMLLayoutParser xmlParser) {
         try {
@@ -747,7 +966,7 @@ public class ContainerBase extends BaseUIElement {
                 return null;
             }
 
-            substituteXmlAttributePlaceholders(layoutElem, convertPlaceholdersToStrings(xmlParser));
+            substituteXmlAttributePlaceholders(layoutElem, getPlaceholderValues(xmlParser));
             UIElement element = UIElementFactory.createElementFromXml(layoutElem, font);
             LOGGER.trace("Loaded layout element from reference: {}", layoutRef);
             return element;
@@ -758,7 +977,12 @@ public class ContainerBase extends BaseUIElement {
     }
 
     /**
-     * Load a layout file and create UIElements from it, applying datasource item placeholders.
+     * Loads and prepares runtime data from the provided source context.
+     * @param layoutRef the string value representing layout ref
+     * @param font the font renderer used to measure and draw text
+     * @param xmlParser the xml parser input used by this operation
+     * @param itemElement the item element input used by this operation
+     * @return the computed result produced by this operation
      */
     private static UIElement loadLayoutForRepeatedItem(String layoutRef, Font font, XMLLayoutParser xmlParser, com.google.gson.JsonElement itemElement) {
         try {
@@ -775,21 +999,32 @@ public class ContainerBase extends BaseUIElement {
             }
 
             XMLLayoutParser itemParser = createItemParser(xmlParser, itemElement);
-            java.util.Map<String, String> stringPlaceholders = convertPlaceholdersToStrings(itemParser);
+            java.util.Map<String, Object> placeholders = getPlaceholderValues(itemParser);
 
-            substituteXmlAttributePlaceholders(layoutElem, stringPlaceholders);
+            substituteXmlAttributePlaceholders(layoutElem, placeholders);
 
-            return createAndProcessElement(layoutElem, font, stringPlaceholders, layoutRef);
+            return createAndProcessElement(layoutElem, font, placeholders, layoutRef);
         } catch (Exception e) {
             LOGGER.error("Error loading repeated layout '{}': {}", layoutRef, e.getMessage());
             return null;
         }
     }
 
+    /**
+     * Parses the provided input value into the internal type expected by this API.
+     * @param layoutRef the string value representing layout ref
+     * @return the parsed value produced from the provided input
+     */
     private static String parseLayoutReference(String layoutRef) {
         return layoutRef;
     }
 
+    /**
+     * Loads and prepares runtime data from the provided source context.
+     * @param layoutRef the string value representing layout ref
+     * @param xmlParser the xml parser input used by this operation
+     * @return the computed result produced by this operation
+     */
     private static org.w3c.dom.Element loadLayoutXml(String layoutRef, XMLLayoutParser xmlParser) {
         org.w3c.dom.Element layoutElem = xmlParser.loadLayoutElement(layoutRef);
         if (layoutElem == null) {
@@ -799,6 +1034,12 @@ public class ContainerBase extends BaseUIElement {
         return layoutElem;
     }
 
+    /**
+     * Creates and returns a configured object using the provided inputs.
+     * @param xmlParser the xml parser input used by this operation
+     * @param itemElement the item element input used by this operation
+     * @return the computed result produced by this operation
+     */
     private static XMLLayoutParser createItemParser(XMLLayoutParser xmlParser, com.google.gson.JsonElement itemElement) {
         XMLLayoutParser itemParser = new XMLLayoutParser();
         itemParser.setPlaceholders(xmlParser.getPlaceholders());
@@ -810,6 +1051,11 @@ public class ContainerBase extends BaseUIElement {
         return itemParser;
     }
 
+    /**
+     * Adds the provided value to this object and updates dependent state.
+     * @param itemObj the item obj input used by this operation
+     * @param itemParser the item parser input used by this operation
+     */
     private static void addItemPropertiesToParser(com.google.gson.JsonObject itemObj, XMLLayoutParser itemParser) {
         for (String key : itemObj.keySet()) {
             com.google.gson.JsonElement value = itemObj.get(key);
@@ -821,23 +1067,24 @@ public class ContainerBase extends BaseUIElement {
         }
     }
 
-    private static java.util.Map<String, String> convertPlaceholdersToStrings(XMLLayoutParser itemParser) {
-        java.util.Map<String, String> stringPlaceholders = new java.util.HashMap<>();
-        java.util.Map<String, Object> allPlaceholders = itemParser.getPlaceholders();
-
-        for (java.util.Map.Entry<String, Object> entry : allPlaceholders.entrySet()) {
-            if (entry.getValue() != null) {
-                stringPlaceholders.put(entry.getKey(), entry.getValue().toString());
-            }
-        }
+    private static java.util.Map<String, Object> getPlaceholderValues(XMLLayoutParser itemParser) {
+        java.util.Map<String, Object> placeholders = new java.util.HashMap<>(itemParser.getPlaceholders());
 
         LOGGER.debug("Before placeholder substitution in XML");
-        LOGGER.debug("  Placeholders available: {}", stringPlaceholders.keySet());
+        LOGGER.debug("  Placeholders available: {}", placeholders.keySet());
 
-        return stringPlaceholders;
+        return placeholders;
     }
 
-    private static UIElement createAndProcessElement(org.w3c.dom.Element layoutElem, Font font, java.util.Map<String, String> stringPlaceholders, String resourcePath) {
+    /**
+     * Creates and returns a configured object using the provided inputs.
+     * @param layoutElem the layout elem input used by this operation
+     * @param font the font renderer used to measure and draw text
+     * @param placeholders the collection of values consumed by this operation
+     * @param resourcePath the string value representing resource path
+     * @return the computed result produced by this operation
+     */
+    private static UIElement createAndProcessElement(org.w3c.dom.Element layoutElem, Font font, java.util.Map<String, Object> placeholders, String resourcePath) {
         LOGGER.debug("After placeholder substitution in XML");
         LOGGER.debug("Creating UI element from parsed layout");
 
@@ -845,7 +1092,7 @@ public class ContainerBase extends BaseUIElement {
         LOGGER.debug("  Result: {}", element != null ? element.getClass().getSimpleName() : "null");
 
         if (element != null) {
-            applyPlaceholdersToElement(element, stringPlaceholders);
+            applyPlaceholdersToElement(element, placeholders);
         }
 
         LOGGER.trace("Loaded repeated layout element from: {}", resourcePath);
@@ -853,60 +1100,50 @@ public class ContainerBase extends BaseUIElement {
     }
 
     /**
-     * Recursively substitute placeholders in XML element attributes. Replaces {{key}} patterns in attribute values with actual values.
+     * Performs the substitute xml attribute placeholders operation for this instance.
+     * @param elem the elem input used by this operation
+     * @param placeholders the placeholder values used to replace template tokens
      */
-    private static void substituteXmlAttributePlaceholders(Element elem, java.util.Map<String, String> placeholders) {
-        // Rows are resolved later with their own values overriding screen defaults.
+    private static void substituteXmlAttributePlaceholders(Element elem, java.util.Map<String, Object> placeholders) {
+        
         if (placeholders.isEmpty() || "repeated".equals(elem.getTagName()))
             return;
 
-        // Replace placeholders in all attributes of this element
+        
         org.w3c.dom.NamedNodeMap attrs = elem.getAttributes();
         for (int i = 0; i < attrs.getLength(); i++) {
             org.w3c.dom.Attr attr = (org.w3c.dom.Attr) attrs.item(i);
             String value = attr.getValue();
-            String substituted = value;
-
-            // Replace all {{key}} patterns with their values
-            for (java.util.Map.Entry<String, String> entry : placeholders.entrySet()) {
-                String pattern = "{{" + entry.getKey() + "}}";
-                if (value.contains(pattern)) {
-                    substituted = substituted.replace(pattern, entry.getValue());
-                }
-            }
-
-            // If value changed, update the attribute
+            String substituted = PlaceholderEngine.render(value, placeholders);
             if (!substituted.equals(value)) {
                 attr.setValue(substituted);
             }
         }
 
-        // Recursively process child elements
+        
         NodeList children = elem.getChildNodes();
         for (int i = 0; i < children.getLength(); i++) {
             if (children.item(i) instanceof Element childElem) {
                 substituteXmlAttributePlaceholders(childElem, placeholders);
             } else if (children.item(i).getNodeType() == org.w3c.dom.Node.TEXT_NODE || children.item(i).getNodeType() == org.w3c.dom.Node.CDATA_SECTION_NODE) {
                 String text = children.item(i).getNodeValue();
-                for (var entry : placeholders.entrySet())
-                    text = text.replace("{{" + entry.getKey() + "}}", entry.getValue());
-                children.item(i).setNodeValue(text);
+                children.item(i).setNodeValue(PlaceholderEngine.render(text, placeholders));
             }
         }
     }
 
     /**
-     * Recursively apply placeholders to a UIElement tree. This replaces {{key}} patterns in text elements with values from the placeholders map.
+     * Applies the requested transformation to this object and related child state.
+     * @param element the element input used by this operation
+     * @param placeholders the placeholder values used to replace template tokens
      */
-    private static void applyPlaceholdersToElement(UIElement element, java.util.Map<String, String> placeholders) {
+    private static void applyPlaceholdersToElement(UIElement element, java.util.Map<String, Object> placeholders) {
         if (element instanceof TextElement textElem) {
             String text = textElem.getText();
             if (text != null) {
-                // Apply the row's values, independently of the screen's placeholders.
-                for (var entry : placeholders.entrySet())
-                    text = text.replace("{{" + entry.getKey() + "}}", entry.getValue());
-                textElem.setText(text);
-                LOGGER.trace("Text element: {}", text);
+                String rendered = PlaceholderEngine.render(text, placeholders);
+                textElem.setText(rendered);
+                LOGGER.trace("Text element: {}", rendered);
             }
         } else if (element instanceof ContainerBase containerElem && containerElem.flexChildren != null) {
             for (UIElement child : containerElem.flexChildren) {
@@ -914,9 +1151,15 @@ public class ContainerBase extends BaseUIElement {
             }
         }
 
-        // Other element types don't typically have placeholder text
+        
     }
 
+    /**
+     * Returns the current first child element by name stored on this instance.
+     * @param parent the parent input used by this operation
+     * @param tagName the string value representing tag name
+     * @return the current first child element by name value
+     */
     private static Element getFirstChildElementByName(Element parent, String tagName) {
         NodeList nodes = parent.getChildNodes();
         for (int i = 0; i < nodes.getLength(); i++) {
@@ -929,7 +1172,9 @@ public class ContainerBase extends BaseUIElement {
     }
 
     /**
-     * Parse FlexLayout configuration from XML element.
+     * Parses the provided input value into the internal type expected by this API.
+     * @param flexElem the flex elem input used by this operation
+     * @return the parsed value produced from the provided input
      */
     private static FlexLayoutConfig parseFlexLayoutFromXml(Element flexElem) {
         FlexLayoutConfig config = new FlexLayoutConfig();
@@ -963,7 +1208,7 @@ public class ContainerBase extends BaseUIElement {
             try {
                 config.gap = Integer.parseInt(gapStr);
             } catch (NumberFormatException e) {
-                // Use default
+                
             }
         }
 
@@ -972,7 +1217,7 @@ public class ContainerBase extends BaseUIElement {
             try {
                 config.rowGap = Integer.parseInt(rowGapStr);
             } catch (NumberFormatException e) {
-                // Use default
+                
             }
         }
 
@@ -981,7 +1226,7 @@ public class ContainerBase extends BaseUIElement {
             try {
                 config.columnGap = Integer.parseInt(columnGapStr);
             } catch (NumberFormatException e) {
-                // Use default
+                
             }
         }
 
@@ -991,7 +1236,7 @@ public class ContainerBase extends BaseUIElement {
         }
         config.wrap = Constants.FlexWrapValue.fromString(wrap);
 
-        // Parse padding if present (from child element)
+        
         Element paddingElem = getFirstChildElementByName(flexElem, Constants.PROP_PADDING);
         if (paddingElem != null) {
             String topStr = paddingElem.getAttribute(Constants.PROP_TOP);
@@ -999,7 +1244,7 @@ public class ContainerBase extends BaseUIElement {
                 try {
                     config.paddingTop = Integer.parseInt(topStr);
                 } catch (NumberFormatException e) {
-                    // Use default
+                    
                 }
             }
             String rightStr = paddingElem.getAttribute(Constants.PROP_RIGHT);
@@ -1007,7 +1252,7 @@ public class ContainerBase extends BaseUIElement {
                 try {
                     config.paddingRight = Integer.parseInt(rightStr);
                 } catch (NumberFormatException e) {
-                    // Use default
+                    
                 }
             }
             String bottomStr = paddingElem.getAttribute(Constants.PROP_BOTTOM);
@@ -1015,7 +1260,7 @@ public class ContainerBase extends BaseUIElement {
                 try {
                     config.paddingBottom = Integer.parseInt(bottomStr);
                 } catch (NumberFormatException e) {
-                    // Use default
+                    
                 }
             }
             String leftStr = paddingElem.getAttribute(Constants.PROP_LEFT);
@@ -1023,7 +1268,7 @@ public class ContainerBase extends BaseUIElement {
                 try {
                     config.paddingLeft = Integer.parseInt(leftStr);
                 } catch (NumberFormatException e) {
-                    // Use default
+                    
                 }
             }
         }
@@ -1032,7 +1277,7 @@ public class ContainerBase extends BaseUIElement {
     }
 
     /**
-     * Auto-size container based on its children's dimensions. Used when container has width=0 or height=0 (auto-sizing mode). For column direction: getComputedWidth() = max child width, getComputedHeight() = sum of child heights + gaps For row direction: getComputedWidth() = sum of child widths + gaps, getComputedHeight() = max child height
+     * Performs the auto size container operation for this instance.
      */
     private void autoSizeContainer() {
         String containerId = getId() != null ? getId() : "(root)";
@@ -1049,8 +1294,8 @@ public class ContainerBase extends BaseUIElement {
 
         boolean isRow = flexLayout.direction == Constants.FlexDirectionValue.ROW;
 
-        // CSS-like behavior: only auto-size dimensions that are truly "auto" (explicitly 0 / unspecified)
-        // Explicit absolute sizes (e.g., width="200") must be preserved.
+        
+        
         Dimension widthDim = getWidthDimension();
         Dimension heightDim = getHeightDimension();
         boolean shouldAutoSizeWidth = widthDim.isAuto() || (widthDim.getAbsoluteValue() == 0 && !widthDim.isPercentage());
@@ -1070,6 +1315,9 @@ public class ContainerBase extends BaseUIElement {
         updateDimensionsIfChanged(containerId, computedWidth, computedHeight);
     }
 
+    /**
+     * Performs the log child dimensions operation for this instance.
+     */
     private void logChildDimensions() {
         for (int c = 0; c < flexChildren.size(); c++) {
             UIElement child = flexChildren.get(c);
@@ -1077,6 +1325,11 @@ public class ContainerBase extends BaseUIElement {
         }
     }
 
+    /**
+     * Computes and returns the compute width operation for this instance.
+     * @param isRow true to enable row; false to disable it
+     * @return the computed result produced by this operation
+     */
     private int computeWidth(boolean isRow) {
         LOGGER.trace("autoSizeContainer [{}]: calculating getComputedWidth() from children", getId() != null ? getId() : "(root)");
         int computedWidth = flexLayout.paddingLeft + flexLayout.paddingRight;
@@ -1090,6 +1343,10 @@ public class ContainerBase extends BaseUIElement {
         return computedWidth;
     }
 
+    /**
+     * Computes and returns the compute width for row operation for this instance.
+     * @return the computed result produced by this operation
+     */
     private int computeWidthForRow() {
         int width = 0;
         int gapCount = 0;
@@ -1097,15 +1354,15 @@ public class ContainerBase extends BaseUIElement {
         for (int i = 0; i < flexChildren.size(); i++) {
             UIElement child = flexChildren.get(i);
 
-            // Skip flex-grow children - they expand to fill space
+            
             if (child instanceof BaseUIElement baseElement && baseElement.getFlexGrow() > 0) {
                 LOGGER.trace("Skipping flex-grow child [{}] in width calculation", baseElement.getId());
-                // Don't add this child's width; it will expand to fill remaining space
+                
                 continue;
             }
 
-            // CRITICAL FIX: Use getTotalWidth() to include child's margins in calculation
-            // This ensures that containers with auto getComputedWidth() properly account for all child sizes
+            
+            
             if (child instanceof BaseUIElement base) {
                 width += base.getTotalWidth();
                 LOGGER.trace("  Row width contribution from [{}]: {}", base.getId(), base.getTotalWidth());
@@ -1116,7 +1373,7 @@ public class ContainerBase extends BaseUIElement {
             gapCount++;
         }
 
-        // Add gaps between non-flex-grow flexChildren
+        
         if (gapCount > 1) {
             width += getMainAxisGap() * (gapCount - 1);
             LOGGER.trace("  Row gap width: {} gaps × {} = {}", gapCount - 1, getMainAxisGap(), getMainAxisGap() * (gapCount - 1));
@@ -1125,10 +1382,15 @@ public class ContainerBase extends BaseUIElement {
         return width;
     }
 
+    /**
+     * Computes and returns the compute width for column operation for this instance.
+     * @param baseWidth the numeric base width value used during computation
+     * @return the computed result produced by this operation
+     */
     private int computeWidthForColumn(int baseWidth) {
         int maxWidth = baseWidth;
         for (UIElement child : flexChildren) {
-            // CRITICAL FIX: Use getTotalWidth() to include child's margins in calculation
+            
             if (child instanceof BaseUIElement base) {
                 maxWidth = Math.max(maxWidth, flexLayout.paddingLeft + base.getTotalWidth() + flexLayout.paddingRight);
                 LOGGER.trace("  Column max width updated to: {} (child {})", maxWidth, base.getId());
@@ -1139,6 +1401,11 @@ public class ContainerBase extends BaseUIElement {
         return maxWidth;
     }
 
+    /**
+     * Computes and returns the compute height operation for this instance.
+     * @param isRow true to enable row; false to disable it
+     * @return the computed result produced by this operation
+     */
     private int computeHeight(boolean isRow) {
         String containerId = getId() != null ? getId() : "(root)";
         LOGGER.trace("computeHeight [{}]: calculating from children (direction={}, isRow={})", containerId, flexLayout.direction, isRow);
@@ -1154,6 +1421,11 @@ public class ContainerBase extends BaseUIElement {
         return computedHeight;
     }
 
+    /**
+     * Computes and returns the compute height for row operation for this instance.
+     * @param baseHeight the numeric base height value used during computation
+     * @return the computed result produced by this operation
+     */
     private int computeHeightForRow(int baseHeight) {
         String containerId = getId() != null ? getId() : "(unnamed)";
         if (containerId.contains("trade")) {
@@ -1171,12 +1443,12 @@ public class ContainerBase extends BaseUIElement {
 
         int maxHeight = baseHeight;
         for (UIElement child : flexChildren) {
-            // Skip flex-grow children - they expand to fill space
+            
             if (child instanceof BaseUIElement baseElement && baseElement.getFlexGrow() > 0) {
                 LOGGER.trace("Skipping flex-grow child in row height calculation");
                 continue;
             }
-            // CRITICAL FIX: Use getTotalHeight() to include child's margins in calculation
+            
             if (child instanceof BaseUIElement base) {
                 maxHeight = Math.max(maxHeight, flexLayout.paddingTop + base.getTotalHeight() + flexLayout.paddingBottom);
                 LOGGER.trace("  Row max height updated to: {} (child {})", maxHeight, base.getId());
@@ -1190,6 +1462,10 @@ public class ContainerBase extends BaseUIElement {
         return maxHeight;
     }
 
+    /**
+     * Computes and returns the compute wrapped row content height operation for this instance.
+     * @return the computed result produced by this operation
+     */
     private int computeWrappedRowContentHeight() {
         String containerId = getId() != null ? getId() : "(unnamed)";
         int innerWidth = Math.max(0, getComputedWidth() - flexLayout.paddingLeft - flexLayout.paddingRight);
@@ -1211,7 +1487,7 @@ public class ContainerBase extends BaseUIElement {
             }
 
             Spacing margin = child instanceof BaseUIElement base ? base.getMargin() : new Spacing();
-            // CRITICAL FIX: Use getChildWidthForLayout/getChildHeightForLayout to get COMPUTED dimensions for ContainerBase children
+            
             int childWidth = getChildWidthForLayout(child);
             int childHeight = getChildHeightForLayout(child);
             int childOuterWidth = Math.max(0, childWidth) + margin.getLeft() + margin.getRight();
@@ -1255,18 +1531,34 @@ public class ContainerBase extends BaseUIElement {
         return totalContentHeight;
     }
 
+    /**
+     * Checks whether wrapped is currently enabled or satisfied.
+     * @return true if the requested condition is met; otherwise, false
+     */
     private boolean isWrapped() {
         return flexLayout != null && flexLayout.wrap != null && flexLayout.wrap != Constants.FlexWrapValue.NOWRAP;
     }
 
+    /**
+     * Checks whether row wrap enabled is currently enabled or satisfied.
+     * @return true if the requested condition is met; otherwise, false
+     */
     private boolean isRowWrapEnabled() {
         return flexLayout != null && flexLayout.direction == Constants.FlexDirectionValue.ROW && isWrapped();
     }
 
+    /**
+     * Checks whether column wrap enabled is currently enabled or satisfied.
+     * @return true if the requested condition is met; otherwise, false
+     */
     private boolean isColumnWrapEnabled() {
         return flexLayout != null && flexLayout.direction == Constants.FlexDirectionValue.COLUMN && isWrapped();
     }
 
+    /**
+     * Returns the current main axis gap stored on this instance.
+     * @return the current main axis gap value
+     */
     private int getMainAxisGap() {
         if (flexLayout == null) {
             return 0;
@@ -1279,6 +1571,10 @@ public class ContainerBase extends BaseUIElement {
         return flexLayout.rowGap >= 0 ? flexLayout.rowGap : flexLayout.gap;
     }
 
+    /**
+     * Returns the current cross axis gap stored on this instance.
+     * @return the current cross axis gap value
+     */
     private int getCrossAxisGap() {
         if (flexLayout == null) {
             return 0;
@@ -1291,19 +1587,23 @@ public class ContainerBase extends BaseUIElement {
         return flexLayout.columnGap >= 0 ? flexLayout.columnGap : flexLayout.gap;
     }
 
+    /**
+     * Computes and returns the compute height for column operation for this instance.
+     * @return the computed result produced by this operation
+     */
     private int computeHeightForColumn() {
         String containerId = getId() != null ? getId() : "(root)";
         int height = 0;
         for (int i = 0; i < flexChildren.size(); i++) {
             UIElement child = flexChildren.get(i);
 
-            // Skip flex-grow children - they expand to fill space
+            
             if (child instanceof BaseUIElement baseElement && baseElement.getFlexGrow() > 0) {
                 LOGGER.trace("Skipping flex-grow child [{}] in height calculation", baseElement.getId());
                 continue;
             }
 
-            // CRITICAL FIX: Use getTotalHeight() to include child's margins in calculation
+            
             if (child instanceof BaseUIElement base) {
                 int childHeight = base.getTotalHeight();
                 height += childHeight;
@@ -1324,6 +1624,10 @@ public class ContainerBase extends BaseUIElement {
         return height;
     }
 
+    /**
+     * Computes and returns the compute wrapped column content width operation for this instance.
+     * @return the computed result produced by this operation
+     */
     private int computeWrappedColumnContentWidth() {
         int innerHeight = Math.max(0, getComputedHeight() - flexLayout.paddingTop - flexLayout.paddingBottom);
         if (innerHeight <= 0) {
@@ -1345,8 +1649,14 @@ public class ContainerBase extends BaseUIElement {
         return total;
     }
 
+    /**
+     * Updates internal state based on the provided inputs and current configuration.
+     * @param containerId the identifier for container
+     * @param computedWidth the numeric computed width value used during computation
+     * @param computedHeight the numeric computed height value used during computation
+     */
     private void updateDimensionsIfChanged(String containerId, int computedWidth, int computedHeight) {
-        // Apply minimum constraints from RenderStyle if present
+        
         RenderStyle renderStyle = getRenderStyle();
         if (renderStyle != null) {
             if (renderStyle.hasMinWidth()) {
@@ -1361,9 +1671,9 @@ public class ContainerBase extends BaseUIElement {
         int currentComputedHeight = getComputedHeight();
 
         if (computedWidth != currentComputedWidth || computedHeight != currentComputedHeight) {
-            // CRITICAL: Update ONLY the computed values, NOT the original Dimension objects
-            // The original Dimensions must stay as "auto" so that subsequent render calls
-            // will re-evaluate them based on current child dimensions
+            
+            
+            
             this.computedWidth = computedWidth;
             this.computedHeight = computedHeight;
             LOGGER.trace("autoSizeContainer [{}]: updated computed size to {}x{}", containerId, computedWidth, computedHeight);
@@ -1371,7 +1681,7 @@ public class ContainerBase extends BaseUIElement {
     }
 
     /**
-     * Apply flex-grow sizing to flexChildren. Children with flex-grow > 0 expand proportionally to fill remaining space.
+     * Applies the requested transformation to this object and related child state.
      */
     private void applyFlexGrowToChildren() {
         if (flexLayout == null || flexChildren.isEmpty()) {
@@ -1382,7 +1692,7 @@ public class ContainerBase extends BaseUIElement {
         FlexGrowData flexData = collectFlexGrowChildren();
 
         if (flexData.flexGrowChildren.isEmpty()) {
-            return; // No flex-grow flexChildren
+            return; 
         }
 
         if (isRow) {
@@ -1392,6 +1702,10 @@ public class ContainerBase extends BaseUIElement {
         }
     }
 
+    /**
+     * Computes and returns the collect flex grow children operation for this instance.
+     * @return the computed result produced by this operation
+     */
     private FlexGrowData collectFlexGrowChildren() {
         List<BaseUIElement> flexGrowChildren = new ArrayList<>();
         int totalFlexGrow = 0;
@@ -1406,6 +1720,10 @@ public class ContainerBase extends BaseUIElement {
         return new FlexGrowData(flexGrowChildren, totalFlexGrow);
     }
 
+    /**
+     * Applies the requested transformation to this object and related child state.
+     * @param flexData the flex data input used by this operation
+     */
     private void applyFlexGrowRow(FlexGrowData flexData) {
         int occupiedSpace = flexLayout.paddingLeft + flexLayout.paddingRight;
         int gap = getMainAxisGap() * Math.max(0, flexChildren.size() - 1);
@@ -1420,6 +1738,10 @@ public class ContainerBase extends BaseUIElement {
         distributeFlexGrowWidth(flexData, availableWidth);
     }
 
+    /**
+     * Applies the requested transformation to this object and related child state.
+     * @param flexData the flex data input used by this operation
+     */
     private void applyFlexGrowColumn(FlexGrowData flexData) {
         int occupiedSpace = flexLayout.paddingTop + flexLayout.paddingBottom;
         int gap = getMainAxisGap() * Math.max(0, flexChildren.size() - 1);
@@ -1434,10 +1756,20 @@ public class ContainerBase extends BaseUIElement {
         distributeFlexGrowHeight(flexData, availableHeight);
     }
 
+    /**
+     * Checks whether flex grow child is currently enabled or satisfied.
+     * @param child the child input used by this operation
+     * @return true if the requested condition is met; otherwise, false
+     */
     private boolean isFlexGrowChild(UIElement child) {
         return child instanceof BaseUIElement baseElement && baseElement.getFlexGrow() > 0;
     }
 
+    /**
+     * Performs the distribute flex grow width operation for this instance.
+     * @param flexData the flex data input used by this operation
+     * @param availableWidth the numeric available width value used during computation
+     */
     private void distributeFlexGrowWidth(FlexGrowData flexData, int availableWidth) {
         for (BaseUIElement flexChild : flexData.flexGrowChildren) {
             int childFlexGrow = flexChild.getFlexGrow();
@@ -1447,6 +1779,11 @@ public class ContainerBase extends BaseUIElement {
         }
     }
 
+    /**
+     * Performs the distribute flex grow height operation for this instance.
+     * @param flexData the flex data input used by this operation
+     * @param availableHeight the numeric available height value used during computation
+     */
     private void distributeFlexGrowHeight(FlexGrowData flexData, int availableHeight) {
         for (BaseUIElement flexChild : flexData.flexGrowChildren) {
             int childFlexGrow = flexChild.getFlexGrow();
@@ -1460,6 +1797,11 @@ public class ContainerBase extends BaseUIElement {
         final List<BaseUIElement> flexGrowChildren;
         final int totalFlexGrow;
 
+        /**
+         * Creates a new FlexGrowData instance and initializes the internal state required for safe use by callers.
+         * @param flexGrowChildren the collection of values consumed by this operation
+         * @param totalFlexGrow the numeric total flex grow value used during computation
+         */
         FlexGrowData(List<BaseUIElement> flexGrowChildren, int totalFlexGrow) {
             this.flexGrowChildren = flexGrowChildren;
             this.totalFlexGrow = totalFlexGrow;
@@ -1467,7 +1809,8 @@ public class ContainerBase extends BaseUIElement {
     }
 
     /**
-     * Apply flex layout to children based on direction and justify alignment. Supports "flex-start", "center", "even", and "between" alignment modes.
+     * Updates the padding setting used by this instance in subsequent operations.
+     * @param value the value to assign, parse, or otherwise process
      */
     @Override
     public void setPadding(Object value) {
@@ -1481,12 +1824,15 @@ public class ContainerBase extends BaseUIElement {
         }
     }
 
+    /**
+     * Applies the requested transformation to this object and related child state.
+     */
     private void applyFlowLayout() {
         if (flexLayout == null) {
             return;
         }
 
-        // Resolve percentages before measuring wrapped content, not during positioning.
+        
         boolean hasWrappedLabels = false;
         boolean hasGrowingLabel = false;
         for (UIElement child : flexChildren) {
@@ -1555,7 +1901,11 @@ public class ContainerBase extends BaseUIElement {
         positionChildren(participatingChildren, isRow, innerX, innerY, innerWidth, innerHeight, state);
     }
 
-    // Auto-sized containers must not use their previous intrinsic width as a permanent constraint.
+    
+    /**
+     * Computes and returns the available label width operation for this instance.
+     * @return the computed result produced by this operation
+     */
     private int availableLabelWidth() {
         int width = getWidth();
         if (getWidthDimension().isAuto()) {
@@ -1564,7 +1914,11 @@ public class ContainerBase extends BaseUIElement {
         return Math.max(0, width - getPadding().getHorizontal());
     }
 
-    // Reserve fixed siblings and gaps, then shrink wrapping labels in proportion to their preferred widths.
+    
+    /**
+     * Performs the fit row labels operation for this instance.
+     * @param children the collection of values consumed by this operation
+     */
     private void fitRowLabels(List<UIElement> children) {
         int remaining = availableLabelWidth() - Math.max(0, children.size() - 1) * getMainAxisGap();
         int requested = 0;
@@ -1588,6 +1942,12 @@ public class ContainerBase extends BaseUIElement {
         }
     }
 
+    /**
+     * Performs the distribute main axis space operation for this instance.
+     * @param children the collection of values consumed by this operation
+     * @param row true to enable row; false to disable it
+     * @param available the numeric available value used during computation
+     */
     private void distributeMainAxisSpace(List<UIElement> children, boolean row, int available) {
         int used = Math.max(0, children.size() - 1) * getMainAxisGap();
         int totalGrow = 0;
@@ -1602,7 +1962,7 @@ public class ContainerBase extends BaseUIElement {
             if (!"auto".equals(base.getFlexBasis()))
                 basis = Dimension.parse(base.getFlexBasis());
             int size = basis.isAuto() ? (row ? child.getWidth() : child.getHeight()) : basis.resolve(available);
-            // overflow:auto has an automatic minimum of zero on its main axis.
+            
             bases.put(base, size);
             used += size + (row ? base.getMargin().getLeft() + base.getMargin().getRight() : base.getMargin().getTop() + base.getMargin().getBottom());
             totalGrow += base.getFlexGrow();
@@ -1617,6 +1977,15 @@ public class ContainerBase extends BaseUIElement {
         }
     }
 
+    /**
+     * Performs the position children row wrap operation for this instance.
+     * @param participatingChildren the collection of values consumed by this operation
+     * @param innerX the numeric inner x value used during computation
+     * @param innerY the numeric inner y value used during computation
+     * @param innerWidth the numeric inner width value used during computation
+     * @param innerHeight the numeric inner height value used during computation
+     * @param justify the justify input used by this operation
+     */
     private void positionChildrenRowWrap(List<UIElement> participatingChildren, int innerX, int innerY, int innerWidth, int innerHeight, Constants.JustifyContentValue justify) {
         List<List<UIElement>> lines = buildWrappedLines(participatingChildren, innerWidth);
         if (lines.isEmpty()) {
@@ -1638,12 +2007,24 @@ public class ContainerBase extends BaseUIElement {
         positionRowWrappedLines(lines, lineHeights, lineTops, innerX, innerY, innerWidth, innerHeight, justify, wrapReverse);
     }
 
+    /**
+     * Calculates a derived result using the provided values and existing state.
+     * @param lines the collection of values consumed by this operation
+     * @param lineHeights the line heights input used by this operation
+     */
     private void calculateLineHeights(List<List<UIElement>> lines, int[] lineHeights) {
         for (int i = 0; i < lines.size(); i++) {
             lineHeights[i] = getLineHeight(lines.get(i));
         }
     }
 
+    /**
+     * Calculates a derived result using the provided values and existing state.
+     * @param lineHeights the line heights input used by this operation
+     * @param lineCount the numeric line count value used during computation
+     * @param baseCrossGap the numeric base cross gap value used during computation
+     * @return the computed result produced by this operation
+     */
     private int calculateTotalBlockHeight(int[] lineHeights, int lineCount, int baseCrossGap) {
         int totalLineHeights = 0;
         for (int height : lineHeights) {
@@ -1653,6 +2034,14 @@ public class ContainerBase extends BaseUIElement {
         return totalLineHeights + totalCrossGap;
     }
 
+    /**
+     * Calculates a derived result using the provided values and existing state.
+     * @param lineCount the numeric line count value used during computation
+     * @param freeCrossSpace the numeric free cross space value used during computation
+     * @param baseCrossGap the numeric base cross gap value used during computation
+     * @param lineHeights the line heights input used by this operation
+     * @return the computed result produced by this operation
+     */
     private CrossAxisState calculateCrossAxisAlignment(int lineCount, int freeCrossSpace, int baseCrossGap, int[] lineHeights) {
         int startOffset = 0;
         int effectiveGap = baseCrossGap;
@@ -1689,6 +2078,11 @@ public class ContainerBase extends BaseUIElement {
         return new CrossAxisState(startOffset, effectiveGap);
     }
 
+    /**
+     * Performs the stretch line heights operation for this instance.
+     * @param lineHeights the line heights input used by this operation
+     * @param freeCrossSpace the numeric free cross space value used during computation
+     */
     private void stretchLineHeights(int[] lineHeights, int freeCrossSpace) {
         if (lineHeights.length > 0) {
             int extraPerLine = freeCrossSpace / lineHeights.length;
@@ -1699,6 +2093,15 @@ public class ContainerBase extends BaseUIElement {
         }
     }
 
+    /**
+     * Calculates a derived result using the provided values and existing state.
+     * @param lineCount the numeric line count value used during computation
+     * @param innerY the numeric inner y value used during computation
+     * @param lineHeights the line heights input used by this operation
+     * @param startOffset the numeric start offset value used during computation
+     * @param effectiveGap the numeric effective gap value used during computation
+     * @return the computed result produced by this operation
+     */
     private int[] calculateLineTops(int lineCount, int innerY, int[] lineHeights, int startOffset, int effectiveGap) {
         int[] lineTops = new int[lineCount];
         int cursorY = innerY + startOffset;
@@ -1712,6 +2115,18 @@ public class ContainerBase extends BaseUIElement {
         return lineTops;
     }
 
+    /**
+     * Performs the position row wrapped lines operation for this instance.
+     * @param lines the collection of values consumed by this operation
+     * @param lineHeights the line heights input used by this operation
+     * @param lineTops the line tops input used by this operation
+     * @param innerX the numeric inner x value used during computation
+     * @param innerY the numeric inner y value used during computation
+     * @param innerWidth the numeric inner width value used during computation
+     * @param innerHeight the numeric inner height value used during computation
+     * @param justify the justify input used by this operation
+     * @param wrapReverse true to enable wrap reverse; false to disable it
+     */
     private void positionRowWrappedLines(List<List<UIElement>> lines, int[] lineHeights, int[] lineTops, int innerX, int innerY, int innerWidth, int innerHeight, Constants.JustifyContentValue justify, boolean wrapReverse) {
         for (int lineIndex = 0; lineIndex < lines.size(); lineIndex++) {
             List<UIElement> line = lines.get(lineIndex);
@@ -1726,6 +2141,15 @@ public class ContainerBase extends BaseUIElement {
         }
     }
 
+    /**
+     * Performs the position children in row line operation for this instance.
+     * @param line the collection of values consumed by this operation
+     * @param lineTop the numeric line top value used during computation
+     * @param lineHeight the numeric line height value used during computation
+     * @param innerX the numeric inner x value used during computation
+     * @param innerWidth the numeric inner width value used during computation
+     * @param justify the justify input used by this operation
+     */
     private void positionChildrenInRowLine(List<UIElement> line, int lineTop, int lineHeight, int innerX, int innerWidth, Constants.JustifyContentValue justify) {
         int lineWidth = getLineWidth(line);
         int availableSpace = Math.max(0, innerWidth - lineWidth);
@@ -1738,10 +2162,19 @@ public class ContainerBase extends BaseUIElement {
         }
     }
 
+    /**
+     * Performs the position row wrapped child operation for this instance.
+     * @param child the child input used by this operation
+     * @param lineTop the numeric line top value used during computation
+     * @param lineHeight the numeric line height value used during computation
+     * @param lineState the line state input used by this operation
+     * @param childIndex the numeric child index value used during computation
+     * @param lineSize the numeric line size value used during computation
+     */
     private void positionRowWrappedChild(UIElement child, int lineTop, int lineHeight, FlowLayoutState lineState, int childIndex, int lineSize) {
         Spacing childMargin = child instanceof BaseUIElement base ? base.getMargin() : new Spacing();
 
-        // Recalculate with proper offset
+        
         int childX = lineState.cursor + childMargin.getLeft();
         int childY = calculateRowWrappedChildY(child, lineTop, lineHeight, childMargin);
 
@@ -1752,6 +2185,14 @@ public class ContainerBase extends BaseUIElement {
         }
     }
 
+    /**
+     * Calculates a derived result using the provided values and existing state.
+     * @param child the child input used by this operation
+     * @param lineTop the numeric line top value used during computation
+     * @param lineHeight the numeric line height value used during computation
+     * @param childMargin the child margin input used by this operation
+     * @return the computed result produced by this operation
+     */
     private int calculateRowWrappedChildY(UIElement child, int lineTop, int lineHeight, Spacing childMargin) {
         int childY = child.getY();
         ChildFlowFlags flags = childFlowFlags.get(child);
@@ -1762,6 +2203,14 @@ public class ContainerBase extends BaseUIElement {
         return childY;
     }
 
+    /**
+     * Calculates a derived result using the provided values and existing state.
+     * @param child the child input used by this operation
+     * @param lineTop the numeric line top value used during computation
+     * @param availableLineHeight the numeric available line height value used during computation
+     * @param childMargin the child margin input used by this operation
+     * @return the computed result produced by this operation
+     */
     private int calculateChildYPosition(UIElement child, int lineTop, int availableLineHeight, Spacing childMargin) {
         if (child instanceof BaseUIElement baseElement) {
             Dimension heightDim = baseElement.getHeightDimension();
@@ -1781,12 +2230,26 @@ public class ContainerBase extends BaseUIElement {
         final int startOffset;
         final int effectiveGap;
 
+        /**
+         * Creates a new CrossAxisState instance and initializes the internal state required for safe use by callers.
+         * @param startOffset the numeric start offset value used during computation
+         * @param effectiveGap the numeric effective gap value used during computation
+         */
         CrossAxisState(int startOffset, int effectiveGap) {
             this.startOffset = startOffset;
             this.effectiveGap = effectiveGap;
         }
     }
 
+    /**
+     * Performs the position children column wrap operation for this instance.
+     * @param participatingChildren the collection of values consumed by this operation
+     * @param innerX the numeric inner x value used during computation
+     * @param innerY the numeric inner y value used during computation
+     * @param innerWidth the numeric inner width value used during computation
+     * @param innerHeight the numeric inner height value used during computation
+     * @param justify the justify input used by this operation
+     */
     private void positionChildrenColumnWrap(List<UIElement> participatingChildren, int innerX, int innerY, int innerWidth, int innerHeight, Constants.JustifyContentValue justify) {
         List<List<UIElement>> columns = buildWrappedColumns(participatingChildren, innerHeight);
         if (columns.isEmpty()) {
@@ -1913,6 +2376,12 @@ public class ContainerBase extends BaseUIElement {
         }
     }
 
+    /**
+     * Builds and returns a derived value from the supplied parameters.
+     * @param childrenToWrap the collection of values consumed by this operation
+     * @param innerWidth the numeric inner width value used during computation
+     * @return the computed result produced by this operation
+     */
     private List<List<UIElement>> buildWrappedLines(List<UIElement> childrenToWrap, int innerWidth) {
         List<List<UIElement>> lines = new ArrayList<>();
         if (innerWidth <= 0) {
@@ -1951,6 +2420,12 @@ public class ContainerBase extends BaseUIElement {
         return lines;
     }
 
+    /**
+     * Builds and returns a derived value from the supplied parameters.
+     * @param childrenToWrap the collection of values consumed by this operation
+     * @param innerHeight the numeric inner height value used during computation
+     * @return the computed result produced by this operation
+     */
     private List<List<UIElement>> buildWrappedColumns(List<UIElement> childrenToWrap, int innerHeight) {
         List<List<UIElement>> columns = new ArrayList<>();
         if (innerHeight <= 0) {
@@ -1989,6 +2464,11 @@ public class ContainerBase extends BaseUIElement {
         return columns;
     }
 
+    /**
+     * Returns the current line width stored on this instance.
+     * @param line the collection of values consumed by this operation
+     * @return the current line width value
+     */
     private int getLineWidth(List<UIElement> line) {
         int width = 0;
         for (int i = 0; i < line.size(); i++) {
@@ -2002,6 +2482,11 @@ public class ContainerBase extends BaseUIElement {
         return width;
     }
 
+    /**
+     * Returns the current line height stored on this instance.
+     * @param line the collection of values consumed by this operation
+     * @return the current line height value
+     */
     private int getLineHeight(List<UIElement> line) {
         int lineHeight = 0;
         for (UIElement child : line) {
@@ -2011,6 +2496,11 @@ public class ContainerBase extends BaseUIElement {
         return lineHeight;
     }
 
+    /**
+     * Returns the current column width stored on this instance.
+     * @param column the collection of values consumed by this operation
+     * @return the current column width value
+     */
     private int getColumnWidth(List<UIElement> column) {
         int width = 0;
         for (UIElement child : column) {
@@ -2020,6 +2510,11 @@ public class ContainerBase extends BaseUIElement {
         return width;
     }
 
+    /**
+     * Returns the current column height stored on this instance.
+     * @param column the collection of values consumed by this operation
+     * @return the current column height value
+     */
     private int getColumnHeight(List<UIElement> column) {
         int height = 0;
         for (int i = 0; i < column.size(); i++) {
@@ -2033,6 +2528,11 @@ public class ContainerBase extends BaseUIElement {
         return height;
     }
 
+    /**
+     * Computes and returns the collect participating children operation for this instance.
+     * @param isRow true to enable row; false to disable it
+     * @return the computed result produced by this operation
+     */
     private List<UIElement> collectParticipatingChildren(boolean isRow) {
         List<UIElement> result = new ArrayList<>();
         for (UIElement child : flexChildren) {
@@ -2044,16 +2544,22 @@ public class ContainerBase extends BaseUIElement {
         return result;
     }
 
+    /**
+     * Calculates a derived result using the provided values and existing state.
+     * @param flexChildren the collection of values consumed by this operation
+     * @param isRow true to enable row; false to disable it
+     * @return the computed result produced by this operation
+     */
     private int calculateTotalChildSize(List<UIElement> flexChildren, boolean isRow) {
         int total = 0;
         for (UIElement child : flexChildren) {
             int childSize = isRow ? child.getWidth() : child.getHeight();
-            // Handle zero-size children (unresolved or explicitly zero)
+            
             if (childSize < 0) {
-                childSize = 0; // Clamp negative values
+                childSize = 0; 
             }
 
-            // Add child's margin to the total size calculation
+            
             if (child instanceof BaseUIElement base) {
                 Spacing margin = base.getMargin();
                 if (isRow) {
@@ -2065,10 +2571,15 @@ public class ContainerBase extends BaseUIElement {
 
             total += childSize;
         }
-        // Ensure total doesn't exceed available space
+        
         return Math.max(0, total);
     }
 
+    /**
+     * Calculates a derived result using the provided values and existing state.
+     * @param state the state input used by this operation
+     * @param justify the justify input used by this operation
+     */
     private void calculateJustifyGap(FlowLayoutState state, Constants.JustifyContentValue justify) {
         switch (justify) {
             case Constants.JustifyContentValue.CENTER: {
@@ -2107,6 +2618,16 @@ public class ContainerBase extends BaseUIElement {
         }
     }
 
+    /**
+     * Performs the position children operation for this instance.
+     * @param participatingChildren the collection of values consumed by this operation
+     * @param isRow true to enable row; false to disable it
+     * @param innerX the numeric inner x value used during computation
+     * @param innerY the numeric inner y value used during computation
+     * @param innerWidth the numeric inner width value used during computation
+     * @param innerHeight the numeric inner height value used during computation
+     * @param state the state input used by this operation
+     */
     private void positionChildren(List<UIElement> participatingChildren, boolean isRow, int innerX, int innerY, int innerWidth, int innerHeight, FlowLayoutState state) {
         for (int i = 0; i < participatingChildren.size(); i++) {
             UIElement child = participatingChildren.get(i);
@@ -2118,16 +2639,25 @@ public class ContainerBase extends BaseUIElement {
         }
     }
 
+    /**
+     * Performs the position child row operation for this instance.
+     * @param child the child input used by this operation
+     * @param index the numeric index value used during computation
+     * @param totalChildren the numeric total children value used during computation
+     * @param innerY the numeric inner y value used during computation
+     * @param innerHeight the numeric inner height value used during computation
+     * @param state the state input used by this operation
+     */
     private void positionChildRow(UIElement child, int index, int totalChildren, int innerY, int innerHeight, FlowLayoutState state) {
-        // Get child's margin
+        
         Spacing childMargin = new Spacing();
         if (child instanceof BaseUIElement base) {
             childMargin = base.getMargin();
         }
 
-        // Apply left margin to cursor position
+        
         int cursorWithMargin = state.cursor + childMargin.getLeft();
-        // Ensure cursor doesn't go negative
+        
         int childX = Math.max(state.startPos, cursorWithMargin);
         int childY = child.getY();
 
@@ -2151,31 +2681,40 @@ public class ContainerBase extends BaseUIElement {
             }
         }
 
-        // CRITICAL: Use setPositionDirect to avoid marking layout dirty
+        
         if (child instanceof BaseUIElement base) {
             base.setPositionDirect(childX, childY);
         } else {
             child.setPosition(childX, childY);
         }
-        // Move cursor past this child plus its margins and gaps
-        // CRITICAL: Use computed width for auto-sized containers
+        
+        
         state.cursor = childX + getChildWidthForLayout(child) + childMargin.getRight();
         if (index < totalChildren - 1) {
             state.cursor += state.mainAxisGap;
         }
     }
 
+    /**
+     * Performs the position child column operation for this instance.
+     * @param child the child input used by this operation
+     * @param index the numeric index value used during computation
+     * @param totalChildren the numeric total children value used during computation
+     * @param innerX the numeric inner x value used during computation
+     * @param innerWidth the numeric inner width value used during computation
+     * @param state the state input used by this operation
+     */
     private void positionChildColumn(UIElement child, int index, int totalChildren, int innerX, int innerWidth, FlowLayoutState state) {
-        // Get child's margin
+        
         Spacing childMargin = new Spacing();
         if (child instanceof BaseUIElement base) {
             childMargin = base.getMargin();
         }
 
         int childX = child.getX();
-        // Apply top margin to cursor position
+        
         int cursorWithMargin = state.cursor + childMargin.getTop();
-        // Ensure cursor doesn't go negative
+        
         int childY = Math.max(state.startPos, cursorWithMargin);
 
         ChildFlowFlags flags = childFlowFlags.get(child);
@@ -2198,14 +2737,14 @@ public class ContainerBase extends BaseUIElement {
             }
         }
 
-        // CRITICAL: Use setPositionDirect to avoid marking layout dirty
+        
         if (child instanceof BaseUIElement base) {
             base.setPositionDirect(childX, childY);
         } else {
             child.setPosition(childX, childY);
         }
-        // Move cursor past this child plus its margins and gaps
-        // CRITICAL: Use computed height for auto-sized containers
+        
+        
         state.cursor = childY + getChildHeightForLayout(child) + childMargin.getBottom();
         if (index < totalChildren - 1) {
             state.cursor += state.mainAxisGap;
@@ -2219,6 +2758,13 @@ public class ContainerBase extends BaseUIElement {
         final int availableSpace;
         final int numChildren;
 
+        /**
+         * Creates a new FlowLayoutState instance and initializes the internal state required for safe use by callers.
+         * @param startPos the numeric start pos value used during computation
+         * @param availableSpace the numeric available space value used during computation
+         * @param numChildren the numeric num children value used during computation
+         * @param gap the numeric gap value used during computation
+         */
         FlowLayoutState(int startPos, int availableSpace, int numChildren, int gap) {
             this.startPos = startPos;
             this.availableSpace = availableSpace;
@@ -2228,6 +2774,13 @@ public class ContainerBase extends BaseUIElement {
         }
     }
 
+    /**
+     * Computes and returns the align cross axis y operation for this instance.
+     * @param innerY the numeric inner y value used during computation
+     * @param innerHeight the numeric inner height value used during computation
+     * @param childHeight the numeric child height value used during computation
+     * @return the computed result produced by this operation
+     */
     private int alignCrossAxisY(int innerY, int innerHeight, int childHeight) {
         return switch (flexLayout.alignItems) {
             case Constants.AlignItemsValue.CENTER -> innerY + (innerHeight - childHeight) / 2;
@@ -2236,6 +2789,13 @@ public class ContainerBase extends BaseUIElement {
         };
     }
 
+    /**
+     * Computes and returns the align cross axis x operation for this instance.
+     * @param innerX the numeric inner x value used during computation
+     * @param innerWidth the numeric inner width value used during computation
+     * @param childWidth the numeric child width value used during computation
+     * @return the computed result produced by this operation
+     */
     private int alignCrossAxisX(int innerX, int innerWidth, int childWidth) {
         return switch (flexLayout.alignItems) {
             case Constants.AlignItemsValue.CENTER -> innerX + (innerWidth - childWidth) / 2;
@@ -2244,6 +2804,13 @@ public class ContainerBase extends BaseUIElement {
         };
     }
 
+    /**
+     * Computes and returns the should stretch cross axis operation for this instance.
+     * @param child the child input used by this operation
+     * @param isRowDirection true to enable row direction; false to disable it
+     * @param availableCrossSize the numeric available cross size value used during computation
+     * @return true if the requested condition is met; otherwise, false
+     */
     private boolean shouldStretchCrossAxis(BaseUIElement child, boolean isRowDirection, int availableCrossSize) {
         if (availableCrossSize <= 0) {
             return false;
@@ -2257,7 +2824,7 @@ public class ContainerBase extends BaseUIElement {
     }
 
     /**
-     * Public method for tests to apply flex layout computation. Positions child elements based on flexLayout configuration. Called by tests after parsing XML to verify positioning.
+     * Applies the requested transformation to this object and related child state.
      */
     public void applyFlexLayout() {
         if (flexLayout != null) {
@@ -2266,13 +2833,13 @@ public class ContainerBase extends BaseUIElement {
     }
 
     /**
-     * Public method for tests to apply grid layout computation. Positions child elements based on gridLayout configuration using GridLayoutEngine. Called by tests after parsing XML to verify positioning.
+     * Applies the requested transformation to this object and related child state.
      */
     public void applyGridLayout() {
         if (gridLayout != null) {
             GridLayoutEngine engine = new GridLayoutEngine(gridLayout);
             GridLayoutEngine.GridLayoutResult result = engine.layout(flexChildren, getWidth(), getHeight());
-            // Apply computed positions from engine results to flexChildren
+            
             for (UIElement child : flexChildren) {
                 child.setX(result.getX(child));
                 child.setY(result.getY(child));
@@ -2283,14 +2850,16 @@ public class ContainerBase extends BaseUIElement {
     }
 
     /**
-     * Set parent dimensions and propagate to flexChildren.
+     * Adds the provided value to this object and updates dependent state.
+     * @param child the child input used by this operation
+     * @return the computed result produced by this operation
      */
     @Override
     public BaseUIElement addChild(BaseUIElement child) {
-        // Call parent implementation to handle layout dirty flag and tree updates
+        
         super.addChild(child);
 
-        // Also add to flex layout tracking
+        
         flexChildren.add(child);
         childFlowFlags.put(child, new ChildFlowFlags(false, false));
         LOGGER.trace("Added child to container: {} (BaseUIElement, autoX=false, autoY=false)", child.getClass().getSimpleName());
@@ -2298,35 +2867,49 @@ public class ContainerBase extends BaseUIElement {
         return child;
     }
 
+    /**
+     * Adds the provided value to this object and updates dependent state.
+     * @param child the child input used by this operation
+     */
     public void addChild(UIElement child) {
         addChild(child, false, false);
     }
 
+    /**
+     * Adds the provided value to this object and updates dependent state.
+     * @param child the child input used by this operation
+     * @param autoX true to enable auto x; false to disable it
+     * @param autoY true to enable auto y; false to disable it
+     */
     public void addChild(UIElement child, boolean autoX, boolean autoY) {
-        // Add to flex children list
+        
         flexChildren.add(child);
         if (child instanceof BaseUIElement base)
             declaredSizes.put(child, new Dimension[] {base.getWidthDimension(), base.getHeightDimension()});
         childFlowFlags.put(child, new ChildFlowFlags(autoX, autoY));
 
-        // If it's a BaseUIElement, also add to the layout system's children list
+        
         if (child instanceof BaseUIElement baseElement) {
-            // Call parent's implementation to track in BaseUIElement.children
+            
             super.addChild(baseElement);
         }
 
         LOGGER.trace("Added child to container: {} (autoX={}, autoY={})", child.getClass().getSimpleName(), autoX, autoY);
     }
 
+    /**
+     * Removes the provided value from this object and updates dependent state.
+     * @param child the child input used by this operation
+     */
     public void removeChild(UIElement child) {
-        // Remove from flex flexChildren
+        
         flexChildren.remove(child);
         childFlowFlags.remove(child);
 
-        // If it's a BaseUIElement, also remove from layout system's flexChildren
+        
         if (child instanceof BaseUIElement baseElement) {
             flexChildren.remove(baseElement);
-            // Mark layout dirty (parent implementation handles tree updates)
+            
             markLayoutDirty("removeChild");
         }
 
@@ -2336,23 +2919,33 @@ public class ContainerBase extends BaseUIElement {
     }
 
     /**
-     * Get the list of flex layout children (the actual rendered children).
-     *
-     * @return The list of UIElements that are rendered in this container
+     * Returns the current flex children stored on this instance.
+     * @return the current flex children value
      */
     public List<UIElement> getFlexChildren() {
         return flexChildren;
     }
 
+    /**
+     * Returns the current scroll y stored on this instance.
+     * @return the current scroll y value
+     */
     public int getScrollY() {
         return scrollY;
     }
 
+    /**
+     * Returns the current max scroll y stored on this instance.
+     * @return the current max scroll y value
+     */
     public int getMaxScrollY() {
         updateContentHeight();
         return maxScrollY;
     }
 
+    /**
+     * Updates internal state based on the provided inputs and current configuration.
+     */
     private void updateContentHeight() {
         contentHeight = 0;
         for (UIElement child : flexChildren) {
@@ -2363,7 +2956,9 @@ public class ContainerBase extends BaseUIElement {
     }
 
     /**
-     * Dimension resolution - called when parent dimensions change. TODO: This needs to be reimplemented to work with the new layout system. For now, we just mark layout as dirty to trigger recalculation.
+     * Updates the parent dimensions setting used by this instance in subsequent operations.
+     * @param parentWidth the numeric parent width value used during computation
+     * @param parentHeight the numeric parent height value used during computation
      */
     public void setParentDimensions(int parentWidth, int parentHeight) {
         LOGGER.trace("Container.setParentDimensions: parent={}x{}", parentWidth, parentHeight);
@@ -2371,7 +2966,9 @@ public class ContainerBase extends BaseUIElement {
     }
 
     /**
-     * Override setSize to trigger layout recalculation.
+     * Updates the size setting used by this instance in subsequent operations.
+     * @param width the width in pixels for the target region
+     * @param height the height in pixels for the target region
      */
     @Override
     public void setSize(int width, int height) {
@@ -2379,29 +2976,42 @@ public class ContainerBase extends BaseUIElement {
             LOGGER.trace("Container size changed from {}x{} to {}x{}", getComputedWidth(), getComputedHeight(), width, height);
         }
         super.setSize(width, height);
-        // Mark layout dirty to recalculate children positioning
+        
         markLayoutDirty("Container.setSize(int)");
         applyFlowLayout();
         updateContentHeight();
     }
 
     /**
-     * Override setSize to trigger layout recalculation.
+     * Updates the size setting used by this instance in subsequent operations.
+     * @param width the width in pixels for the target region
+     * @param height the height in pixels for the target region
      */
     @Override
     public void setSize(Dimension width, Dimension height) {
         super.setSize(width, height);
-        // Mark layout dirty to recalculate children positioning
+        
         markLayoutDirty("Container.setSize(Dimension)");
         applyFlowLayout();
         updateContentHeight();
     }
 
+    /**
+     * Checks whether mouse inside is currently enabled or satisfied.
+     * @param mouseX the mouse X position in screen coordinates
+     * @param mouseY the mouse Y position in screen coordinates
+     * @return true if the requested condition is met; otherwise, false
+     */
     @Override
     public boolean isMouseInside(int mouseX, int mouseY) {
         return mouseX >= getX() && mouseX <= getX() + getComputedWidth() && mouseY >= getY() && mouseY <= getY() + getComputedHeight();
     }
 
+    /**
+     * Handles a lifecycle or input callback and performs associated state updates.
+     * @param event the event payload containing input metadata and state
+     * @return true if the requested condition is met; otherwise, false
+     */
     @Override
     public boolean onMouseEvent(MouseEvent event) {
         String containerId = getContainerId();
@@ -2420,8 +3030,14 @@ public class ContainerBase extends BaseUIElement {
         return checkChildrenForMouseEvent(event, containerId);
     }
 
+    /**
+     * Computes and returns the check children for mouse event operation for this instance.
+     * @param event the event payload containing input metadata and state
+     * @param containerId the identifier for container
+     * @return true if the requested condition is met; otherwise, false
+     */
     private boolean checkChildrenForMouseEvent(MouseEvent event, String containerId) {
-        // Check children in reverse order (top to bottom rendering)
+        
         for (int i = flexChildren.size() - 1; i >= 0; i--) {
             UIElement child = flexChildren.get(i);
             if (handleChildMouseEvent(child, event, containerId)) {
@@ -2433,13 +3049,20 @@ public class ContainerBase extends BaseUIElement {
         return false;
     }
 
+    /**
+     * Handles the provided input event and updates state when necessary.
+     * @param child the child input used by this operation
+     * @param event the event payload containing input metadata and state
+     * @param containerId the identifier for container
+     * @return true if the requested condition is met; otherwise, false
+     */
     private boolean handleChildMouseEvent(UIElement child, MouseEvent event, String containerId) {
         int adjustedChildY = child.getY() - scrollY;
         double mouseX = event.getClientX();
         double mouseY = event.getClientY();
 
-        // Check if child is visible in container viewport
-        // CRITICAL: Use computed dimensions for visibility check
+        
+        
         int childHeight = getChildHeightForLayout(child);
         if (!isChildVisibleInViewport(adjustedChildY, childHeight)) {
             String childId = getChildId(child);
@@ -2447,11 +3070,11 @@ public class ContainerBase extends BaseUIElement {
             return false;
         }
 
-        // Calculate child's screen position
+        
         int childScreenX = getX() + child.getX();
         int childScreenY = getY() + adjustedChildY;
 
-        // Check if mouse is within child's bounds
+        
         if (!isMouseInChild(mouseX, mouseY, childScreenX, childScreenY, child)) {
             String childId = getChildId(child);
             int childWidth = getChildWidthForLayout(child);
@@ -2464,7 +3087,7 @@ public class ContainerBase extends BaseUIElement {
         double childY = mouseY - childScreenY + child.getY();
         LOGGER.debug("Container {} - child {} ({},{}) matches mouse, delegating with child-relative coords ({},{})", containerId, childId, childScreenX, childScreenY, (int) childX, (int) childY);
 
-        // Create new event with child-relative coordinates
+        
         MouseEvent childEvent = new MouseEvent(event.getType(), childX, childY, event.getButton());
         childEvent.setClickCount(event.getClickCount());
         childEvent.setEventPhase(Event.AT_TARGET);
@@ -2480,6 +3103,11 @@ public class ContainerBase extends BaseUIElement {
         return false;
     }
 
+    /**
+     * Handles a lifecycle or input callback and performs associated state updates.
+     * @param event the event payload containing input metadata and state
+     * @return true if the requested condition is met; otherwise, false
+     */
     @Override
     public boolean onScrollEvent(ScrollEvent event) {
         int mouseX = (int) event.getClientX();
@@ -2500,9 +3128,14 @@ public class ContainerBase extends BaseUIElement {
         return scrollY != previous;
     }
 
+    /**
+     * Handles a lifecycle or input callback and performs associated state updates.
+     * @param event the event payload containing input metadata and state
+     * @return true if the requested condition is met; otherwise, false
+     */
     @Override
     public boolean onKeyboardEvent(KeyboardEvent event) {
-        // Delegate to flexChildren
+        
         for (UIElement child : flexChildren) {
             if (child instanceof UIEventTarget target) {
                 if (target.onKeyboardEvent(event)) {
@@ -2517,14 +3150,19 @@ public class ContainerBase extends BaseUIElement {
         return false;
     }
 
-    // ============ Helper methods ============
+    
 
+    /**
+     * Returns the current container id stored on this instance.
+     * @return the current container id value
+     */
     private String getContainerId() {
         return getId() != null ? getId() : "(unnamed)";
     }
 
     /**
-     * Recursively ensures all descendants have their computed dimensions calculated. This is critical for auto-sized containers to work properly: - Text elements get their heights from font - Container children calculate their auto dimensions based on their children - Parent can then use these dimensions for layout and visibility checks
+     * Performs the ensure child dimensions computed operation for this instance.
+     * @param child the child input used by this operation
      */
     private void ensureChildDimensionsComputed(UIElement child) {
         if (child instanceof BaseUIElement baseChild) {
@@ -2535,7 +3173,7 @@ public class ContainerBase extends BaseUIElement {
                 LOGGER.trace("  [TRADE ENSURE] Child [{}]: updateComputedDimensions called", childId);
             }
 
-            // Recursively ensure children of this child are also computed
+            
             if (child instanceof ContainerBase containerChild) {
                 containerChild.applyFlowLayout();
                 containerChild.updateContentHeight();
@@ -2544,7 +3182,9 @@ public class ContainerBase extends BaseUIElement {
     }
 
     /**
-     * Get the height to use for layout calculations. For ContainerBase with auto-sizing, returns computed height. For other elements, returns regular height.
+     * Returns the current child height for layout stored on this instance.
+     * @param child the child input used by this operation
+     * @return the current child height for layout value
      */
     private int getChildHeightForLayout(UIElement child) {
         if (child instanceof ContainerBase) {
@@ -2554,7 +3194,9 @@ public class ContainerBase extends BaseUIElement {
     }
 
     /**
-     * Get the width to use for layout calculations. For ContainerBase with auto-sizing, returns computed width. For other elements, returns regular width.
+     * Returns the current child width for layout stored on this instance.
+     * @param child the child input used by this operation
+     * @return the current child width for layout value
      */
     private int getChildWidthForLayout(UIElement child) {
         if (child instanceof ContainerBase) {
@@ -2564,7 +3206,10 @@ public class ContainerBase extends BaseUIElement {
     }
 
     /**
-     * Sets the position of a child element during flex layout calculations. CRITICAL: Uses setPositionDirect for BaseUIElement to avoid marking layout dirty. When elements change position during layout, we don't want to trigger another layout cycle.
+     * Performs the position child in layout operation for this instance.
+     * @param child the child input used by this operation
+     * @param x the horizontal coordinate in pixels
+     * @param y the vertical coordinate in pixels
      */
     private void positionChildInLayout(UIElement child, int x, int y) {
         if (child instanceof BaseUIElement base) {
@@ -2574,27 +3219,56 @@ public class ContainerBase extends BaseUIElement {
         }
     }
 
+    /**
+     * Checks whether child visible in viewport is currently enabled or satisfied.
+     * @param adjustedChildY the numeric adjusted child y value used during computation
+     * @param childHeight the numeric child height value used during computation
+     * @return true if the requested condition is met; otherwise, false
+     */
     private boolean isChildVisibleInViewport(int adjustedChildY, int childHeight) {
         return adjustedChildY + childHeight > 0 && adjustedChildY < getComputedHeight();
     }
 
+    /**
+     * Checks whether mouse in child is currently enabled or satisfied.
+     * @param mouseX the mouse X position in screen coordinates
+     * @param mouseY the mouse Y position in screen coordinates
+     * @param childScreenX the numeric child screen x value used during computation
+     * @param childScreenY the numeric child screen y value used during computation
+     * @param child the child input used by this operation
+     * @return true if the requested condition is met; otherwise, false
+     */
     private boolean isMouseInChild(double mouseX, double mouseY, int childScreenX, int childScreenY, UIElement child) {
-        // CRITICAL: Use computed dimensions for click detection, not original dimensions
-        // For auto-sized elements, getWidth/getHeight return 0, making click detection fail
+        
+        
         int childWidth = getChildWidthForLayout(child);
         int childHeight = getChildHeightForLayout(child);
         return mouseX >= childScreenX && mouseX < childScreenX + childWidth && mouseY >= childScreenY && mouseY < childScreenY + childHeight;
     }
 
+    /**
+     * Returns the current child id stored on this instance.
+     * @param child the child input used by this operation
+     * @return the current child id value
+     */
     private String getChildId(UIElement child) {
         String childId = child instanceof BaseUIElement baseElement ? baseElement.getId() : "?";
         return childId != null ? childId : "(unnamed)";
     }
 
+    /**
+     * Renders this component using the current layout and rendering context.
+     * @param child the child input used by this operation
+     * @param graphics the rendering context used to issue draw commands
+     * @param mouseX the mouse X position in screen coordinates
+     * @param mouseY the mouse Y position in screen coordinates
+     * @param partialTick the interpolation value for smooth frame rendering
+     * @param containerId the identifier for container
+     */
     private void renderChild(UIElement child, GuiGraphics graphics, int mouseX, int mouseY, float partialTick, String containerId) {
         String childId = getChildId(child);
         int adjustedChildY = child.getY() - scrollY;
-        // CRITICAL: Use computed dimensions for visibility check and logging
+        
         int childHeight = getChildHeightForLayout(child);
 
         if (isChildVisible(child, adjustedChildY)) {
@@ -2604,21 +3278,37 @@ public class ContainerBase extends BaseUIElement {
         }
     }
 
+    /**
+     * Checks whether child visible is currently enabled or satisfied.
+     * @param child the child input used by this operation
+     * @param adjustedChildY the numeric adjusted child y value used during computation
+     * @return true if the requested condition is met; otherwise, false
+     */
     private boolean isChildVisible(UIElement child, int adjustedChildY) {
-        // Use computed height if available (for ContainerBase with flex layout)
-        // Otherwise fall back to getHeight()
+        
+        
         int childHeight = (child instanceof ContainerBase) ? ((ContainerBase) child).getComputedHeight() : child.getHeight();
 
-        // Child is visible if:
-        // 1. Bottom edge is below top of container (adjustedChildY + height > 0)
-        // 2. Top edge is above bottom of container (adjustedChildY < container height)
+        
+        
+        
         return adjustedChildY + childHeight > 0 && adjustedChildY < getComputedHeight();
     }
 
+    /**
+     * Renders this component using the current layout and rendering context.
+     * @param child the child input used by this operation
+     * @param graphics the rendering context used to issue draw commands
+     * @param mouseX the mouse X position in screen coordinates
+     * @param mouseY the mouse Y position in screen coordinates
+     * @param partialTick the interpolation value for smooth frame rendering
+     * @param containerId the identifier for container
+     * @param adjustedChildY the numeric adjusted child y value used during computation
+     */
     private void renderVisibleChild(UIElement child, GuiGraphics graphics, int mouseX, int mouseY, float partialTick, String containerId, int adjustedChildY) {
         String childId = child instanceof BaseUIElement baseElement ? baseElement.getId() : "?";
         String childType = child.getClass().getSimpleName();
-        // CRITICAL: Use computed dimensions for logging
+        
         int childHeight = getChildHeightForLayout(child);
         int childWidth = getChildWidthForLayout(child);
         LOGGER.trace("Container {} - rendering child {} ({}) at y={}, adjustedY={}, height={}, width={}", containerId, childId, childType, child.getY(), adjustedChildY, childHeight, childWidth);
@@ -2629,7 +3319,7 @@ public class ContainerBase extends BaseUIElement {
         int childScreenX = getX() + originalX;
         int childScreenY = getY() + adjustedChildY;
 
-        // Use setPositionDirect for temporary render adjustments (doesn't mark layout dirty)
+        
         if (child instanceof BaseUIElement baseChild) {
             baseChild.setPositionDirect(childScreenX, childScreenY);
             try {
@@ -2638,13 +3328,19 @@ public class ContainerBase extends BaseUIElement {
                 baseChild.setPositionDirect(originalX, originalY);
             }
         } else {
-            // Fallback for non-BaseUIElement children
+            
             child.setPosition(childScreenX, childScreenY);
             child.render(graphics, mouseX, mouseY, partialTick);
             child.setPosition(originalX, originalY);
         }
     }
 
+    /**
+     * Performs the log child out of bounds operation for this instance.
+     * @param child the child input used by this operation
+     * @param containerId the identifier for container
+     * @param adjustedChildY the numeric adjusted child y value used during computation
+     */
     private void logChildOutOfBounds(UIElement child, String containerId, int adjustedChildY) {
         String childId = child instanceof BaseUIElement baseElement ? baseElement.getId() : "?";
         if (adjustedChildY + child.getHeight() <= 0) {
@@ -2654,37 +3350,44 @@ public class ContainerBase extends BaseUIElement {
         }
     }
 
+    /**
+     * Renders this component using the current layout and rendering context.
+     * @param graphics the rendering context used to issue draw commands
+     * @param mouseX the mouse X position in screen coordinates
+     * @param mouseY the mouse Y position in screen coordinates
+     * @param partialTick the interpolation value for smooth frame rendering
+     */
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         try {
             String containerId = getId() != null ? getId() : "(unnamed)";
 
-            // Apply flow layout before rendering if container has flex layout configured
+            
             if (flexLayout != null) {
-                // Calculate layout on first render (layoutDirty starts true) or when explicitly marked dirty
+                
                 if (layoutDirty) {
                     LOGGER.trace("=== FlexLayout Applied === for container {} (reason: {})", containerId, layoutDirtyReason);
                     if (containerId.contains("trade")) {
                         LOGGER.trace("  [TRADE LAYOUT] Container [{}] has {} flex children before layout", containerId, flexChildren.size());
                     }
-                    // CRITICAL: Recursively update and auto-size all descendants
-                    // This ensures all computed dimensions are available for layout and visibility checks
+                    
+                    
                     for (UIElement child : flexChildren) {
                         ensureChildDimensionsComputed(child);
                     }
-                    // Update container's computed dimensions from stored Dimension objects
+                    
                     updateComputedDimensions();
-                    // Apply flex layout before rendering
+                    
                     applyFlowLayout();
                     if (containerId.contains("trade")) {
                         LOGGER.trace("  [TRADE LAYOUT] Container [{}] computed size: {}x{}", containerId, getComputedWidth(), getComputedHeight());
                     }
-                    // Mark layout as clean after applying
+                    
                     layoutDirty = false;
                 }
             }
 
-            // CRITICAL: Render background and border before rendering children
+            
             renderBackgroundAndBorder(graphics);
 
             updateContentHeight();
@@ -2703,7 +3406,8 @@ public class ContainerBase extends BaseUIElement {
     }
 
     /**
-     * Render background color and border for this container. Uses styles from renderStyle (backgroundColor, borderColor, borderWidth).
+     * Renders this component using the current layout and rendering context.
+     * @param graphics the rendering context used to issue draw commands
      */
     protected void renderBackgroundAndBorder(GuiGraphics graphics) {
         RenderStyle style = getRenderStyle();
@@ -2717,27 +3421,27 @@ public class ContainerBase extends BaseUIElement {
         int width = getComputedWidth();
         int height = getComputedHeight();
 
-        // Draw background
+        
         if (style.hasBackgroundColor()) {
             int bgColor = style.getBackgroundColor();
             LOGGER.trace("Container [{}]: rendering background color 0x{} at ({},{}) size {}x{}", getId() != null ? getId() : "unnamed", Integer.toHexString(bgColor), x, y, width, height);
             graphics.fill(x, y, x + width, y + height, bgColor);
         }
 
-        // Draw border
+        
         if (style.hasBorderColor()) {
             int borderColor = style.getBorderColor();
             int borderWidth = style.getBorderWeight();
             if (borderWidth > 0) {
                 LOGGER.trace("Container [{}]: rendering border color 0x{} width {} at ({},{}) size {}x{}", getId() != null ? getId() : "unnamed", Integer.toHexString(borderColor), borderWidth, x, y, width, height);
                 for (int i = 0; i < borderWidth; i++) {
-                    // Top
+                    
                     graphics.fill(x + i, y + i, x + width - i, y + i + 1, borderColor);
-                    // Bottom
+                    
                     graphics.fill(x + i, y + height - i - 1, x + width - i, y + height - i, borderColor);
-                    // Left
+                    
                     graphics.fill(x + i, y + i, x + i + 1, y + height - i, borderColor);
-                    // Right
+                    
                     graphics.fill(x + width - i - 1, y + i, x + width - i, y + height - i, borderColor);
                 }
             }

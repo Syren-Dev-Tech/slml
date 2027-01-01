@@ -6,6 +6,15 @@ import net.minecraft.client.gui.GuiGraphics;
 public enum Shape {
     RECTANGLE, ELLIPSE, DIAMOND, ARROW_RIGHT, ARROW_LEFT, ARROW_UP, ARROW_DOWN, FLAME;
 
+    /**
+     * Performs the draw operation for this instance.
+     * @param g the g input used by this operation
+     * @param x the horizontal coordinate in pixels
+     * @param y the vertical coordinate in pixels
+     * @param width the width in pixels for the target region
+     * @param height the height in pixels for the target region
+     * @param color the numeric color value used during computation
+     */
     public void draw(GuiGraphics g, int x, int y, int width, int height, int color) {
         if (width <= 0 || height <= 0)
             return;

@@ -10,7 +10,7 @@ import org.slf4j.LoggerFactory;
 public class RenderStyle {
     private static final Logger LOGGER = LoggerFactory.getLogger("SLML:RenderStyle");
 
-    private String originalStyleString; // Store original for re-parsing with placeholders
+    private String originalStyleString; 
     private Integer backgroundColor;
 
     private Integer borderColor;
@@ -23,6 +23,11 @@ public class RenderStyle {
     private int fillColor = 0xFFFFFFFF;
     private String direction = "right";
 
+    /**
+     * Returns the current shape stored on this instance.
+     * @param RenderStyle( the render style( input used by this operation
+     * @return the current shape value
+     */
     public Shape getShape() { return shape; }
     public int getFillColor() { return fillColor; }
     public String getDirection() { return direction; }
@@ -39,14 +44,13 @@ public class RenderStyle {
     }
 
     /**
-     * Parse CSS-like style attribute string from XML. Supports formats like: "backgroundColor:#6B5345AA;borderColor:#FF0000;borderWidth:2" Also supports placeholders like: "borderColor:{{item_rarity_color}}"
-     *
-     * @param styleStr CSS-like style string (semicolon-separated key:value pairs)
-     * @return A new RenderStyle object with parsed values
+     * Creates and returns an instance from the provided string source data.
+     * @param styleStr the string value describing style
+     * @return the computed result produced by this operation
      */
     public static RenderStyle fromString(String styleStr) {
         RenderStyle style = new RenderStyle();
-        style.originalStyleString = styleStr; // Store original for re-parsing with placeholders
+        style.originalStyleString = styleStr; 
 
         if (styleStr == null || styleStr.isEmpty()) {
             return style;
@@ -74,13 +78,13 @@ public class RenderStyle {
                     case FILL_COLOR -> style.fillColor = TextStyle.parseHexColor(value);
                     case DIRECTION -> style.direction = value;
                     case Constants.StyleValue.BACKGROUND_COLOR -> {
-                        // Skip placeholders - they'll be replaced at runtime
+                        
                         if (!value.contains("{{")) {
                             style.backgroundColor = TextStyle.parseHexColor(value);
                         }
                     }
                     case Constants.StyleValue.BORDER_COLOR -> {
-                        // Skip placeholders - they'll be replaced at runtime
+                        
                         if (!value.contains("{{")) {
                             style.borderColor = TextStyle.parseHexColor(value);
                         }
@@ -93,7 +97,7 @@ public class RenderStyle {
                         }
                     }
                     case Constants.StyleValue.TEXT_COLOR -> {
-                        // Skip placeholders - they'll be replaced at runtime
+                        
                         if (!value.contains("{{")) {
                             style.textColor = TextStyle.parseHexColor(value);
                         }
@@ -112,7 +116,7 @@ public class RenderStyle {
                             LOGGER.warn("Failed to parse minHeight value: {}", value);
                         }
                     }
-                    // Note: padding and margin are handled by SpacingParser, not here
+                    
                     default -> {}
                 }
             } catch (Exception e) {
@@ -123,36 +127,49 @@ public class RenderStyle {
         return style;
     }
 
+    /**
+     * Returns the current background color stored on this instance.
+     * @return the current background color value
+     */
     public Integer getBackgroundColor() {
         return backgroundColor;
     }
 
     /**
-     * Sets the background color of the element.
-     *
-     * @param fillColor the color to set
+     * Updates the background color setting used by this instance in subsequent operations.
+     * @param fillColor the ARGB color value used when rendering
      */
     public void setBackgroundColor(Integer fillColor) {
         this.backgroundColor = fillColor;
     }
 
+    /**
+     * Returns the current border color stored on this instance.
+     * @return the current border color value
+     */
     public Integer getBorderColor() {
         return borderColor;
     }
 
     /**
-     * Sets the border color of the element.
-     *
-     * @param borderColor the color to set
+     * Updates the border color setting used by this instance in subsequent operations.
+     * @param borderColor the ARGB color value used when rendering
      */
     public void setBorderColor(Integer borderColor) {
         this.borderColor = borderColor;
     }
 
+    /**
+     * Returns the current border weight stored on this instance.
+     * @return the current border weight value
+     */
     public int getBorderWeight() {
         return borderWeight != null ? borderWeight : 0;
     }
 
+    /**
+     * Applies the requested transformation to this object and related child state.
+     */
     public void applySlotDefaults() {
         if (backgroundColor == null) backgroundColor = 0xFF8B8B8B;
         if (borderColor == null) borderColor = 0xFF373737;
@@ -160,85 +177,89 @@ public class RenderStyle {
     }
 
     /**
-     * Sets the border weight of the element.
-     *
-     * @param borderWeight the weight to set
+     * Updates the border weight setting used by this instance in subsequent operations.
+     * @param borderWeight the numeric border weight value used during computation
      */
     public void setBorderWeight(int borderWeight) {
         this.borderWeight = borderWeight;
     }
 
+    /**
+     * Returns the current text color stored on this instance.
+     * @return the current text color value
+     */
     public Integer getTextColor() {
         return textColor;
     }
 
     /**
-     * Sets the text color of the element.
-     *
-     * @param textColor the color to set
+     * Updates the text color setting used by this instance in subsequent operations.
+     * @param textColor the ARGB color value used when rendering
      */
     public void setTextColor(Integer textColor) {
         this.textColor = textColor;
     }
 
     /**
-     * Checks if the element has a text color defined.
-     *
-     * @return true if text color is set, false otherwise
+     * Checks whether this instance currently has text color available.
+     * @return true if the requested condition is met; otherwise, false
      */
     public boolean hasTextColor() {
         return textColor != null;
     }
 
     /**
-     * Checks if the element has a background color defined.
-     *
-     * @return true if background color is set, false otherwise
+     * Checks whether this instance currently has background color available.
+     * @return true if the requested condition is met; otherwise, false
      */
     public boolean hasBackgroundColor() {
         return backgroundColor != null;
     }
 
     /**
-     * Checks if the element has a border color defined.
-     *
-     * @return true if border color is set, false otherwise
+     * Checks whether this instance currently has border color available.
+     * @return true if the requested condition is met; otherwise, false
      */
     public boolean hasBorderColor() {
         return borderColor != null;
     }
 
+    /**
+     * Returns the current min width stored on this instance.
+     * @return the current min width value
+     */
     public int getMinWidth() {
         return minWidth != null ? minWidth : 0;
     }
 
     /**
-     * Gets the minimum height of the element.
-     *
-     * @return the minimum height
+     * Returns the current min height stored on this instance.
+     * @return the current min height value
      */
     public int getMinHeight() {
         return minHeight != null ? minHeight : 0;
     }
 
     /**
-     * Checks if the element has a minimum width defined.
-     *
-     * @return true if minimum width is set, false otherwise
+     * Checks whether this instance currently has min width available.
+     * @return true if the requested condition is met; otherwise, false
      */
     public boolean hasMinWidth() {
         return minWidth != null && minWidth > 0;
     }
 
     /**
-     * Checks if the element has a minimum height defined.
-     *
-     * @return true if minimum height is set, false otherwise
+     * Checks whether this instance currently has min height available.
+     * @return true if the requested condition is met; otherwise, false
      */
     public boolean hasMinHeight() {
         return minHeight != null && minHeight > 0;
     }
 
+    /**
+     * Returns the current original style string stored on this instance.
+     * @return the current original style string value
+     */
     public String getOriginalStyleString() {
         return originalStyleString;
     }
