@@ -17,6 +17,7 @@ import net.minecraft.client.gui.Font;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.w3c.dom.Element;
+import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
 
 import java.util.ArrayList;
@@ -218,6 +219,8 @@ public class ContainerBase extends BaseUIElement {
         if (xmlElement == xmlElement.getOwnerDocument().getDocumentElement()) {
             tech.syren_dev.lib.slml.builder.xml.StyleSheet.apply(xmlElement);
         }
+        resolveConditionalBlocks(xmlElement, java.util.Collections.emptyMap());
+
         ContainerBase container = createContainerWithDimensions(xmlElement);
         LOGGER.trace("Creating container: x={} y={} w={} h={}", container.x, container.y, container.width, container.height);
 
@@ -597,11 +600,12 @@ public class ContainerBase extends BaseUIElement {
      * @return the computed result produced by this operation
      */
     public static ContainerBase fromXml(Element xmlElement, Font font, XMLLayoutParser xmlParser) {
-        
-        if (xmlParser != null && !xmlParser.getPlaceholders().isEmpty()) {
+        if (xmlParser != null) {
             xmlElement = (Element) xmlElement.cloneNode(true);
             tech.syren_dev.lib.slml.builder.xml.StyleSheet.apply(xmlElement);
-            substituteXmlAttributePlaceholders(xmlElement, getPlaceholderValues(xmlParser));
+            java.util.Map<String, Object> placeholders = getPlaceholderValues(xmlParser);
+            substituteXmlAttributePlaceholders(xmlElement, placeholders);
+            resolveConditionalBlocks(xmlElement, placeholders);
         }
         ContainerBase container = fromXml(xmlElement, font);
 
@@ -1097,6 +1101,179 @@ public class ContainerBase extends BaseUIElement {
 
         LOGGER.trace("Loaded repeated layout element from: {}", resourcePath);
         return element;
+    }
+
+    /**
+     * Resolves XML conditional blocks ({@code <if>}, {@code <else if="...">}, {@code <else>}) in-place.
+     *
+     * <p>Branches are evaluated in order. The first truthy {@code if}/{@code else if} branch is kept;
+     * otherwise the {@code else} branch is used when present.
+     *
+     * @param root root element whose descendants may contain conditional blocks
+     * @param placeholders placeholder context used for condition evaluation
+     */
+    private static void resolveConditionalBlocks(Element root, java.util.Map<String, Object> placeholders) {
+        if (root == null) {
+            return;
+        }
+
+        resolveConditionalBlocksInParent(root, placeholders);
+
+        NodeList children = root.getChildNodes();
+        java.util.List<Element> recurseTargets = new java.util.ArrayList<>();
+        for (int i = 0; i < children.getLength(); i++) {
+            if (children.item(i) instanceof Element childElement) {
+                recurseTargets.add(childElement);
+            }
+        }
+
+        for (Element child : recurseTargets) {
+            resolveConditionalBlocks(child, placeholders);
+        }
+    }
+
+    /**
+     * Resolves direct conditional child chains for a single parent element.
+     *
+     * @param parent parent element whose direct children are evaluated
+     * @param placeholders placeholder context used for condition evaluation
+     */
+    private static void resolveConditionalBlocksInParent(Element parent, java.util.Map<String, Object> placeholders) {
+        java.util.List<Node> snapshot = new java.util.ArrayList<>();
+        NodeList children = parent.getChildNodes();
+        for (int i = 0; i < children.getLength(); i++) {
+            snapshot.add(children.item(i));
+        }
+
+        for (int i = 0; i < snapshot.size(); i++) {
+            Node node = snapshot.get(i);
+            if (!(node instanceof Element ifElement) || !"if".equalsIgnoreCase(ifElement.getTagName())) {
+                continue;
+            }
+
+            int chainEnd = i;
+            java.util.List<Element> branchChain = new java.util.ArrayList<>();
+            branchChain.add(ifElement);
+
+            int scan = chainEnd + 1;
+            while (scan < snapshot.size()) {
+                Node candidate = snapshot.get(scan);
+                if (!(candidate instanceof Element candidateElement)) {
+                    scan++;
+                    continue;
+                }
+                if (!isElseBranchTag(candidateElement)) {
+                    break;
+                }
+                branchChain.add(candidateElement);
+                chainEnd = scan;
+                scan++;
+            }
+
+            Element selected = selectConditionalBranch(branchChain, placeholders);
+            if (selected != null) {
+                java.util.List<Node> branchChildren = new java.util.ArrayList<>();
+                NodeList selectedChildren = selected.getChildNodes();
+                for (int c = 0; c < selectedChildren.getLength(); c++) {
+                    Node child = selectedChildren.item(c);
+                    if (child instanceof Element) {
+                        branchChildren.add(child.cloneNode(true));
+                    }
+                }
+
+                for (Node branchChild : branchChildren) {
+                    parent.insertBefore(branchChild, ifElement);
+                }
+            }
+
+            for (Element branch : branchChain) {
+                parent.removeChild(branch);
+            }
+
+            i = chainEnd;
+        }
+    }
+
+    /**
+     * Returns whether the element is a valid conditional continuation branch.
+     *
+     * @param element candidate branch element
+     * @return {@code true} when the element is {@code <else>} or {@code <else-if>}
+     */
+    private static boolean isElseBranchTag(Element element) {
+        String tagName = element.getTagName();
+        if ("else-if".equalsIgnoreCase(tagName) || "elseif".equalsIgnoreCase(tagName)) {
+            return true;
+        }
+        if (!"else".equalsIgnoreCase(tagName)) {
+            return false;
+        }
+
+        return true;
+    }
+
+    /**
+     * Selects the winning branch from an {@code if -> else if* -> else?} chain.
+     *
+     * @param chain ordered branch list
+     * @param placeholders placeholder context used for condition evaluation
+     * @return selected branch element, or {@code null} if no branch should render
+     */
+    private static Element selectConditionalBranch(java.util.List<Element> chain, java.util.Map<String, Object> placeholders) {
+        for (int i = 0; i < chain.size(); i++) {
+            Element branch = chain.get(i);
+            String tagName = branch.getTagName().toLowerCase(java.util.Locale.ROOT);
+
+            if ("if".equals(tagName)) {
+                if (evaluateBranchCondition(branch, placeholders, "condition")) {
+                    return branch;
+                }
+                continue;
+            }
+
+            if ("else-if".equals(tagName) || "elseif".equals(tagName) || ("else".equals(tagName) && branch.hasAttribute("if"))) {
+                if (evaluateBranchCondition(branch, placeholders, "if")) {
+                    return branch;
+                }
+                continue;
+            }
+
+            if ("else".equals(tagName)) {
+                return branch;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Evaluates a branch condition with placeholder support.
+     *
+     * @param branch branch element containing condition attributes
+     * @param placeholders placeholder context
+     * @param defaultAttribute preferred attribute name when present
+     * @return {@code true} when the condition evaluates to truthy
+     */
+    private static boolean evaluateBranchCondition(Element branch, java.util.Map<String, Object> placeholders, String defaultAttribute) {
+        String condition = branch.getAttribute(defaultAttribute);
+        if (condition == null || condition.isBlank()) {
+            if (branch.hasAttribute("condition")) {
+                condition = branch.getAttribute("condition");
+            } else if (branch.hasAttribute("test")) {
+                condition = branch.getAttribute("test");
+            } else if (branch.hasAttribute("if")) {
+                condition = branch.getAttribute("if");
+            }
+        }
+
+        String trimmed = condition == null ? "" : condition.trim();
+        if (trimmed.startsWith("{{") && trimmed.endsWith("}}") && trimmed.length() > 4) {
+            String expression = trimmed.substring(2, trimmed.length() - 2).trim();
+            return PlaceholderEngine.evaluateConditionExpression(expression, placeholders);
+        }
+
+        String rendered = PlaceholderEngine.render(condition, placeholders);
+        return PlaceholderEngine.evaluateConditionExpression(rendered, placeholders);
     }
 
     /**

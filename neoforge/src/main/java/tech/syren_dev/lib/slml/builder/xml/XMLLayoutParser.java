@@ -458,19 +458,162 @@ public class XMLLayoutParser {
     }
 
     /**
+     * Resolves direct child elements while evaluating XML conditional blocks.
+     *
+     * @param parent parent element whose direct children are inspected
+     * @param context placeholder context used for condition evaluation
+     * @return flattened list of effective child elements after conditional resolution
+     */
+    private static java.util.List<Element> resolveConditionalChildElements(Element parent, Map<String, ?> context) {
+        java.util.List<Element> resolved = new java.util.ArrayList<>();
+        NodeList childNodes = parent.getChildNodes();
+
+        for (int i = 0; i < childNodes.getLength(); i++) {
+            org.w3c.dom.Node node = childNodes.item(i);
+            if (!(node instanceof Element childElement)) {
+                continue;
+            }
+
+            if (isIfElement(childElement)) {
+                java.util.List<Element> chain = new java.util.ArrayList<>();
+                chain.add(childElement);
+
+                int chainEnd = i;
+                int scan = chainEnd + 1;
+                while (scan < childNodes.getLength()) {
+                    org.w3c.dom.Node sibling = childNodes.item(scan);
+                    if (!(sibling instanceof Element siblingElement)) {
+                        scan++;
+                        continue;
+                    }
+                    if (!isElseBranchElement(siblingElement)) {
+                        break;
+                    }
+                    chain.add(siblingElement);
+                    chainEnd = scan;
+                    scan++;
+                }
+
+                Element selected = selectConditionalBranch(chain, context);
+                if (selected != null) {
+                    NodeList selectedChildren = selected.getChildNodes();
+                    for (int c = 0; c < selectedChildren.getLength(); c++) {
+                        org.w3c.dom.Node selectedNode = selectedChildren.item(c);
+                        if (selectedNode instanceof Element selectedChildElement) {
+                            resolved.add(selectedChildElement);
+                        }
+                    }
+                }
+
+                i = chainEnd;
+                continue;
+            }
+
+            if (!isElseBranchElement(childElement)) {
+                resolved.add(childElement);
+            }
+        }
+
+        return resolved;
+    }
+
+    /**
+     * Returns whether a node is an {@code <if>} branch root.
+     *
+     * @param element candidate element
+     * @return {@code true} if the element tag name is {@code if}
+     */
+    private static boolean isIfElement(Element element) {
+        return "if".equalsIgnoreCase(element.getTagName());
+    }
+
+    /**
+     * Returns whether a node is an {@code else}/{@code else-if} branch element.
+     *
+     * @param element candidate element
+     * @return {@code true} if the element is a valid fallback branch tag
+     */
+    private static boolean isElseBranchElement(Element element) {
+        String tagName = element.getTagName();
+        if ("else-if".equalsIgnoreCase(tagName) || "elseif".equalsIgnoreCase(tagName)) {
+            return true;
+        }
+        return "else".equalsIgnoreCase(tagName);
+    }
+
+    /**
+     * Selects the winning branch from a conditional chain.
+     *
+     * @param chain ordered branch list ({@code if}, {@code else if}, optional {@code else})
+     * @param context placeholder context used for condition evaluation
+     * @return selected branch element, or {@code null} if nothing should render
+     */
+    private static Element selectConditionalBranch(java.util.List<Element> chain, Map<String, ?> context) {
+        for (Element branch : chain) {
+            String tagName = branch.getTagName().toLowerCase(java.util.Locale.ROOT);
+
+            if ("if".equals(tagName)) {
+                if (evaluateBranchCondition(branch, context, "condition")) {
+                    return branch;
+                }
+                continue;
+            }
+
+            if ("else-if".equals(tagName) || "elseif".equals(tagName) || ("else".equals(tagName) && branch.hasAttribute("if"))) {
+                if (evaluateBranchCondition(branch, context, "if")) {
+                    return branch;
+                }
+                continue;
+            }
+
+            if ("else".equals(tagName)) {
+                return branch;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Evaluates a branch condition with placeholder support.
+     *
+     * @param branch branch element containing condition attributes
+     * @param context placeholder context
+     * @param defaultAttribute preferred condition attribute name
+     * @return {@code true} when the branch condition evaluates to truthy
+     */
+    private static boolean evaluateBranchCondition(Element branch, Map<String, ?> context, String defaultAttribute) {
+        String condition = branch.getAttribute(defaultAttribute);
+        if (condition == null || condition.isBlank()) {
+            if (branch.hasAttribute("condition")) {
+                condition = branch.getAttribute("condition");
+            } else if (branch.hasAttribute("test")) {
+                condition = branch.getAttribute("test");
+            } else if (branch.hasAttribute("if")) {
+                condition = branch.getAttribute("if");
+            }
+        }
+
+        String trimmed = condition == null ? "" : condition.trim();
+        if (trimmed.startsWith("{{") && trimmed.endsWith("}}") && trimmed.length() > 4) {
+            String expression = trimmed.substring(2, trimmed.length() - 2).trim();
+            return PlaceholderEngine.evaluateConditionExpression(expression, context);
+        }
+
+        String rendered = PlaceholderEngine.render(condition, context);
+        return PlaceholderEngine.evaluateConditionExpression(rendered, context);
+    }
+
+    /**
      * Parses the provided input value into the internal type expected by this API.
      * @param element the element input used by this operation
      * @param json the JSON object containing source values to parse
      */
     private void parseChildren(Element element, JsonObject json) throws SAXException {
         JsonArray children = new JsonArray();
-        NodeList childNodes = element.getChildNodes();
 
-        for (int i = 0; i < childNodes.getLength(); i++) {
-            org.w3c.dom.Node node = childNodes.item(i);
-            if (node.getNodeType() == org.w3c.dom.Node.ELEMENT_NODE) {
-                addParsedChild((Element) node, children);
-            }
+        for (Element childElement : resolveConditionalChildElements(element, this.placeholders)) {
+            addParsedChild(childElement, children);
         }
 
         if (!children.isEmpty()) {
@@ -620,51 +763,38 @@ public class XMLLayoutParser {
             return;
         }
 
-        
-        NodeList childNodes = repeatedElement.getChildNodes();
-
         for (JsonElement item : datasourceData) {
-            
-            for (int i = 0; i < childNodes.getLength(); i++) {
-                org.w3c.dom.Node node = childNodes.item(i);
-                if (node.getNodeType() == org.w3c.dom.Node.ELEMENT_NODE) {
-                    Element childElement = (Element) node;
-                    Constants.ElementTag childTag = Constants.ElementTag.fromString(childElement.getTagName().toLowerCase());
+            XMLLayoutParser itemParser = new XMLLayoutParser();
+            itemParser.placeholders.putAll(this.placeholders);
+            itemParser.datasourcePaths.putAll(this.datasourcePaths);
+            itemParser.loadedDatasources.putAll(this.loadedDatasources);
 
-                    
-                    XMLLayoutParser itemParser = new XMLLayoutParser();
-                    itemParser.placeholders.putAll(this.placeholders);
-                    itemParser.datasourcePaths.putAll(this.datasourcePaths);
-                    itemParser.loadedDatasources.putAll(this.loadedDatasources);
+            if (item.isJsonObject()) {
+                JsonObject itemObj = item.getAsJsonObject();
+                for (String key : itemObj.keySet()) {
+                    JsonElement value = itemObj.get(key);
+                    if (value == null || value.isJsonNull()) {
+                        itemParser.placeholders.put(key, "");
+                        continue;
+                    }
+                    itemParser.placeholders.put(key, value);
+                }
+            }
 
-                    
-                    if (item.isJsonObject()) {
-                        JsonObject itemObj = item.getAsJsonObject();
-                        for (String key : itemObj.keySet()) {
-                            JsonElement value = itemObj.get(key);
-                            if (value == null || value.isJsonNull()) {
-                                itemParser.placeholders.put(key, "");
-                                continue;
-                            }
-
-                            itemParser.placeholders.put(key, value);
+            for (Element childElement : resolveConditionalChildElements(repeatedElement, itemParser.placeholders)) {
+                Constants.ElementTag childTag = Constants.ElementTag.fromString(childElement.getTagName().toLowerCase());
+                if (Constants.ElementTag.LAYOUT.equals(childTag)) {
+                    String layoutFileName = childElement.getTextContent().trim();
+                    if (!layoutFileName.isEmpty()) {
+                        JsonObject layoutJson = itemParser.parseLayoutFile(layoutFileName);
+                        if (layoutJson != null) {
+                            childrenArray.add(layoutJson);
                         }
                     }
-
-                    
-                    if (Constants.ElementTag.LAYOUT.equals(childTag)) {
-                        String layoutFileName = childElement.getTextContent().trim();
-                        if (!layoutFileName.isEmpty()) {
-                            JsonObject layoutJson = itemParser.parseLayoutFile(layoutFileName);
-                            if (layoutJson != null) {
-                                childrenArray.add(layoutJson);
-                            }
-                        }
-                    } else {
-                        JsonObject childJson = itemParser.parseElement(childElement);
-                        if (childJson != null) {
-                            childrenArray.add(childJson);
-                        }
+                } else {
+                    JsonObject childJson = itemParser.parseElement(childElement);
+                    if (childJson != null) {
+                        childrenArray.add(childJson);
                     }
                 }
             }

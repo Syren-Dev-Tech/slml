@@ -40,7 +40,15 @@ public class Constants {
         /** A datasource element for binding data to elements. */
         DATASOURCE("datasource"),
         /** A repeated element for repeating content based on data. */
-        REPEATED("repeated");
+        REPEATED("repeated"),
+        /** A conditional branch root. */
+        IF("if"),
+        /** A conditional fallback branch. */
+        ELSE("else"),
+        /** A conditional else-if branch. */
+        ELSE_IF("else-if"),
+        /** A conditional else-if branch (alternate tag). */
+        ELSEIF("elseif");
 
         /** The string value associated with the tag. */
         public final String value;
@@ -83,7 +91,7 @@ public class Constants {
          * @return true if the requested condition is met; otherwise, false
          */
         public static boolean isStructural(ElementTag tag) {
-            return tag == LAYOUT || tag == DATASOURCE || tag == REPEATED;
+            return tag == LAYOUT || tag == DATASOURCE || tag == REPEATED || tag == IF || tag == ELSE || tag == ELSE_IF || tag == ELSEIF;
         }
     }
 

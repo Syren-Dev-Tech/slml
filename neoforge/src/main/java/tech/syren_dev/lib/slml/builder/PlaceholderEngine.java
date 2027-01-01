@@ -48,6 +48,23 @@ public final class PlaceholderEngine {
     }
 
     /**
+     * Evaluates a boolean-like conditional expression using placeholder context values.
+     *
+     * <p>Supported operators: {@code ==}, {@code !=}, {@code >}, {@code <}, {@code >=}, {@code <=}.
+     * Bare expressions are evaluated using truthiness rules.
+     *
+     * @param condition conditional expression text
+     * @param context runtime value map
+     * @return {@code true} when the expression evaluates to truthy
+     */
+    public static boolean evaluateConditionExpression(String condition, Map<String, ?> context) {
+        if (condition == null || condition.isBlank()) {
+            return false;
+        }
+        return evaluateCondition(condition.trim(), context);
+    }
+
+    /**
      * Resolves a placeholder path value from context.
      *
      * @param path path token such as {@code .KEY} or {@code .KEY.0}

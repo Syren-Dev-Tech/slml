@@ -1,0 +1,3 @@
+<part id="layout_true" width="160" height="20">
+  <text id="header_text_true">True {{.NAME | replace '-' '_'}}</text>
+</part>
